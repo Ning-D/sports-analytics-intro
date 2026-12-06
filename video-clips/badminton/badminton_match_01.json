@@ -1,0 +1,130 @@
+{
+ "name": "badminton_match_01",
+ "title": "PETRONAS Malaysia Open 2025 男子シングルス準決勝",
+ "players": [
+  "奈良岡功大",
+  "Anders Antonsen"
+ ],
+ "fps": 30,
+ "frames": 8403,
+ "size": [
+  854,
+  480
+ ],
+ "source": {
+  "match": "PETRONAS-Malaysia-Open-2025-Kodai-Naraok-JPN-8-vs.-Anders-Antonsen-DEN-2-SF",
+  "first_frame": 26262
+ },
+ "rallies": [
+  {
+   "rally": 1,
+   "start": 90,
+   "end": 203,
+   "seconds": 3.8,
+   "shots": 3,
+   "metres": {
+    "Top_Player": 5.6,
+    "Bottom_Player": 5.1
+   },
+   "metres_total": 10.7
+  },
+  {
+   "rally": 2,
+   "start": 646,
+   "end": 729,
+   "seconds": 2.8,
+   "shots": 2,
+   "metres": {
+    "Top_Player": 3.1,
+    "Bottom_Player": 3.4
+   },
+   "metres_total": 6.5
+  },
+  {
+   "rally": 3,
+   "start": 1145,
+   "end": 1707,
+   "seconds": 18.7,
+   "shots": 17,
+   "metres": {
+    "Top_Player": 33.6,
+    "Bottom_Player": 24.7
+   },
+   "metres_total": 58.3
+  },
+  {
+   "rally": 4,
+   "start": 3050,
+   "end": 3670,
+   "seconds": 20.7,
+   "shots": 21,
+   "metres": {
+    "Top_Player": 31.7,
+    "Bottom_Player": 30.3
+   },
+   "metres_total": 62.0
+  },
+  {
+   "rally": 5,
+   "start": 4334,
+   "end": 6153,
+   "seconds": 60.6,
+   "shots": 49,
+   "metres": {
+    "Top_Player": 102.7,
+    "Bottom_Player": 103.2
+   },
+   "metres_total": 205.9
+  },
+  {
+   "rally": 6,
+   "start": 7054,
+   "end": 7628,
+   "seconds": 19.1,
+   "shots": 16,
+   "metres": {
+    "Top_Player": 33.7,
+    "Bottom_Player": 29.8
+   },
+   "metres_total": 63.5
+  }
+ ],
+ "replays": [
+  [
+   7936,
+   8373
+  ],
+  [
+   6436,
+   6971
+  ],
+  [
+   3886,
+   4319
+  ]
+ ],
+ "hawk_eye": [
+  [
+   2351,
+   2531
+  ]
+ ],
+ "court": [
+  [
+   256.2,
+   234.0
+  ],
+  [
+   596.5,
+   232.0
+  ],
+  [
+   691.9,
+   450.0
+  ],
+  [
+   158.1,
+   451.3
+  ]
+ ]
+}

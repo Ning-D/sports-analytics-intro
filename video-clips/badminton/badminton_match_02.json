@@ -1,0 +1,153 @@
+{
+ "name": "badminton_match_02",
+ "title": "YONEX All England Open 2025 男子シングルス決勝",
+ "players": [
+  "石宇奇",
+  "李佳豪"
+ ],
+ "fps": 30,
+ "frames": 7536,
+ "size": [
+  854,
+  480
+ ],
+ "source": {
+  "match": "YONEX-All-England-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Lee-Chia-Hao-TPE-F",
+  "first_frame": 14831
+ },
+ "rallies": [
+  {
+   "rally": 1,
+   "start": 90,
+   "end": 546,
+   "seconds": 15.2,
+   "shots": 16,
+   "metres": {
+    "Top_Player": 28.5,
+    "Bottom_Player": 24.9
+   },
+   "metres_total": 53.4
+  },
+  {
+   "rally": 2,
+   "start": 1315,
+   "end": 1611,
+   "seconds": 9.9,
+   "shots": 9,
+   "metres": {
+    "Top_Player": 20.3,
+    "Bottom_Player": 12.3
+   },
+   "metres_total": 32.6
+  },
+  {
+   "rally": 3,
+   "start": 2187,
+   "end": 2981,
+   "seconds": 26.5,
+   "shots": 28,
+   "metres": {
+    "Top_Player": 52.2,
+    "Bottom_Player": 43.6
+   },
+   "metres_total": 95.8
+  },
+  {
+   "rally": 4,
+   "start": 3814,
+   "end": 3927,
+   "seconds": 3.8,
+   "shots": 3,
+   "metres": {
+    "Top_Player": 6.8,
+    "Bottom_Player": 2.1
+   },
+   "metres_total": 9.0
+  },
+  {
+   "rally": 5,
+   "start": 4400,
+   "end": 4569,
+   "seconds": 5.6,
+   "shots": 6,
+   "metres": {
+    "Top_Player": 8.9,
+    "Bottom_Player": 9.7
+   },
+   "metres_total": 18.6
+  },
+  {
+   "rally": 6,
+   "start": 5151,
+   "end": 5328,
+   "seconds": 5.9,
+   "shots": 6,
+   "metres": {
+    "Top_Player": 16.8,
+    "Bottom_Player": 7.4
+   },
+   "metres_total": 24.2
+  },
+  {
+   "rally": 7,
+   "start": 5994,
+   "end": 6098,
+   "seconds": 3.5,
+   "shots": 3,
+   "metres": {
+    "Top_Player": 3.4,
+    "Bottom_Player": 4.0
+   },
+   "metres_total": 7.4
+  },
+  {
+   "rally": 8,
+   "start": 6481,
+   "end": 6921,
+   "seconds": 14.7,
+   "shots": 14,
+   "metres": {
+    "Top_Player": 31.8,
+    "Bottom_Player": 30.1
+   },
+   "metres_total": 61.9
+  }
+ ],
+ "replays": [
+  [
+   7167,
+   7506
+  ],
+  [
+   5631,
+   5910
+  ],
+  [
+   3353,
+   3670
+  ],
+  [
+   1829,
+   2107
+  ]
+ ],
+ "hawk_eye": [],
+ "court": [
+  [
+   270.2,
+   258.7
+  ],
+  [
+   583.8,
+   259.3
+  ],
+  [
+   669.9,
+   450.7
+  ],
+  [
+   185.5,
+   449.3
+  ]
+ ]
+}
