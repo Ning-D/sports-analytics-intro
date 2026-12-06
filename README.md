@@ -1,0 +1,65 @@
+# sports-analytics-intro
+
+授業「スポーツデータ分析入門」で使う素材の置き場です．
+Colab ノートブック（Sports_L1〜L5）が，ここから動画・追跡データ・モデルの重みを直接ダウンロードします．
+
+Teaching materials for the hands-on course "Introduction to Sports Data Analytics": short video clips, tracking results and model weights. The course's Colab notebooks download them from this repository. Sources of all videos are listed [below](#動画の出典--video-sources).
+
+## 中身
+
+| 場所 | 内容 | 使う回 |
+|---|---|---|
+| [`video-clips/badminton/`](video-clips/badminton)，[`pickleball/`](video-clips/pickleball)，[`tennis/`](video-clips/tennis) | 試合映像の短いクリップ 4 本（5〜14 秒，1280×720） | L1〜L5 |
+| [`video-clips/tracks/`](video-clips/tracks) | 各クリップの選手・ボールの追跡結果（JSON） | L4 |
+| [`video-clips/subtitle/`](video-clips/subtitle) | 台詞のある映画の 1 シーン（29 秒）と日本語字幕（`.srt` / `.vtt`） | L5 |
+| [`demo/`](demo) | バドミントンのデモ動画 2 本（元の映像と，注釈を重ねた映像） | L1〜L3 |
+| [Releases › weights-v1](https://github.com/Ning-D/sports-analytics-intro/releases/tag/weights-v1) | シャトル追跡モデル TrackNet の重み（zip，125 MB） | L2 |
+
+クリップごとの検証結果としきい値は [`video-clips/README.md`](video-clips/README.md) にあります．
+
+## ダウンロードのしかた
+
+ログインは不要です．Colab や手元の Python から，次のように取得できます．
+
+```python
+import urllib.request
+
+BASE = "https://github.com/Ning-D/sports-analytics-intro/raw/main"
+urllib.request.urlretrieve(f"{BASE}/video-clips/tennis/tennis_01.mp4", "tennis_01.mp4")
+```
+
+TrackNet の重みは Release に置いてあります．
+
+```python
+urllib.request.urlretrieve(
+    "https://github.com/Ning-D/sports-analytics-intro/releases/download/weights-v1/tracknet_shuttle.zip",
+    "tracknet_shuttle.zip")
+```
+
+## 動画の出典 / Video sources
+
+どのクリップも，公開されている映像から授業用に短く切り出したものです．
+
+| ファイル | 内容 | 出典 |
+|---|---|---|
+| `video-clips/badminton/badminton_01.mp4`<br>`demo/demo_petronas.mp4`（同じ映像） | PETRONAS Malaysia Open 2025（HSBC BWF World Tour Super 1000）男子シングルス準決勝，奈良岡功大 vs Anders Antonsen．5.3 秒 | [BWF TV](https://www.youtube.com/c/bwftv)（YouTube）の試合映像．[BFMD データセット](https://github.com/Ning-D/BFMD)の収録試合から切り出し |
+| `demo/demo_all_petronas.mp4` | 上と同じ映像に，BFMD の注釈（選手の枠，姿勢，シャトルの軌跡，ショットの説明文）を重ねたもの | 同上 |
+| `video-clips/tennis/tennis_01.mp4` | US Open 2013 男子シングルス決勝，Novak Djokovic vs Rafael Nadal の 54 本ラリーの一部．14 秒 | YouTube「[Novak Djokovic vs Rafael Nadal 54-shot rally \| US Open 2013 Final](https://www.youtube.com/watch?v=-jtV7IJP8NU)」（US Open Tennis Championships 公式チャンネル）の 25 秒目から 14 秒間 |
+| `video-clips/pickleball/pickleball_01.mp4` | 2021 US Open Pickleball Championships 男子シングルス金メダル戦，Ben Johns vs Tyson McGuffin．14 秒 | YouTube「[Ben Johns vs Tyson McGuffin - 2021 US Open Men's Singles GOLD Highlights](https://www.youtube.com/watch?v=fJJxoKbU4ic)」（Pickleball Highlights チャンネル）の 185 秒目から 14 秒間 |
+| `video-clips/pickleball/pickleball_02.mp4` | 同じ試合の別のラリー．14 秒 | 同じ動画の 230 秒目から 14 秒間 |
+| `video-clips/subtitle/ed_dialog_30s.mp4` | オープン映画『Elephants Dream』の，ドアの前の会話シーン．29 秒 | © 2006 Blender Foundation / Netherlands Media Art Institute / [www.elephantsdream.org](https://www.elephantsdream.org)．[CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
+
+BFMD データセットの論文："[BFMD: A Full-Match Badminton Dense Dataset for Dense Shot Captioning](https://openaccess.thecvf.com/content/CVPR2026W/CVsports/papers/Ding_BFMD_A_Full-Match_Badminton_Dense_Dataset_for_Dense_Shot_Captioning_CVPRW_2026_paper.pdf)"（CVSports @ CVPR 2026）．
+
+## 利用について
+
+- 試合映像の著作権は，各大会の主催者と映像の権利者にあります．ここにあるクリップは，授業での説明と演習のために切り出した短い抜粋です．授業・学習以外の目的での利用や再配布はしないでください．
+- 『Elephants Dream』は CC BY 2.5 で公開されている作品です．利用するときは上の表のクレジットを表示してください．
+- 権利者の方で掲載に問題がある場合は，このリポジトリの Issue でお知らせください．すぐに取り下げます．
+
+The match footage belongs to the respective tournament organisers and rights holders. The clips here are short excerpts cut for classroom explanation and exercises only; please do not reuse or redistribute them for other purposes. If you are a rights holder and would like a clip removed, please open an issue and it will be taken down promptly.
+
+## 追跡データと重み
+
+- `video-clips/tracks/` の JSON は，授業の L2 の手順（選手は YOLO による検出と追跡，ボールは TrackNet）で各クリップを処理した結果です．L4 では，これをマウスで手直しします．
+- `tracknet_shuttle.zip` の中身は，TrackNet のチェックポイント `best-epoch=25-val_loss=0.0173.ckpt`（136 MB）です．L2 のシャトル追跡で読み込みます．
