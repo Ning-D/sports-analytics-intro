@@ -1,0 +1,225 @@
+<!-- L1 課題 2-1 クリックのゲーム「AIより多くの選手を見つけられるか？」
+     ノートブックの click_game() が，下の 5 つの印（ID，W，H，IMG，DATA を _ 2 つではさんだもの）をうめて表示する（Colab でも Jupyter でも動く）．
+     クリック → 番号つきの印．印をもう一度クリック → 消して番号をつめる．取り消す（1 つ前にもどす），リセット（全部消す）．
+     答え合わせ：クリックと正解データの人を 1 対 1 で対応させる（クリックが人の体の見えているところから tol 以内なら，その人の候補．
+     対応する人の数がいちばん多く，その中で距離の合計がいちばん小さい組み合わせ＝ハンガリー法）．
+     対応できたクリック＝当たり，対応できなかったが人の近く＝重複，どの人からも遠い＝まちがい，対応するクリックのない人＝見のがし．
+     答え合わせの前は，正解データを画面に出さない． -->
+<div class="rg" id="rg__ID__">
+<style>
+#rg__ID__ {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
+  font-size: 16px; line-height: 1.5; max-width: 1180px; background: #fff; padding: 4px 2px 8px}
+#rg__ID__ .ttl {font-size: 26px; font-weight: 700; margin: 2px 0 0}
+#rg__ID__ .sub {font-size: 16px; color: #555; margin: 2px 0 8px}
+#rg__ID__ .bar {display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0}
+#rg__ID__ button {font: inherit; font-size: 16px; padding: 7px 18px; border-radius: 8px; border: 1px solid #bdbdbd;
+  background: #fff; color: #1e1e1e; cursor: pointer}
+#rg__ID__ button:hover {background: #f0f0f0}
+#rg__ID__ button.main, #rg__ID__ button.on {background: #1e1e1e; border-color: #1e1e1e; color: #fff}
+#rg__ID__ .cnt {font-size: 24px; font-weight: 700; margin-right: 10px}
+#rg__ID__ svg.photo {width: 100%; height: auto; display: block; border-radius: 4px; user-select: none; -webkit-user-select: none}
+#rg__ID__ svg.photo.play {cursor: crosshair}
+#rg__ID__ svg.ic {display: inline-block; flex: none}
+#rg__ID__ .score {display: flex; gap: 30px; align-items: baseline; flex-wrap: wrap; margin: 4px 0}
+#rg__ID__ .score b {font-size: 36px; margin: 0 4px}
+#rg__ID__ .verdict {font-size: 28px; font-weight: 700}
+#rg__ID__ .detail {font-size: 16px; color: #444}
+#rg__ID__ .legend {display: flex; gap: 20px; flex-wrap: wrap; font-size: 16px; margin: 8px 0 0; min-height: 24px}
+#rg__ID__ .legend span {display: inline-flex; align-items: center; gap: 6px; white-space: nowrap}
+#rg__ID__ .next {font-size: 18px; font-weight: 700; margin: 12px 0 0}
+</style>
+<div class="ttl">AIより多くの選手を見つけられるか？</div>
+<div class="sub">写真の中の人を 1 人ずつクリックしよう（審判も，体の一部しか見えない人もふくむ）．印をもう一度クリックすると消えます．</div>
+<div class="bar playbar">
+  <span class="cnt">見つけた人数：<span class="n">0</span>人</span>
+  <button data-a="undo">取り消す</button>
+  <button data-a="reset">リセット</button>
+  <button data-a="check" class="main">答え合わせ</button>
+</div>
+<div class="res" style="display:none">
+  <div class="score"></div>
+  <div class="detail"></div>
+  <div class="bar">
+    <button data-tab="you" class="on">あなた</button>
+    <button data-tab="ai">AI</button>
+    <button data-tab="gt">正解データ</button>
+    <span style="flex:1"></span>
+    <button data-a="again" class="main">もう一度挑戦</button>
+  </div>
+</div>
+<svg class="photo play" viewBox="0 0 __W__ __H__" xmlns="http://www.w3.org/2000/svg">
+  <image href="data:image/jpeg;base64,__IMG__" x="0" y="0" width="__W__" height="__H__"/>
+  <g class="layer"></g>
+</svg>
+<div class="legend"></div>
+<div class="next" style="display:none">今度はAIのパラメータを調整して，検出精度を上げてみよう！（下の 2-2 へ）</div>
+</div>
+<script>
+(function () {
+  const root = document.getElementById("rg__ID__");
+  const D = __DATA__;      // people（体の見えているところ），gt（正解の枠），ai（AI の枠と判定），ai_missed
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = root.querySelector("svg.photo"), layer = root.querySelector(".layer");
+  const C = {mark: "#2f6fe0", hit: "#1a9e3c", miss: "#e0452f", fp: "#f08c1e", dup: "#9b4dca", gt: "#ffd400"};
+  const R = 13;            // 印の半径（写真のピクセル）
+  let marks = [], hist = [], mode = "play", tab = "you", res = null;
+
+  function el(tag, attrs) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    layer.appendChild(e);
+    return e;
+  }
+  function where(ev) {
+    const p = svg.createSVGPoint();
+    p.x = ev.clientX; p.y = ev.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    return [q.x, q.y];
+  }
+  function segDist(p, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  }
+  function personDist(p, person) {
+    let d = Infinity;
+    for (const s of person.strokes) {
+      d = Math.min(d, segDist(p, s[0], s[0]));
+      for (let k = 0; k + 1 < s.length; k++) d = Math.min(d, segDist(p, s[k], s[k + 1]));
+    }
+    return d;
+  }
+  function hungarian(cost) {               // 正方行列の割り当て問題（行 → 列），合計の最小
+    const n = cost.length, INF = 1e18;
+    const u = new Array(n + 1).fill(0), v = new Array(n + 1).fill(0), p = new Array(n + 1).fill(0), way = new Array(n + 1).fill(0);
+    for (let i = 1; i <= n; i++) {
+      p[0] = i;
+      let j0 = 0;
+      const minv = new Array(n + 1).fill(INF), used = new Array(n + 1).fill(false);
+      do {
+        used[j0] = true;
+        const i0 = p[j0];
+        let delta = INF, j1 = 0;
+        for (let j = 1; j <= n; j++) {
+          if (used[j]) continue;
+          const cur = cost[i0 - 1][j - 1] - u[i0] - v[j];
+          if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+          if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+        }
+        for (let j = 0; j <= n; j++) {
+          if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else { minv[j] -= delta; }
+        }
+        j0 = j1;
+      } while (p[j0] !== 0);
+      do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+    }
+    const ans = new Array(n).fill(-1);
+    for (let j = 1; j <= n; j++) if (p[j]) ans[p[j] - 1] = j - 1;
+    return ans;
+  }
+  function judge() {
+    const n = marks.length, m = D.people.length, N = Math.max(n, m), BIG = 1000;
+    const d = marks.map(c => D.people.map(P => personDist(c, P) / P.tol));
+    const cost = [];
+    for (let i = 0; i < N; i++) {
+      const row = [];
+      for (let j = 0; j < N; j++) row.push(i < n && j < m && d[i][j] <= 1 ? d[i][j] : BIG);
+      cost.push(row);
+    }
+    const a = n ? hungarian(cost) : [];
+    const kind = [], found = new Set();
+    for (let i = 0; i < n; i++) {
+      const j = a[i];
+      if (j >= 0 && j < m && d[i][j] <= 1) { kind.push("hit"); found.add(j); }
+      else kind.push(d[i].some(x => x <= 1) ? "dup" : "fp");
+    }
+    return {kind: kind, hit: found.size, dup: kind.filter(k => k === "dup").length, fp: kind.filter(k => k === "fp").length,
+            missed: D.gt.map((_, j) => j).filter(j => !found.has(j))};
+  }
+  function marker(m, i, color) {
+    el("circle", {cx: m[0], cy: m[1], r: R, fill: color, stroke: "#ffffff", "stroke-width": 2.5});
+    const t = el("text", {x: m[0], y: m[1] + 6, "text-anchor": "middle", "font-size": 16, "font-weight": 700, fill: "#ffffff",
+                          "font-family": "Inter, Arial, sans-serif", style: "pointer-events:none"});
+    t.textContent = i + 1;
+  }
+  function box(b, color, dashed) {
+    el("rect", {x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1], fill: "none", stroke: color, "stroke-width": 2.5,
+                "stroke-dasharray": dashed ? "10 6" : "none"});
+  }
+  function legend(items) {
+    const icon = {dot: c => `<svg class="ic" width="18" height="18"><circle cx="9" cy="9" r="7" fill="${c}" stroke="#fff" stroke-width="2"/></svg>`,
+                  box: c => `<svg class="ic" width="22" height="16"><rect x="2" y="2" width="18" height="12" fill="none" stroke="${c}" stroke-width="3"/></svg>`,
+                  dash: c => `<svg class="ic" width="22" height="16"><rect x="2" y="2" width="18" height="12" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="5 3"/></svg>`};
+    root.querySelector(".legend").innerHTML = items.map(([k, text, form]) => `<span>${icon[form](C[k])}${text}</span>`).join("");
+  }
+  function draw() {
+    while (layer.firstChild) layer.removeChild(layer.firstChild);
+    root.querySelector(".n").textContent = marks.length;
+    if (mode === "play") {
+      marks.forEach((m, i) => marker(m, i, C.mark));
+      legend([]);
+      return;
+    }
+    if (tab === "you") {
+      res.missed.forEach(j => box(D.gt[j], C.miss, true));
+      marks.forEach((m, i) => marker(m, i, C[res.kind[i]]));
+      legend([["hit", "当たり", "dot"], ["miss", "見のがし", "dash"], ["dup", "重複（同じ人に 2 つ目の印）", "dot"],
+              ["fp", "まちがい（人のいないところ）", "dot"]]);
+    } else if (tab === "ai") {
+      D.ai.forEach(b => box(b, C[b[4]], false));
+      D.ai_missed.forEach(j => box(D.gt[j], C.miss, true));      // 見のがしは AI の枠の上にかく
+      legend([["hit", "当たり", "box"], ["miss", "見のがし", "dash"], ["dup", "重複", "box"], ["fp", "まちがい", "box"]]);
+    } else {
+      D.gt.forEach((b, j) => {
+        box(b, C.gt, false);
+        const top = b[1] >= 22 ? b[1] - 22 : b[1];          // 写真の上の端の人は，番号を枠の中に書く
+        el("rect", {x: b[0], y: top, width: j < 9 ? 18 : 28, height: 22, fill: C.gt});
+        const t = el("text", {x: b[0] + 3, y: top + 17, "font-size": 18, "font-weight": 700, fill: "#1e1e1e", "font-family": "Inter, Arial, sans-serif"});
+        t.textContent = j + 1;
+      });
+      legend([["gt", `正解データ（${D.gt.length} 人）`, "box"]]);
+    }
+  }
+  function count(list, k) { return list.filter(b => b[4] === k).length; }
+  function check() {
+    res = judge();
+    mode = "result"; tab = "you";
+    const ai = count(D.ai, "hit");
+    const verdict = res.hit > ai ? "あなたの勝ち！" : res.hit < ai ? "AI の勝ち" : "引き分け";
+    root.querySelector(".score").innerHTML =
+      `<span>あなた<b>${res.hit}</b>人</span><span>AI<b>${ai}</b>人</span><span>正解データ<b>${D.gt.length}</b>人</span>` +
+      `<span class="verdict">${verdict}</span>`;
+    root.querySelector(".detail").textContent =
+      `あなた：当たり ${res.hit}，見のがし ${res.missed.length}，重複 ${res.dup}，まちがい ${res.fp}　／　` +
+      `AI（初期設定）：当たり ${ai}，見のがし ${D.ai_missed.length}，重複 ${count(D.ai, "dup")}，まちがい ${count(D.ai, "fp")}`;
+    show();
+  }
+  function show() {
+    root.querySelector(".playbar").style.display = mode === "play" ? "flex" : "none";
+    root.querySelector(".res").style.display = mode === "play" ? "none" : "block";
+    root.querySelector(".next").style.display = mode === "play" ? "none" : "block";
+    svg.classList.toggle("play", mode === "play");
+    root.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+    draw();
+  }
+  svg.addEventListener("click", ev => {
+    if (mode !== "play") return;
+    const p = where(ev);
+    let k = -1, best = R;
+    marks.forEach((m, i) => { const d = Math.hypot(m[0] - p[0], m[1] - p[1]); if (d <= best) { best = d; k = i; } });
+    hist.push(marks.slice());
+    if (k >= 0) marks.splice(k, 1); else marks.push(p);
+    draw();
+  });
+  root.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const a = b.dataset.a;
+    if (b.dataset.tab) { tab = b.dataset.tab; show(); return; }
+    if (a === "undo" && hist.length) marks = hist.pop();
+    if (a === "reset" && marks.length) { hist.push(marks.slice()); marks = []; }
+    if (a === "check") { check(); return; }
+    if (a === "again") { marks = []; hist = []; mode = "play"; res = null; show(); return; }
+    draw();
+  }));
+  show();
+})();
+</script>
