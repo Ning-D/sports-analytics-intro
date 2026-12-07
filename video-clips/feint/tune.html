@@ -1,0 +1,169 @@
+<!-- L1 課題 3 の 3-3「過去をどれだけ使う？」のスライダー（2026-12-07 夜に簡単にした．先生：「我就想简单的在这里改成用一个滑动块，让学生看出predict的差异」）．
+     ノートブックの show_tuner() が ID，DATA，MEDIA（一時停止のフレームの画像）をうめて出す．
+     スライダーは 1 つだけ：くらべる過去の長さ．練習の場面ごとに，一時停止のときの AI の予測（青い輪）が動く．緑は 0.5 秒後の本当の位置．
+     AI の予測：いまの位置 + 0.5 秒 × 速さ．速さは，いまの位置と n フレーム前の位置の差 ÷ n フレームの時間（n = 1 が最後の 2 点．3-2 の AI）．
+     下の 1 行は，3-3 の合格の条件に使う数：練習の映像の全部のフレームで予測したときのずれの平均（moments を持つ場面だけ．本当に計算する）．
+       ふつうに走っているとき：0.5 秒先までに動きが急に変わらないフレーム．フェイントのとき：0.5 秒先までに走る向きや速さが急に変わるフレーム
+     位置はどれも一時停止のフレームの画面の上の位置を単位（背の高さ = 1）に直したもの．絵は一時停止のフレームに重ねる． -->
+<div class="ku" id="ku__ID__">
+<style>
+#ku__ID__ {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
+  font-size: 16px; line-height: 1.55; max-width: 1120px; background: #fff; padding: 4px 2px 10px}
+#ku__ID__ .ttl {font-size: 22px; font-weight: 700; margin: 2px 0 0}
+#ku__ID__ .sub {font-size: 16px; color: #555; margin: 2px 0 10px}
+#ku__ID__ .knob {background: #f6f7f9; border-radius: 12px; padding: 12px 16px; margin: 6px 0 12px}
+#ku__ID__ .knob .lab {font-size: 18px}
+#ku__ID__ .knob .lab b {font-size: 22px}
+#ku__ID__ input[type=range] {width: 100%; accent-color: #0a66d8; height: 26px; margin: 6px 0 0}
+#ku__ID__ .ticks {display: flex; justify-content: space-between; font-size: 15px; color: #666}
+#ku__ID__ .grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px}
+#ku__ID__ .card {border: 1px solid #e3e3e3; border-radius: 12px; overflow: hidden; background: #fff}
+#ku__ID__ .card .cap {display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px 6px; font-size: 17px}
+#ku__ID__ .card .cap .kind {color: #666; font-size: 15px}
+#ku__ID__ .card svg {width: 100%; height: auto; display: block; background: #000}
+#ku__ID__ .card .err {padding: 6px 12px 9px; font-size: 16px}
+#ku__ID__ .card .err b {font-size: 21px}
+#ku__ID__ .legend {display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; color: #444; margin: 12px 0 0}
+#ku__ID__ .legend span {display: inline-flex; align-items: center; gap: 8px}
+#ku__ID__ .legend i {display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 3px solid}
+#ku__ID__ .sum {background: #f6f7f9; border-radius: 12px; padding: 10px 16px; margin: 12px 0 0; font-size: 17px}
+#ku__ID__ .sum b {font-size: 21px}
+#ku__ID__ .sum .was {color: #777; font-size: 15px}
+#ku__ID__ .note {font-size: 15px; color: #666; margin: 6px 0 0}
+#ku__ID__ .code {font-family: Menlo, Consolas, monospace; font-size: 16px; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 2px 8px; color: #1e1e1e}
+</style>
+<div class="ttl">何秒前の点とくらべる？</div>
+<div class="sub">AI は「いまの点」と「少し前の点」から速さを求めて，その速さのまま 0.5 秒進むと考えます．スライダーで，くらべる点を変えてみよう．</div>
+<div class="knob">
+  <div class="lab">くらべる過去の長さ：<b class="hv"></b>　<span class="hn note"></span></div>
+  <input type="range" class="h" min="0" step="1" value="0">
+  <div class="ticks"></div>
+</div>
+<div class="grid"></div>
+<div class="legend">
+  <span><i style="border-color:#c8c8c8;background:#c8c8c8;width:8px;height:8px"></i>AI が追いかけた足元の位置</span>
+  <span><i style="border-color:#1e1e1e;background:#1e1e1e;width:8px;height:8px"></i>速さを求めるのに使った 2 点</span>
+  <span><i style="border-color:#2f6fe0"></i>AI の予測（0.5 秒後）</span>
+  <span><i style="border-color:#1a9e3c;background:#1a9e3c"></i>0.5 秒後の本当の位置（線は通った道）</span>
+</div>
+<div class="sum"></div>
+<div class="note">ずれの単位は，その選手の背の高さ（= 1）．3-3 のセルに書く値：<span class="code"></span></div>
+</div>
+<script>
+(function () {
+  const root = document.getElementById("ku__ID__");
+  const D = __DATA__;
+  const M = __MEDIA__;
+  const NS = "http://www.w3.org/2000/svg";
+  const FPS = D.fps, HZ = D.horizon, HS = D.h_choices;
+  const C = {past: "#d0d0d0", used: "#1e1e1e", pred: "#2f6fe0", truth: "#1a9e3c", err: "#e0452f"};
+  const $ = s => root.querySelector(s);
+  const hRange = $("input.h");
+  let hi = 0;
+
+  const nOf = h => Math.round(h * FPS);
+  function predict(track, k, n) {
+    const p = track[k], q = track[k - n];
+    return [p[0] + HZ * (p[0] - q[0]) * FPS / n, p[1] + HZ * (p[1] - q[1]) * FPS / n];
+  }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function apply(H, p) {
+    const w = H[2][0] * p[0] + H[2][1] * p[1] + H[2][2];
+    return [(H[0][0] * p[0] + H[0][1] * p[1] + H[0][2]) / w, (H[1][0] * p[0] + H[1][1] * p[1] + H[1][2]) / w];
+  }
+  function inv3(m) {
+    const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+    const A = e * i - f * h, B = -(d * i - f * g), Cc = d * h - e * g, det = a * A + b * B + c * Cc;
+    return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det],
+            [B / det, (a * i - c * g) / det, -(a * f - c * d) / det],
+            [Cc / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
+  }
+  // 練習の映像の全部のフレームで予測したときのずれの平均（group：run / feint．moments を持つ場面だけ）
+  function mean(group, n) {
+    let s = 0, c = 0;
+    for (const d of D.scenes) for (const t of (d.moments ? d.moments[group] : [])) { s += dist(predict(d.ai, t, n), d.future[t]); c++; }
+    return {err: c ? s / c : NaN, n: c};
+  }
+  // 場面 i の一時停止のときのずれ
+  const errAt = (i, n) => dist(predict(D.scenes[i].ai, D.scenes[i].pause, n), D.scenes[i].answer);
+  const f2 = v => v.toFixed(2);
+  const hLabel = h => nOf(h) === 1 ? "最後の 2 点" : `${h} 秒`;
+
+  function el(parent, tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+
+  // ── 場面のカード：一時停止のフレームを，点のまわりで切りとる（どの長さの予測も入る大きさ．横 4：縦 3） ──
+  const cards = D.scenes.map((d, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `<div class="cap"><b>${d.label}</b><span class="kind">${d.group}</span></div>` +
+      `<svg xmlns="${NS}"><image x="0" y="0"></image><g class="layer"></g></svg><div class="err"></div>`;
+    $(".grid").appendChild(card);
+    const svg = card.querySelector("svg"), img = card.querySelector("image"), k = d.pause, toPx = inv3(d.to_unit);
+    img.setAttribute("href", M[d.poster]);
+    img.setAttribute("width", d.size[0]);
+    img.setAttribute("height", d.size[1]);
+    const pts = d.ai_px.slice(Math.max(d.first, k - nOf(HS[HS.length - 1])), k + 1).filter(p => p);
+    for (let j = k; j <= Math.min(d.last, k + Math.round(HZ * FPS)); j++) if (d.truth_px[j]) pts.push(d.truth_px[j]);
+    pts.push(apply(toPx, d.answer));
+    for (const h of HS) pts.push(apply(toPx, predict(d.ai, k, nOf(h))));
+    const bh = 1 / d.to_unit[0][0], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs) - 1.2 * bh, x1 = Math.max(...xs) + 1.2 * bh, y0 = Math.min(...ys) - 1.8 * bh, y1 = Math.max(...ys) + 1.0 * bh;
+    let w = Math.max(x1 - x0, (y1 - y0) * 4 / 3, 6 * bh), h = w * 3 / 4;
+    if (w > d.size[0]) { w = d.size[0]; h = w * 3 / 4; }
+    if (h > d.size[1]) { h = d.size[1]; w = h * 4 / 3; }
+    const cx = Math.min(Math.max((x0 + x1) / 2, w / 2), d.size[0] - w / 2), cy = Math.min(Math.max((y0 + y1) / 2, h / 2), d.size[1] - h / 2);
+    svg.setAttribute("viewBox", `${cx - w / 2} ${cy - h / 2} ${w} ${h}`);
+    return {card: card, layer: card.querySelector(".layer"), z: w / 520, toPx: toPx};   // z：切りとった大きさにかかわらず，点と線の太さをそろえる
+  });
+
+  function drawCard(i, n) {
+    const d = D.scenes[i], c = cards[i], z = c.z, k = d.pause, L = c.layer;
+    L.innerHTML = "";
+    for (const p of d.ai_px.slice(Math.max(d.first, k - nOf(HS[HS.length - 1])), k + 1)) if (p) el(L, "circle", {cx: p[0], cy: p[1], r: 3 * z, fill: C.past});
+    // 本当の道（いま → 0.5 秒後）
+    const path = [];
+    for (let j = k; j <= Math.min(d.last, k + Math.round(HZ * FPS)); j++) if (d.truth_px[j]) path.push(d.truth_px[j]);
+    const fut = apply(c.toPx, d.answer);
+    path.push(fut);
+    const pl = path.map(p => p.join(",")).join(" ");
+    el(L, "polyline", {points: pl, fill: "none", stroke: "#fff", "stroke-width": 7 * z, opacity: 0.8, "stroke-linecap": "round", "stroke-linejoin": "round"});
+    el(L, "polyline", {points: pl, fill: "none", stroke: C.truth, "stroke-width": 3.5 * z, "stroke-linecap": "round", "stroke-linejoin": "round"});
+    // 使った 2 点と予測
+    const a = d.ai_px[k - n], b = d.ai_px[k], pr = apply(c.toPx, predict(d.ai, k, n));
+    el(L, "line", {x1: b[0], y1: b[1], x2: pr[0], y2: pr[1], stroke: C.pred, "stroke-width": 3 * z, "stroke-dasharray": `${3 * z} ${5 * z}`});
+    el(L, "line", {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: C.used, "stroke-width": 2.5 * z});
+    for (const p of [a, b]) el(L, "circle", {cx: p[0], cy: p[1], r: 5.5 * z, fill: C.used, stroke: "#fff", "stroke-width": 1.8 * z});
+    el(L, "line", {x1: pr[0], y1: pr[1], x2: fut[0], y2: fut[1], stroke: C.err, "stroke-width": 2.5 * z, "stroke-dasharray": `${6 * z} ${5 * z}`});
+    el(L, "circle", {cx: fut[0], cy: fut[1], r: 9 * z, fill: C.truth, stroke: "#fff", "stroke-width": 2.5 * z});
+    el(L, "circle", {cx: pr[0], cy: pr[1], r: 15 * z, fill: "none", stroke: "#fff", "stroke-width": 7 * z, opacity: 0.85});
+    el(L, "circle", {cx: pr[0], cy: pr[1], r: 13 * z, fill: "none", stroke: C.pred, "stroke-width": 4 * z});
+    c.card.querySelector(".err").innerHTML = `ずれ <b>${f2(errAt(i, n))}</b>`;
+  }
+
+  function setH(i) {
+    hi = i;
+    hRange.value = i;
+    const h = HS[i], n = nOf(h);
+    $(".hv").textContent = hLabel(h);
+    $(".hn").textContent = n === 1 ? "（いまと 1 フレーム前の点．3-2 の AI と同じ）" : `（いまと ${n} フレーム前の点）`;
+    $(".code").textContent = `history_seconds = ${h}`;
+    D.scenes.forEach((d, j) => drawCard(j, n));
+    const r = mean("run", n), f = mean("feint", n), r1 = mean("run", 1), f1 = mean("feint", 1);
+    $(".sum").innerHTML = `ずれの平均（練習の映像の全部のフレームで予測したとき）<br>` +
+      `ふつうに走っているとき <b>${f2(r.err)}</b> <span class="was">（3-2 の AI は ${f2(r1.err)}）</span>　　` +
+      `フェイントのとき <b>${f2(f.err)}</b> <span class="was">（3-2 の AI は ${f2(f1.err)}）</span>`;
+  }
+
+  hRange.max = HS.length - 1;
+  $(".ticks").innerHTML = HS.map(h => `<span>${nOf(h) === 1 ? "最後の 2 点" : h}</span>`).join("");
+  hRange.addEventListener("input", () => setH(+hRange.value));
+  root._ku = {mean: mean, nOf: nOf, setH: setH, errAt: errAt, D: D};   // テスト用
+  setH(0);
+})();
+</script>
