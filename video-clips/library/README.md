@@ -16,7 +16,7 @@ video-clips/library/
     clip.mp4          映像（.mp4 を 1 本．ファイルの名前は何でもよい）
     clip.json         題名・出典・コートの四隅など（先生が書く）
     thumb.jpg         サムネイル（update_library.py が作る）
-    ai_tracks.json    AI（YOLO11n + ByteTrack）が出した，コマごとの人の枠と ID（update_library.py が作る）
+    ai_tracks.json    AI（YOLO11n + ByteTrack）が出した，フレームごとの人の枠と ID（update_library.py が作る）
 ```
 
 ## 映像を足すとき
@@ -68,7 +68,7 @@ clip = sc.load(chooser)     # 選んだ映像を読みこむ．FPS・解像度�
 clip.video                  # 映像のファイル（clips/<名前>/ の中）
 clip.fps, clip.width, clip.height, clip.frames, clip.seconds
 clip.to_court(points)       # 画面の上の床の点（ピクセル）→ コートの上の位置（m）（court があるとき）
-clip.ai_tracks()["boxes"]   # コマごとの [[ID, x1, y1, x2, y2, 点数], ...]（ai_tracks があるとき）
+clip.ai_tracks()["boxes"]   # フレームごとの [[ID, x1, y1, x2, y2, 点数], ...]（ai_tracks があるとき）
 clip.settings.get("L2", {}) # 回ごとの設定
 clip.out("result.mp4")      # 結果の置き場所 results/<名前>/result.mp4
 sc.save_figure(clip, fig, "paths")   # results/<名前>/paths.png

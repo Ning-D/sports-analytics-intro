@@ -7,7 +7,7 @@
     clip = sc.load(chooser)                # 選んだ映像を読みこむ．FPS，解像度，長さは映像のファイルから読む
     clip.video                             # 映像のファイル（clips/<名前>/ の中）
     clip.to_court(points)                  # 画面の上の床の点（ピクセル）→ コートの上の位置（m）．コートの四隅があるときだけ
-    clip.ai_tracks()                       # AI（YOLO11n + ByteTrack）が出した，コマごとの人の枠と ID（あるときだけ）
+    clip.ai_tracks()                       # AI（YOLO11n + ByteTrack）が出した，フレームごとの人の枠と ID（あるときだけ）
     sc.save_figure(clip, fig, "paths")     # results/<名前>/paths.png に保存
     sc.download_results()                  # results/ を zip にしてダウンロード（期末発表用）
 映像ごとに別のフォルダ（clips/<名前>/，results/<名前>/）を使い，映像のデータはすべて Clip に入れて渡す．
@@ -101,7 +101,7 @@ def _info_html(c):
         src += f'（<a href="{html.escape(c["source_url"])}" target="_blank">リンク</a>）'
     return (f'<div style="font-size:16px; line-height:1.6; padding-left:12px">'
             f'<b style="font-size:17px">{html.escape(c["title"])}</b><br>'
-            f'長さ {c["seconds"]:.1f} 秒，{c["fps"]:g} コマ/秒，{c["size"][0]}×{c["size"][1]}<br>{has}<br>'
+            f'長さ {c["seconds"]:.1f} 秒，{c["fps"]:g} フレーム/秒，{c["size"][0]}×{c["size"][1]}<br>{has}<br>'
             f'<span style="color:#555">出典：{src}</span></div>')
 
 
@@ -166,7 +166,7 @@ def load(choice, refresh=False, preview=True):
 
 # ───────────────────────── 映像 1 本 ─────────────────────────
 class Clip:
-    """先生が用意した映像 1 本．FPS・解像度・コマの数は映像のファイルから読む（一覧の値は使わない）"""
+    """先生が用意した映像 1 本．FPS・解像度・フレームの数は映像のファイルから読む（一覧の値は使わない）"""
 
     def __init__(self, entry, refresh=False):
         self.entry = entry
@@ -186,8 +186,8 @@ class Clip:
             raise RuntimeError(f"映像 {self.video} を読めませんでした")
         self.seconds = self.frames / self.fps
         if abs(self.frames - entry["frames"]) > 1 or [self.width, self.height] != list(entry["size"]):
-            print(f"注意：映像のファイル（{self.frames} コマ，{self.width}×{self.height}）が一覧"
-                  f"（{entry['frames']} コマ，{entry['size'][0]}×{entry['size'][1]}）とちがいます．load(..., refresh=True) で読みなおそう")
+            print(f"注意：映像のファイル（{self.frames} フレーム，{self.width}×{self.height}）が一覧"
+                  f"（{entry['frames']} フレーム，{entry['size'][0]}×{entry['size'][1]}）とちがいます．load(..., refresh=True) で読みなおそう")
         self.court_size = tuple(entry.get("court_size") or SPORTS.get(self.sport, {}).get("size", (0, 0)))
         self.margin = tuple(SPORTS.get(self.sport, {}).get("margin", (1.0, 1.0)))
         self.corners = entry.get("court") if entry["has"].get("court") else None
@@ -202,30 +202,30 @@ class Clip:
         self._tracks = None
 
     def __repr__(self):
-        return f"<Clip {self.id}: {self.sport_name}，{self.seconds:.1f} 秒，{self.fps:g} コマ/秒，{self.width}×{self.height}>"
+        return f"<Clip {self.id}: {self.sport_name}，{self.seconds:.1f} 秒，{self.fps:g} フレーム/秒，{self.width}×{self.height}>"
 
     def info(self):
         """映像の情報を出す（ファイルから読んだ値）"""
         print(f"{self.sport_name}｜{self.title}")
-        print(f"  FPS（1 秒のコマの数）：{self.fps:.2f} コマ/秒")
+        print(f"  FPS（1 秒のフレームの数）：{self.fps:.2f} フレーム/秒")
         print(f"  解像度：{self.width}×{self.height} ピクセル")
-        print(f"  長さ：{self.seconds:.1f} 秒（{self.frames} コマ）")
+        print(f"  長さ：{self.seconds:.1f} 秒（{self.frames} フレーム）")
         print(f"  コートの四隅：{'あり（先生が用意）' if self.corners else 'なし'}，"
               f"AI の追跡結果：{'あり（YOLO11n + ByteTrack）' if self.entry.get('ai_tracks') else 'なし'}")
         print(f"  出典：{self.source}" + (f"　{self.source_url}" if self.source_url else ""))
 
     def frame(self, index):
-        """index コマ目の画像（RGB）"""
+        """index フレーム目の画像（RGB）"""
         cap = cv2.VideoCapture(self.video)
         cap.set(cv2.CAP_PROP_POS_FRAMES, int(index))
         ok, img = cap.read()
         cap.release()
         if not ok:
-            raise IndexError(f"{index} コマ目を読めませんでした（全部で {self.frames} コマ）")
+            raise IndexError(f"{index} フレーム目を読めませんでした（全部で {self.frames} フレーム）")
         return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
     def times(self, per_second=10):
-        """1 秒に per_second 回の時刻（秒）と，そのときのコマの番号のリスト [(秒, コマ), ...]"""
+        """1 秒に per_second 回の時刻（秒）と，そのときのフレームの番号のリスト [(秒, フレーム), ...]"""
         out, i = [], 0
         while True:
             k = int(round(i * self.fps / per_second))
@@ -268,7 +268,7 @@ class Clip:
         return None
 
     def ai_tracks(self):
-        """AI（YOLO11n で人を見つけ，ByteTrack で追いかける）の結果．boxes[コマ] = [[ID, x1, y1, x2, y2, 点数], ...]"""
+        """AI（YOLO11n で人を見つけ，ByteTrack で追いかける）の結果．boxes[フレーム] = [[ID, x1, y1, x2, y2, 点数], ...]"""
         if not self.entry.get("ai_tracks"):
             raise RuntimeError(f"映像 {self.id} には AI の追跡結果がありません")
         if self._tracks is None:
@@ -276,7 +276,7 @@ class Clip:
                            self.entry["bytes"].get("ai_tracks"))
             self._tracks = json.load(open(local, encoding="utf-8"))
             if len(self._tracks["boxes"]) != self.frames:
-                print(f"注意：AI の追跡結果のコマの数（{len(self._tracks['boxes'])}）が映像（{self.frames}）とちがいます")
+                print(f"注意：AI の追跡結果のフレームの数（{len(self._tracks['boxes'])}）が映像（{self.frames}）とちがいます")
         return self._tracks
 
     def court_lines_image(self):
@@ -284,13 +284,13 @@ class Clip:
         return [(*self.to_image([a, b]), net) for a, b, net in court_lines(self.sport, self.court_size)]
 
     def preview(self, index=None):
-        """1 コマに，先生が用意したコートの四隅から引いた線（黄色）を重ねて見せる"""
+        """1 フレームに，先生が用意したコートの四隅から引いた線（黄色）を重ねて見せる"""
         import matplotlib.pyplot as plt
         use_japanese_font()
         index = self.frames // 3 if index is None else index
         fig, ax = plt.subplots(figsize=(10, 10 * self.height / self.width))
         ax.imshow(self.frame(index))
-        note = f"{index / self.fps:.1f} 秒目のコマ"
+        note = f"{index / self.fps:.1f} 秒目のフレーム"
         if self.corners:
             for p, q, net in self.court_lines_image():
                 ax.plot([p[0], q[0]], [p[1], q[1]], color="#ffd400", lw=2.5 if net else 1.5, alpha=0.9)

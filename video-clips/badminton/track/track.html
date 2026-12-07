@@ -1,7 +1,7 @@
 <!-- L1 知識 6「見つける（検出）と追いかける（追跡）」．ノートブックの show_tracking() が ID，DATA（track.json），MEDIA（映像の base64）をうめて出す．
      マレーシアオープン 2025 決勝 第 2 ゲーム ラリー 29 の 2.5 秒（2 人の選手が画面の上で重なる）．AI は課題 3 と同じ YOLO11n + ByteTrack．
-     検出：AI がコマごとに見つけた枠（ID なし）．追跡：枠の ID ごとに色を変える．
-     下の帯：コマごとに，手前の選手と奥の選手が見つかったか（検出）／どの ID がついたか（追跡）．正解データの枠と IoU 0.5 以上で 1 対 1 に対応させたもの． -->
+     検出：AI がフレームごとに見つけた枠（ID なし）．追跡：枠の ID ごとに色を変える．
+     下の帯：フレームごとに，手前の選手と奥の選手が見つかったか（検出）／どの ID がついたか（追跡）．正解データの枠と IoU 0.5 以上で 1 対 1 に対応させたもの． -->
 <div class="kt" id="kt__ID__">
 <style>
 #kt__ID__ {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
@@ -31,9 +31,9 @@
 #kt__ID__ .sum li {margin: 3px 0}
 </style>
 <div class="ttl">見つける（検出）と追いかける（追跡）</div>
-<div class="sub">2 人の選手が画面の上で重なる 2.5 秒です．ボタンで「検出」と「追跡」を切りかえて，コマ送りでも見てみよう．</div>
+<div class="sub">2 人の選手が画面の上で重なる 2.5 秒です．ボタンで「検出」と「追跡」を切りかえて，フレーム送りでも見てみよう．</div>
 <div class="bar">
-  <button data-v="det">検出：コマごとに人を見つける</button>
+  <button data-v="det">検出：フレームごとに人を見つける</button>
   <button data-v="trk" class="on">追跡：同じ人に同じ ID をつける</button>
 </div>
 <div class="stage">
@@ -42,8 +42,8 @@
 </div>
 <div class="bar">
   <button data-a="play">再生</button>
-  <button data-a="prev">◀ 1 コマ</button>
-  <button data-a="next">1 コマ ▶</button>
+  <button data-a="prev">◀ 1 フレーム</button>
+  <button data-a="next">1 フレーム ▶</button>
   <button data-a="slow">スロー（1/4 の速さ）</button>
   <input type="range" min="0" value="0" step="1">
   <span class="time"></span>
@@ -51,7 +51,7 @@
 <svg class="strip" xmlns="http://www.w3.org/2000/svg"><g class="cells"></g></svg>
 <div class="legend"></div>
 <div class="quiz">
-  <div class="text">最初，手前の選手は ID 1，奥の選手は ID 2 でした．最後のコマで ID 1 がついているのは，どちらの選手？</div>
+  <div class="text">最初，手前の選手は ID 1，奥の選手は ID 2 でした．最後のフレームで ID 1 がついているのは，どちらの選手？</div>
   <div class="bar"><button data-q="near">手前の選手</button><button data-q="far">奥の選手</button></div>
   <div class="fb"></div>
   <ul class="sum" style="display:none"></ul>
@@ -60,7 +60,7 @@
 <script>
 (function () {
   const root = document.getElementById("kt__ID__");
-  const D = __DATA__;      // track.json：frames（コマごとの [ID, x1, y1, x2, y2]），players（コマごとの [手前の ID, 奥の ID]），facts
+  const D = __DATA__;      // track.json：frames（フレームごとの [ID, x1, y1, x2, y2]），players（フレームごとの [手前の ID, 奥の ID]），facts
   const M = __MEDIA__;
   const NS = "http://www.w3.org/2000/svg";
   const N = D.frames.length, FPS = D.fps;
@@ -94,7 +94,7 @@
       }
     }
   }
-  // 下の帯：1 コマ 1 マス．上の段が手前の選手，下の段が奥の選手
+  // 下の帯：1 フレーム 1 マス．上の段が手前の選手，下の段が奥の選手
   const CW = 10, LW = 128, RH = 30, GAP = 8, TOP = 22;
   strip.setAttribute("viewBox", `0 0 ${LW + N * CW + 30} ${TOP + 2 * RH + GAP + 26}`);
   function drawStrip() {
@@ -128,7 +128,7 @@
     cur = Math.max(0, Math.min(N - 1, k));
     drawBoxes(cur);
     range.value = cur;
-    root.querySelector(".time").textContent = `${(cur / FPS).toFixed(2)} 秒（${cur + 1} / ${N} コマ目）`;
+    root.querySelector(".time").textContent = `${(cur / FPS).toFixed(2)} 秒（${cur + 1} / ${N} フレーム目）`;
     const head = cells.querySelector(".head");
     if (head) head.setAttribute("x", LW + cur * CW - 1);
   }
@@ -137,7 +137,7 @@
     show(k);
     video.currentTime = (cur + 0.5) / FPS;
   }
-  // 再生中は，映像に出ているコマに合わせて枠をかく
+  // 再生中は，映像に出ているフレームに合わせて枠をかく
   function frameOf(t) { return Math.min(N - 1, Math.max(0, Math.floor(t * FPS + 1e-3))); }
   if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
     const cb = (now, meta) => { if (!video.paused) show(frameOf(meta.mediaTime)); video.requestVideoFrameCallback(cb); };
@@ -178,7 +178,7 @@
     show(cur);
   }));
 
-  // 質問：最後のコマで ID 1 がついている選手
+  // 質問：最後のフレームで ID 1 がついている選手
   const F = D.facts, last = D.players[N - 1];
   const answer = last[1] === F.start.near ? "far" : "near";
   const sec = k => (k / FPS).toFixed(1);
@@ -189,15 +189,15 @@
     const fb = root.querySelector(".fb");
     fb.style.color = right ? "#1a9e3c" : "#e0452f";
     fb.textContent = (right ? "✓ 正解．" : "✗ ざんねん．") +
-      `最後のコマでは，ID ${F.start.near} は${answer === "far" ? "奥" : "手前"}の選手についています（最後のコマを出しました）．`;
+      `最後のフレームでは，ID ${F.start.near} は${answer === "far" ? "奥" : "手前"}の選手についています（最後のフレームを出しました）．`;
     seek(N - 1);
     const sum = root.querySelector(".sum");
     sum.innerHTML =
-      `<li><b>検出</b>：手前の選手は ${F.found.n} コマ中 ${F.found.near} コマ，奥の選手は ${F.found.far} コマで見つけています．</li>` +
+      `<li><b>検出</b>：手前の選手は ${F.found.n} フレーム中 ${F.found.near} フレーム，奥の選手は ${F.found.far} フレームで見つけています．</li>` +
       `<li><b>追跡</b>：手前の選手の ID は ${F.ids.near.join(" → ")}，奥の選手の ID は ${F.ids.far.join(" → ")} と変わりました．` +
       `ID ${F.start.near} が，手前の選手から奥の選手に乗りうつっています（ID スイッチ）．</li>` +
       (F.merged ? `<li>2 人が重なったところ（${sec(F.merged[0])}〜${sec(F.merged[1] + 1)} 秒）では，AI は 2 人を 1 つの枠で囲んでいます．</li>` : "") +
-      "<li>コマごとの検出がほとんど正しくても，追跡（同じ人に同じ ID）が正しいとは限りません．</li>";
+      "<li>フレームごとの検出がほとんど正しくても，追跡（同じ人に同じ ID）が正しいとは限りません．</li>";
     sum.style.display = "block";
   }));
   drawStrip();

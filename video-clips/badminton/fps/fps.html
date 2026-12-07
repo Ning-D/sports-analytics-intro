@@ -1,6 +1,6 @@
 <!-- L1 知識 1「映像は写真の連続（フレームと FPS）」．ノートブックの show_fps() が ID，DATA（fps.json），MEDIA（映像と画像の base64）を _ 2 つではさんだ印をうめて出す．
-     同じスマッシュの 2 秒（全英オープン 2025 決勝 第 1 ゲーム ラリー 22）を 30・10・5 コマ/秒で切りかえる．
-     右の写真：打った瞬間のコマに，打ってから相手が打ち返すまでにシャトルが写った位置（TrackNet が見つけた位置）を輪でかく． -->
+     同じスマッシュの 2 秒（全英オープン 2025 決勝 第 1 ゲーム ラリー 22）を 30・10・5 フレーム/秒で切りかえる．
+     右の写真：打った瞬間のフレームに，打ってから相手が打ち返すまでにシャトルが写った位置（TrackNet が見つけた位置）を輪でかく． -->
 <div class="kf" id="kf__ID__">
 <style>
 #kf__ID__ {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
@@ -17,6 +17,7 @@
 #kf__ID__ video, #kf__ID__ svg {width: 100%; height: auto; display: block; border-radius: 4px; background: #000}
 #kf__ID__ .cap {font-size: 16px; margin: 6px 0 0}
 #kf__ID__ .cap b {font-size: 22px}
+#kf__ID__ .nw {white-space: nowrap}       /* 「11 フレーム」を途中で折り返さない */
 #kf__ID__ table {border-collapse: collapse; margin: 12px 0 4px; font-size: 16px}
 #kf__ID__ th, #kf__ID__ td {padding: 5px 14px; border-bottom: 1px solid #e3e3e3; text-align: right}
 #kf__ID__ th {font-weight: 600; color: #555; text-align: right}
@@ -24,12 +25,12 @@
 #kf__ID__ tr.on td {background: #fff6c8; font-weight: 700}
 #kf__ID__ .note {font-size: 17px; font-weight: 700; margin: 10px 0 0}
 </style>
-<div class="ttl">同じスマッシュを，1 秒に何コマで写すか</div>
-<div class="sub">ボタンでコマの数を切りかえよう．「スロー」にすると，ゆっくり見られます．</div>
+<div class="ttl">同じスマッシュを，1 秒に何フレームで写すか</div>
+<div class="sub">ボタンでフレームの数を切りかえよう．「スロー」にすると，ゆっくり見られます．</div>
 <div class="bar">
-  <button data-fps="30" class="on">30 コマ/秒</button>
-  <button data-fps="10">10 コマ/秒</button>
-  <button data-fps="5">5 コマ/秒</button>
+  <button data-fps="30" class="on">30 フレーム/秒</button>
+  <button data-fps="10">10 フレーム/秒</button>
+  <button data-fps="5">5 フレーム/秒</button>
   <span style="width:14px"></span>
   <button data-a="slow">スロー（1/4 の速さ）</button>
   <button data-a="play">一時停止</button>
@@ -41,18 +42,18 @@
   </div>
   <div>
     <svg viewBox="0 0 854 480" xmlns="http://www.w3.org/2000/svg"><image x="0" y="0" width="854" height="480"/><g class="layer"></g></svg>
-    <div class="cap">相手に届くまでの <span class="fl"></span> 秒に，シャトルが写ったコマ：<b class="n"></b> コマ</div>
+    <div class="cap">相手に届くまでの <span class="fl"></span> 秒に，シャトルが写ったフレーム：<span class="nw"><b class="n"></b> フレーム</span></div>
   </div>
 </div>
 <table>
-  <tr><th>1 秒のコマの数</th><th>コマとコマの間の時間</th><th>相手に届くまでに，シャトルが写るコマ</th><th>コマとコマの間にシャトルが進む長さ</th></tr>
+  <tr><th>1 秒のフレームの数</th><th>フレームとフレームの間の時間</th><th>相手に届くまでに，シャトルが写るフレーム</th><th>フレームとフレームの間にシャトルが進む長さ</th></tr>
 </table>
-<div class="note">速い動きは，コマが少ないと，とびとびにしか写りません．この演習の選手の位置は，1 秒に 10 個（となりの位置とは 0.1 秒ちがう）です．</div>
+<div class="note">速い動きは，フレームが少ないと，とびとびにしか写りません．この演習の選手の位置は，1 秒に 10 個（となりの位置とは 0.1 秒ちがう）です．</div>
 </div>
 <script>
 (function () {
   const root = document.getElementById("kf__ID__");
-  const D = __DATA__;      // fps.json：videos，still，shuttle（コマごとのシャトルの位置），stats（コマ/秒ごとの写ったコマと平均の進み）
+  const D = __DATA__;      // fps.json：videos，still，shuttle（フレームごとのシャトルの位置），stats（フレーム/秒ごとの写ったフレームと平均の進み）
   const M = __MEDIA__;     // ファイル名 → data URI
   const NS = "http://www.w3.org/2000/svg";
   const video = root.querySelector("video"), layer = root.querySelector(".layer");
@@ -64,7 +65,7 @@
   for (const f of [30, 10, 5]) {
     const s = D.stats[String(f)], tr = document.createElement("tr");
     tr.dataset.fps = f;
-    tr.innerHTML = `<td>${f} コマ/秒</td><td>${(1 / f).toFixed(f === 30 ? 3 : 1)} 秒</td><td>${s.frames.length} コマ</td><td>平均 ${Math.round(s.mean_step)} ピクセル</td>`;
+    tr.innerHTML = `<td>${f} フレーム/秒</td><td>${(1 / f).toFixed(f === 30 ? 3 : 1)} 秒</td><td>${s.frames.length} フレーム</td><td>平均 ${Math.round(s.mean_step)} ピクセル</td>`;
     table.appendChild(tr);
   }
   function el(tag, attrs, text) {

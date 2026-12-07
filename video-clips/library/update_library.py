@@ -76,7 +76,7 @@ def frames_of(path, idx):
 
 
 def cuts(path):
-    """映像が切りかわったように見えるコマ（となりのコマとの差が大きいところ）"""
+    """映像が切りかわったように見えるフレーム（となりのフレームとの差が大きいところ）"""
     cap, prev, found, k = cv2.VideoCapture(path), None, [], 0
     while True:
         ok, img = cap.read()
@@ -100,7 +100,7 @@ def order_corners(pts):
 
 
 def camera_motion(path, corners, frames):
-    """1 コマ目からのカメラの動き：コートのまわりの特徴点で画面どうしの対応を取り，四隅が何ピクセル動くか（いちばん大きい値）"""
+    """1 フレーム目からのカメラの動き：コートのまわりの特徴点で画面どうしの対応を取り，四隅が何ピクセル動くか（いちばん大きい値）"""
     c = np.float32(corners)
     shots = frames_of(path, np.linspace(0, frames - 1, 10).astype(int))
     grays = [(k, cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)) for k, img in shots]
@@ -125,7 +125,7 @@ def camera_motion(path, corners, frames):
 
 
 def draw_check(path, corners, sport, size, frames, out):
-    """最初・まん中・最後のコマに，四隅から引いたコートの線（黄色）を重ねた確認用の画像"""
+    """最初・まん中・最後のフレームに，四隅から引いたコートの線（黄色）を重ねた確認用の画像"""
     W, L = size
     H = cv2.getPerspectiveTransform(np.float32([[0, 0], [W, 0], [W, L], [0, L]]), np.float32(corners))
     tiles = []
@@ -149,7 +149,7 @@ def make_thumb(path, frames, out):
 
 
 def run_ai(path, out):
-    """AI（YOLO11n で人を見つけ，ByteTrack で追いかける）を全部のコマに走らせ，人の枠と ID を保存する"""
+    """AI（YOLO11n で人を見つけ，ByteTrack で追いかける）を全部のフレームに走らせ，人の枠と ID を保存する"""
     import ultralytics
     from ultralytics import YOLO
     here, cache = os.getcwd(), os.path.join(os.path.expanduser("~"), ".cache", "sports_library")
@@ -270,11 +270,11 @@ def main():
             if not args.no_track and (args.only in (None, cid)) and (args.force or newer(tracks, video)):
                 try:
                     t = run_ai(video, tracks)
-                    print(f"  {sport}/{cid}: AI の追跡 {frames} コマ（{t:.0f} 秒）")
+                    print(f"  {sport}/{cid}: AI の追跡 {frames} フレーム（{t:.0f} 秒）")
                 except ImportError:
                     say("ultralytics がないので AI の追跡結果を作れませんでした（pip install ultralytics）")
             if os.path.exists(tracks) and json.load(open(tracks, encoding="utf-8"))["frames"] != frames:
-                say("AI の追跡結果のコマの数が映像とちがいます．--force で作りなおそう")
+                say("AI の追跡結果のフレームの数が映像とちがいます．--force で作りなおそう")
             files = dict(video=mp4[0], thumb="thumb.jpg", ai_tracks="ai_tracks.json" if os.path.exists(tracks) else None)
             entries.append(dict(
                 id=cid, sport=sport, folder=f"{sport}/{cid}", title=cfg["title"].strip(), source=cfg["source"].strip(),
