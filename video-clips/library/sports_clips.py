@@ -10,6 +10,10 @@
     clip.ai_tracks()                       # AI（YOLO11n + ByteTrack）が出した，フレームごとの人の枠と ID（あるときだけ）
     sc.save_figure(clip, fig, "paths")     # results/<名前>/paths.png に保存
     sc.download_results()                  # results/ を zip にしてダウンロード（期末発表用）
+同じ試合のラリーをくらべるとき（clip.json に match と rally を書いた映像）：
+    chooser = sc.choose_match(needs=["court"])   # 競技と試合を選ぶ（同じ試合のラリーが 2 本以上あるものだけ）
+    match = sc.load_match(chooser)               # その試合のラリーを全部読みこむ．match.clips は Clip のリスト（clip.rally が A，B，C …）
+    sc.save_figure(match, fig, "distance")       # results/<試合の名前>/distance.png に保存
 映像ごとに別のフォルダ（clips/<名前>/，results/<名前>/）を使い，映像のデータはすべて Clip に入れて渡す．
 映像を切りかえても，前の映像のデータ（追跡の結果，コートの四隅など）が使われることはない．
 手元のファイルの大きさが一覧とちがうとき（先生が映像を入れかえたときなど）は，自動でダウンロードしなおす．
@@ -192,6 +196,7 @@ class Clip:
         self.margin = tuple(SPORTS.get(self.sport, {}).get("margin", (1.0, 1.0)))
         self.corners = entry.get("court") if entry["has"].get("court") else None
         self.players_per_side = entry.get("players_per_side", 1)
+        self.match, self.rally = entry.get("match"), entry.get("rally")      # 同じ試合のラリーのまとまりと，その中の名前（A，B，C …）
         self.settings = entry.get("settings") or {}
         self.H = self.H_inv = None
         if self.corners:
@@ -305,6 +310,106 @@ class Clip:
         return os.path.join(self.results, name)
 
 
+# ───────────────────────── 同じ試合のラリー ─────────────────────────
+def matches(needs=(), lesson=None, refresh=True, min_clips=2):
+    """clip.json の match が同じ映像（同じ試合のラリー）のまとまり．min_clips 本以上あるものだけ，競技の順に．
+    [{"match": 名前, "sport": 競技, "title": 試合の名前, "clips": [一覧の項目, ...（rally の順）]}, ...]"""
+    groups = {}
+    for c in _entries(needs, None, lesson, refresh):
+        if c.get("match") and c.get("rally"):
+            groups.setdefault(c["match"], []).append(c)
+    order = list(SPORTS)
+    out = [dict(match=m, sport=cs[0]["sport"], title=cs[0].get("match_title") or m, clips=sorted(cs, key=lambda c: c["rally"]))
+           for m, cs in groups.items() if len(cs) >= min_clips]
+    return sorted(out, key=lambda g: (order.index(g["sport"]) if g["sport"] in order else len(order), g["title"]))
+
+
+def match_label(g):
+    return f"{SPORTS.get(g['sport'], {}).get('name', g['sport'])}｜{g['title']}（ラリー {len(g['clips'])} 本）"
+
+
+def choose_match(needs=(), lesson=None, min_clips=2):
+    """競技と試合を選ぶドロップダウン（同じ試合のラリーが min_clips 本以上あるものだけ）．選んだ試合の名前は .value に入る"""
+    groups = matches(needs, lesson, min_clips=min_clips)
+    if not groups:
+        print("この回で使える試合がまだありません（先生に知らせよう）")
+        return None
+    from IPython.display import HTML, display
+    try:
+        import ipywidgets as w
+    except ImportError:
+        print("試合の一覧（load_match(\"名前\") で読みこめます）：")
+        for g in groups:
+            print(f"  {g['match']:20s} {match_label(g)}")
+        return _Plain(groups[0]["match"])
+    by_id = {g["match"]: g for g in groups}
+    dd = w.Dropdown(options=[(match_label(g), g["match"]) for g in groups], value=groups[0]["match"], description="競技と試合：",
+                    layout=w.Layout(width="760px"), style={"description_width": "initial"})
+    dd.add_class("sc-pick")
+    row, info = w.HBox(layout=w.Layout(gap="12px")), w.HTML()
+
+    def show(change=None):
+        g, cards = by_id[dd.value], []
+        for c in g["clips"]:
+            img = w.Image(format="jpeg", layout=w.Layout(width="250px"))
+            try:
+                local = os.path.join(CLIPS_DIR, c["id"], c["thumb"])
+                img.value = open(_fetch(f"{c['folder']}/{c['thumb']}", local, c["bytes"].get("thumb")), "rb").read()
+            except OSError:
+                pass
+            cards.append(w.VBox([img, w.HTML(f'<div style="font-size:16px"><b>ラリー {html.escape(str(c["rally"]))}</b>　'
+                                             f'{c["seconds"]:.1f} 秒</div>')]))
+        row.children = cards
+        src = html.escape(g["clips"][0].get("source", ""))
+        if g["clips"][0].get("source_url"):
+            src += f'（<a href="{html.escape(g["clips"][0]["source_url"])}" target="_blank">リンク</a>）'
+        info.value = (f'<div style="font-size:16px; line-height:1.6"><b style="font-size:17px">{html.escape(g["title"])}</b><br>'
+                      f'<span style="color:#555">出典：{src}</span></div>')
+
+    dd.observe(show, names="value")
+    show()
+    display(HTML("<style>.sc-pick select, .sc-pick label, .sc-pick option {font-size: 16px !important}</style>"
+                 f'<div style="font-size:16px">先生が用意した試合が {len(groups)} つあります．選んだら，次のセルを実行しよう．</div>'))
+    display(w.VBox([dd, info, row]))
+    return dd
+
+
+class Match:
+    """同じ試合のラリー（Clip）のまとまり．結果は results/<試合の名前>/ に保存する（save_figure などに Clip の代わりに渡せる）"""
+
+    def __init__(self, group, clips):
+        self.id, self.sport, self.title = group["match"], group["sport"], group["title"]
+        self.sport_name = SPORTS.get(self.sport, {}).get("name", self.sport)
+        self.clips = clips
+        self.results = os.path.join(RESULTS_DIR, self.id)
+        self.source, self.source_url = clips[0].source, clips[0].source_url
+
+    def __repr__(self):
+        return f"<Match {self.id}: {self.sport_name}，ラリー {len(self.clips)} 本>"
+
+    def out(self, name):
+        os.makedirs(self.results, exist_ok=True)
+        return os.path.join(self.results, name)
+
+
+def load_match(choice, refresh=False):
+    """choose_match() のドロップダウン（または試合の名前）の試合のラリーを全部読みこんで，Match を返す"""
+    mid = getattr(choice, "value", choice)
+    found = [g for g in matches(refresh=not os.path.exists(os.path.join(CLIPS_DIR, "catalog.json"))) if g["match"] == mid]
+    if not found:
+        found = [g for g in matches(refresh=True) if g["match"] == mid]
+    if not found:
+        raise ValueError(f"試合 {mid!r} は一覧にありません")
+    g = found[0]
+    match = Match(g, [Clip(e, refresh=refresh) for e in g["clips"]])
+    print(f"{match.sport_name}｜{match.title}")
+    for c in match.clips:
+        print(f"  ラリー {c.rally}：{c.seconds:.1f} 秒（{c.frames} フレーム，{c.fps:g} フレーム/秒，{c.width}×{c.height}），"
+              f"コートの四隅 {'あり' if c.corners else 'なし'}，AI の追跡結果 {'あり' if c.entry.get('ai_tracks') else 'なし'}")
+    print(f"  出典：{match.source}" + (f"　{match.source_url}" if match.source_url else ""))
+    return match
+
+
 # ───────────────────────── コートの図 ─────────────────────────
 def court_lines(sport, size=None):
     """コートの線（m．奥の線が y = 0，左の線が x = 0）．[(点1, 点2, ネットなら True), ...]"""
@@ -325,13 +430,18 @@ def court_lines(sport, size=None):
     return [(a, b, False) for a, b in seg] + [((-0.4, n), (W + 0.4, n), True)]
 
 
-def draw_court(ax, sport, size=None, pad=1.0):
-    """コートを上から見た図（単位は m．テレビと同じく，上が奥）"""
+def draw_court(ax, sport, size=None, pad=None):
+    """コートを上から見た図（単位は m．テレビと同じく，上が奥）．
+    pad：コートのまわりに見せる幅（m．1 つか，横と縦の 2 つ）．書かなければ，選手がいる範囲（SPORTS の margin．
+    テニスの選手はベースラインのうしろ数 m にいるので，コートの線だけを見せると選手の位置が図の外に出る）"""
     W, L = size or SPORTS[sport]["size"]
+    if pad is None:
+        pad = SPORTS.get(sport, {}).get("margin", (1.0, 1.0))
+    px, py = (pad, pad) if isinstance(pad, (int, float)) else pad
     for (x1, y1), (x2, y2), net in court_lines(sport, (W, L)):
         ax.plot([x1, x2], [y1, y2], color="#555555" if net else "#b4b4b4", lw=3 if net else 1)
-    ax.set_xlim(-pad, W + pad)
-    ax.set_ylim(L + pad, -pad)
+    ax.set_xlim(-px, W + px)
+    ax.set_ylim(L + py, -py)
     ax.set_aspect("equal")
     ax.axis("off")
 

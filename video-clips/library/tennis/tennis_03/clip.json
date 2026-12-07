@@ -1,0 +1,27 @@
+{
+  "title": "Australian Open 2026 男子シングルス決勝 Alcaraz vs Djokovic（ラリー B）",
+  "source": "YouTube「Carlos Alcaraz v Novak Djokovic Condensed Match | Australian Open 2026 Final」（Australian Open 公式チャンネル）の 483.4 秒目から 9.6 秒間",
+  "source_url": "https://www.youtube.com/watch?v=0Ya7tAgqqKM",
+  "court": [
+    [
+      411.0,
+      227.6
+    ],
+    [
+      862.5,
+      228.1
+    ],
+    [
+      1050.4,
+      551.4
+    ],
+    [
+      231.0,
+      550.2
+    ]
+  ],
+  "match": "tennis_ausopen2026_f",
+  "match_title": "Australian Open 2026 男子シングルス決勝 Alcaraz vs Djokovic",
+  "rally": "B",
+  "note": "手前が Djokovic（サーブ），奥が Alcaraz．ラリー A のすぐ次のポイント．直前に場面の切りかわりがあるので，サーブの約 0.9 秒前からポイントの終わりまで．元動画（25 フレーム/秒，1920×1080）のフレーム 12085〜12324 を 1280×720 に縮小．右のネットのそばの主審とボールキッズもコートのまわりの範囲に入る（AI の人の枠が 2〜3 つ多い）"
+}

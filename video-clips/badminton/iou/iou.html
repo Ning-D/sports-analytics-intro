@@ -1,0 +1,204 @@
+<!-- L1 知識 4「IoU：枠の重なりぐあい」．ノートブックの show_iou() が ID，DATA（iou.json），MEDIA（フレームの base64）をうめて出す．
+     DATA：size，image，gt（正解データの枠．人が付けた枠．動かない），ai（AI の予測の枠．YOLO11x．青い枠のはじめの位置），eval_iou．
+     青い枠（予測）：中をドラッグで動かす，角をドラッグで大きさを変える，スライダーで中心の位置と幅・高さを変える（中心はそのまま）．
+     重なり（Intersection）を黄色でぬり，面積と IoU の計算を動かすたびに書きかえる．枠の端はいつも整数のピクセル． -->
+<div class="kq" id="kq__ID__">
+<style>
+#kq__ID__ {font-family: -apple-system, BlinkMacSystemFont, Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif;
+  color: #1d1d1f; font-size: 16px; line-height: 1.5; max-width: 1120px; background: #fff; padding: 4px 2px 10px}
+#kq__ID__ .ttl {font-size: 22px; font-weight: 600; margin: 2px 0 0}
+#kq__ID__ .sub {font-size: 16px; color: #6e6e73; margin: 2px 0 12px}
+#kq__ID__ .two {display: grid; grid-template-columns: minmax(0, 640px) minmax(300px, 1fr); gap: 36px; align-items: start}
+@media (max-width: 960px) {#kq__ID__ .two {grid-template-columns: minmax(0, 640px)}}   /* 1 列のときも写真は元の大きさ（640×360）まで */
+#kq__ID__ svg.pic {width: 100%; height: auto; display: block; border-radius: 6px; touch-action: none; user-select: none; -webkit-user-select: none}
+#kq__ID__ .pred {cursor: move}
+#kq__ID__ .hd {cursor: nwse-resize}
+#kq__ID__ .hd.ne, #kq__ID__ .hd.sw {cursor: nesw-resize}
+#kq__ID__ .tag {font-size: 15px; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round;
+  pointer-events: none}
+#kq__ID__ .sl {display: grid; grid-template-columns: auto 1fr 3.2em auto 1fr 3.2em; gap: 10px 12px; align-items: center; margin: 14px 0 4px;
+  font-variant-numeric: tabular-nums}
+#kq__ID__ .sl label {color: #6e6e73; font-size: 15px; white-space: nowrap}
+#kq__ID__ .sl input {width: 100%; accent-color: #0a84ff}
+#kq__ID__ .sl output {font-size: 15px; text-align: right}
+#kq__ID__ .bar {display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0}
+#kq__ID__ .bar span {color: #6e6e73; font-size: 15px; margin-right: 2px}
+#kq__ID__ button {font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 8px; border: 1px solid #d2d2d7; background: #fff;
+  color: #1d1d1f; cursor: pointer}
+#kq__ID__ button:hover {background: #f5f5f7}
+#kq__ID__ .lbl {font-size: 15px; color: #6e6e73}
+#kq__ID__ .big {font-size: 60px; font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; font-variant-numeric: tabular-nums}
+#kq__ID__ .meter {position: relative; height: 34px; margin: 10px 0 18px}
+#kq__ID__ .track {position: absolute; left: 0; right: 0; top: 6px; height: 6px; border-radius: 3px; background: #e5e5ea}
+#kq__ID__ .fill {position: absolute; left: 0; top: 6px; height: 6px; border-radius: 3px; background: #0a84ff}
+#kq__ID__ .tick {position: absolute; left: 50%; top: 0; width: 2px; height: 18px; background: #1d1d1f}
+#kq__ID__ .ticklbl {position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 15px; color: #6e6e73; white-space: nowrap}
+#kq__ID__ .calc {font-variant-numeric: tabular-nums}
+#kq__ID__ .calc .k {font-size: 15px; color: #6e6e73; white-space: nowrap}
+#kq__ID__ .calc .k i {display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px}
+#kq__ID__ .calc .v {font-size: 18px; margin: 0 0 10px; white-space: nowrap}
+#kq__ID__ .calc .v b {font-weight: 600}
+#kq__ID__ .calc .sep {height: 1px; background: #e5e5ea; margin: 4px 0 12px}
+</style>
+<div class="ttl">IoU：2 つの枠はどれくらい重なっている？</div>
+<div class="sub">緑は正解データの枠（人が付けた枠），青は予測の枠です．青い枠はドラッグで動き，角を引っぱると大きさが変わります．</div>
+<div class="two">
+  <div>
+    <svg class="pic" xmlns="http://www.w3.org/2000/svg"><image x="0" y="0"/><g class="layer"></g></svg>
+    <div class="sl">
+      <label for="kqx__ID__">横の位置</label><input id="kqx__ID__" type="range" data-k="cx" step="1"><output data-o="cx"></output>
+      <label for="kqw__ID__">幅</label><input id="kqw__ID__" type="range" data-k="w" step="1"><output data-o="w"></output>
+      <label for="kqy__ID__">縦の位置</label><input id="kqy__ID__" type="range" data-k="cy" step="1"><output data-o="cy"></output>
+      <label for="kqh__ID__">高さ</label><input id="kqh__ID__" type="range" data-k="h" step="1"><output data-o="h"></output>
+    </div>
+    <div class="bar">
+      <span>試そう</span>
+      <button data-p="exact">ぴったり重ねる</button>
+      <button data-p="apart">離す</button>
+      <button data-p="half">同じ大きさで半分ずらす</button>
+      <button data-p="big">同じ中心で 1.5 倍にする</button>
+      <button data-p="ai">AI の予測にもどす</button>
+    </div>
+  </div>
+  <div>
+    <div class="lbl">IoU</div>
+    <div class="big"></div>
+    <div class="meter"><div class="track"></div><div class="fill"></div><div class="tick"></div><div class="ticklbl"></div></div>
+    <div class="calc"></div>
+  </div>
+</div>
+</div>
+<script>
+(function () {
+  const root = document.getElementById("kq__ID__");
+  const D = __DATA__;
+  const M = __MEDIA__;
+  const NS = "http://www.w3.org/2000/svg";
+  const W = D.size[0], H = D.size[1], G = D.gt.slice();
+  const GREEN = "#34c759", BLUE = "#0a84ff", YELLOW = "#ffd60a";
+  const MIN = 10, HR = 5, SNAP = 3;     // いちばん小さい枠，角の印の大きさ，ぴったりにそろえる近さ（ピクセル）
+  const svg = root.querySelector("svg.pic"), layer = root.querySelector(".layer"), img = root.querySelector("svg.pic image");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  img.setAttribute("width", W); img.setAttribute("height", H); img.setAttribute("href", M[D.image]);
+  let box = D.ai.slice(), drag = null;
+
+  const area = b => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
+  const inter = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+  const n = v => (Math.round(v * 100) / 100).toLocaleString("en-US");   // 3 けたごとにカンマ（端が 0.5 ピクセルのときも正しく書く）
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text) e.textContent = text;
+    layer.appendChild(e);
+    return e;
+  }
+  function inside(b) {                  // 写真の外に出ないように（大きさはそのまま，はみ出した分だけもどす）
+    const w = Math.min(W, b[2] - b[0]), h = Math.min(H, b[3] - b[1]);
+    const x = Math.max(0, Math.min(W - w, b[0])), y = Math.max(0, Math.min(H - h, b[1]));
+    return [x, y, x + w, y + h];
+  }
+  function draw(all) {                  // all：動かしているスライダーも今の値にそろえる（はなしたとき）
+    layer.innerHTML = "";
+    const I = inter(box, G), ai = area(I), ag = area(G), ap = area(box), au = ag + ap - ai, v = ai / au;
+    if (ai > 0) el("rect", {x: I[0], y: I[1], width: I[2] - I[0], height: I[3] - I[1], fill: YELLOW, "fill-opacity": 0.55});
+    el("rect", {x: G[0], y: G[1], width: G[2] - G[0], height: G[3] - G[1], fill: "none", stroke: GREEN, "stroke-width": 3});
+    el("rect", {class: "pred", x: box[0], y: box[1], width: box[2] - box[0], height: box[3] - box[1], fill: BLUE, "fill-opacity": 0.08,
+                stroke: BLUE, "stroke-width": 3});
+    for (const [name, x, y] of [["nw", box[0], box[1]], ["ne", box[2], box[1]], ["sw", box[0], box[3]], ["se", box[2], box[3]]])
+      el("rect", {class: "hd " + name, "data-h": name, x: x - HR, y: y - HR, width: 2 * HR, height: 2 * HR, rx: 1.5,
+                  fill: "#fff", stroke: BLUE, "stroke-width": 2});
+    el("text", {class: "tag", x: G[0], y: Math.max(14, G[1] - 6), fill: GREEN}, "正解データ");
+    el("text", {class: "tag", x: box[0], y: Math.min(H - 4, box[3] + 18), fill: BLUE}, "予測");
+    root.querySelector(".big").textContent = v.toFixed(3);
+    root.querySelector(".fill").style.width = (100 * v) + "%";
+    const iw = Math.max(0, I[2] - I[0]), ih = Math.max(0, I[3] - I[1]);
+    const sw = c => `<i style="background:${c}"></i>`;
+    root.querySelector(".calc").innerHTML =
+      `<div class="k">${sw(GREEN)}正解データの面積</div><div class="v">${G[2] - G[0]} × ${G[3] - G[1]} = <b>${n(ag)}</b></div>` +
+      `<div class="k">${sw(BLUE)}予測の面積</div><div class="v">${box[2] - box[0]} × ${box[3] - box[1]} = <b>${n(ap)}</b></div>` +
+      `<div class="k">${sw(YELLOW)}重なり（Intersection）</div><div class="v">` +
+      (ai > 0 ? `${iw} × ${ih} = <b>${n(ai)}</b>` : `<b>0</b>（重なっていない）`) + `</div>` +
+      `<div class="sep"></div>` +
+      `<div class="k">合わせた範囲（Union）</div><div class="v">${n(ag)} + ${n(ap)} − ${n(ai)} = <b>${n(au)}</b></div>` +
+      `<div class="k">IoU</div><div class="v">${n(ai)} ÷ ${n(au)} = <b>${v.toFixed(3)}</b></div>`;
+    const now = {cx: (box[0] + box[2]) / 2, cy: (box[1] + box[3]) / 2, w: box[2] - box[0], h: box[3] - box[1]};
+    root.querySelectorAll(".sl input").forEach(s => { if (all || document.activeElement !== s) s.value = now[s.dataset.k]; });
+    root.querySelectorAll(".sl output").forEach(o => { o.textContent = Math.round(now[o.dataset.o]); });
+  }
+
+  // スライダー：中心の位置と，中心をそのままにした幅・高さ
+  const R = {cx: [0, W], cy: [0, H], w: [MIN, W], h: [MIN, H]};
+  root.querySelectorAll(".sl input").forEach(s => {
+    const [lo, hi] = R[s.dataset.k];
+    s.min = lo; s.max = hi;
+    s.addEventListener("input", () => {
+      const v = Number(s.value), b = box.slice(), w = b[2] - b[0], h = b[3] - b[1];
+      if (s.dataset.k === "cx") { b[0] = Math.round(v - w / 2); b[2] = b[0] + w; }
+      if (s.dataset.k === "cy") { b[1] = Math.round(v - h / 2); b[3] = b[1] + h; }
+      if (s.dataset.k === "w") { const c = (b[0] + b[2]) / 2; b[0] = Math.round(c - v / 2); b[2] = b[0] + v; }
+      if (s.dataset.k === "h") { const c = (b[1] + b[3]) / 2; b[1] = Math.round(c - v / 2); b[3] = b[1] + v; }
+      box = inside(b);
+      draw();
+    });
+    s.addEventListener("change", () => draw(true));
+  });
+
+  // マウス：中をドラッグで移動，角をドラッグで大きさを変える．正解データの枠の辺の近く（3 ピクセル）ではぴったりそろえる
+  function where(ev) {
+    const p = svg.createSVGPoint();
+    p.x = ev.clientX; p.y = ev.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    return [q.x, q.y];
+  }
+  function snap(v, targets) {
+    for (const t of targets) if (Math.abs(v - t) <= SNAP) return t;
+    return v;
+  }
+  svg.addEventListener("pointerdown", ev => {
+    const t = ev.target, [x, y] = where(ev);
+    if (t.dataset && t.dataset.h) drag = {mode: t.dataset.h, x: x, y: y, b: box.slice()};
+    else if (t.classList && t.classList.contains("pred")) drag = {mode: "move", x: x, y: y, b: box.slice()};
+    else return;
+    svg.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  });
+  svg.addEventListener("pointermove", ev => {
+    if (!drag) return;
+    const [x, y] = where(ev), dx = x - drag.x, dy = y - drag.y, b = drag.b.slice();
+    if (drag.mode === "move") {
+      const w = b[2] - b[0], h = b[3] - b[1];
+      let nx = Math.round(b[0] + dx), ny = Math.round(b[1] + dy);
+      const sx = snap(nx, [G[0], G[2] - w, G[0] + (G[2] - G[0] - w) / 2]), sy = snap(ny, [G[1], G[3] - h, G[1] + (G[3] - G[1] - h) / 2]);
+      nx = sx; ny = sy;
+      box = inside([nx, ny, nx + w, ny + h]);
+    } else {
+      if (drag.mode.includes("w")) b[0] = Math.max(0, Math.min(b[2] - MIN, snap(Math.round(b[0] + dx), [G[0], G[2]])));
+      if (drag.mode.includes("e")) b[2] = Math.min(W, Math.max(b[0] + MIN, snap(Math.round(b[2] + dx), [G[0], G[2]])));
+      if (drag.mode.includes("n")) b[1] = Math.max(0, Math.min(b[3] - MIN, snap(Math.round(b[1] + dy), [G[1], G[3]])));
+      if (drag.mode.includes("s")) b[3] = Math.min(H, Math.max(b[1] + MIN, snap(Math.round(b[3] + dy), [G[1], G[3]])));
+      box = b;
+    }
+    draw();
+  });
+  const end = () => { if (drag) { drag = null; draw(true); } };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+
+  // 試そう：4 つの場面と，AI の予測（YOLO11x の枠）にもどす
+  const gw = G[2] - G[0], gh = G[3] - G[1], gcx = (G[0] + G[2]) / 2, gcy = (G[1] + G[3]) / 2;
+  const PRESET = {
+    exact: () => G.slice(),
+    apart: () => (G[2] + 24 + gw <= W ? [G[2] + 24, G[1], G[2] + 24 + gw, G[3]] : [G[0] - 24 - gw, G[1], G[0] - 24, G[3]]),
+    half: () => [G[0] + gw / 2, G[1], G[2] + gw / 2, G[3]],
+    big: () => {
+      const w = Math.round(1.5 * gw), h = Math.round(1.5 * gh);       // 中心をぴったり同じにする（端は 0.5 ピクセルのこともある）
+      return [gcx - w / 2, gcy - h / 2, gcx + w / 2, gcy + h / 2];
+    },
+    ai: () => D.ai.slice(),
+  };
+  root.querySelectorAll("button[data-p]").forEach(b => b.addEventListener("click", () => { box = inside(PRESET[b.dataset.p]()); draw(true); }));
+  root.querySelector(".ticklbl").textContent = `${D.eval_iou}：課題 2 の当たりの線`;
+  root.querySelector(".tick").style.left = root.querySelector(".ticklbl").style.left = (100 * D.eval_iou) + "%";
+  draw(true);
+})();
+</script>

@@ -16,6 +16,9 @@ clip.json に書くこと：
   players_per_side  片側の選手の数（シングルス 1，ダブルス 2．書かなければ 1）
   lessons           この映像を使う回（例：["L1", "L3"]．書かなければ全部の回）
   settings          回ごとの設定（例：{"L2": {"imgsz": 1280}}．ノートブックは clip.settings で読む）
+  match             同じ試合のラリーをまとめる名前（例："tennis_usopen2024_f"）．同じ match の映像を，宿題でくらべる（sc.choose_match）
+  match_title       その試合の名前（ドロップダウンに出す．例："全米オープン 2024 男子シングルス決勝"）．同じ match の映像には同じ名前を書く
+  rally             その試合の中のラリーの名前（"A"，"B"，"C" など）．match を書いたときは必須
   note              先生用のメモ（ノートブックには出ない）
 映像のきまり：1 つのカメラの場面だけ（切りかわりなし），60 秒まで，H.264．コートを使う回の映像は，カメラが動かないもの．
 使い方: python update_library.py [--force] [--no-track] [--only 名前]
@@ -38,7 +41,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sports_clips import SPORTS, court_lines  # noqa: E402
 
-KEYS = {"title", "source", "source_url", "court", "court_size", "players_per_side", "lessons", "settings", "note"}
+KEYS = {"title", "source", "source_url", "court", "court_size", "players_per_side", "lessons", "settings", "note",
+        "match", "match_title", "rally"}
 TEMPLATE = {"title": "", "source": "", "source_url": "", "court": None, "note": ""}
 MOTION_OK, MOTION_MAX = 10, 25          # カメラの動き（コートの四隅が何ピクセル動くか）：これより大きいと注意／コートは使わない
 MAX_SECONDS = 60
@@ -284,13 +288,30 @@ def main():
                 court=[[round(x, 1), round(y, 1)] for x, y in court] if has_court else None, court_size=csize,
                 camera_motion_px=None if motion is None else (round(motion, 1) if motion != float("inf") else "不明"),
                 players_per_side=int(cfg.get("players_per_side", 1)), lessons=cfg.get("lessons"), settings=cfg.get("settings") or {},
+                **({"match": str(cfg["match"]), "match_title": str(cfg.get("match_title") or cfg["match"]), "rally": str(cfg.get("rally") or "")}
+                   if cfg.get("match") else {}),
                 has=dict(court=has_court, ai_tracks=files["ai_tracks"] is not None, singles=int(cfg.get("players_per_side", 1)) == 1)))
+            if cfg.get("match") and not str(cfg.get("rally") or "").strip():
+                say("match を書いたときは，rally（そのラリーの名前．A，B，C など）も書こう")
+    groups = {}
+    for e in entries:                                   # 同じ試合のラリー：競技と試合の名前がそろっているか，ラリーの名前が重ならないか
+        if e.get("match"):
+            groups.setdefault(e["match"], []).append(e)
+    for m, es in sorted(groups.items()):
+        if len({e["sport"] for e in es}) > 1 or len({e["match_title"] for e in es}) > 1:
+            notes.append(f"match {m}: 競技か match_title がそろっていません（" + "，".join(e["folder"] for e in es) + "）")
+        names = [e["rally"] for e in es]
+        if len(set(names)) != len(names):
+            notes.append(f"match {m}: 同じ rally の名前があります（{names}）")
+        if len(es) < 2:
+            notes.append(f"match {m}: ラリーが 1 本だけです（宿題でくらべるには 2 本以上いる）")
     cat = dict(about="先生のスクリプト update_library.py が作る映像の一覧．手で書きかえない．",
                updated=time.strftime("%Y-%m-%d"), sports={k: dict(name=v["name"], size=list(v["size"])) for k, v in SPORTS.items()},
                clips=entries)
     with open(os.path.join(HERE, "catalog.json"), "w", encoding="utf-8") as f:
         json.dump(cat, f, ensure_ascii=False, indent=1)
-    print(f"catalog.json：{len(entries)} 本")
+    print(f"catalog.json：{len(entries)} 本" + (f"（同じ試合のラリーのまとまり {len(groups)} つ：" +
+                                               "，".join(f"{m} {len(es)} 本" for m, es in sorted(groups.items())) + "）" if groups else ""))
     for e in entries:
         flags = " ".join(k for k, v in e["has"].items() if v)
         print(f"  {e['folder']:32s} {e['seconds']:5.1f} 秒 {e['fps']:6.2f} fps {e['size'][0]}×{e['size'][1]}  [{flags}]  {e['title']}")

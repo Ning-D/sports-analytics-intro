@@ -23,7 +23,8 @@ video-clips/library/
 
 1. `<競技>/<名前>/` のフォルダを作って，映像を 1 本入れる．名前は半角の英数字と `_` `-` だけ（URL に使うため．例：`badminton/aeo2025_g2r05/`）．
 2. `python update_library.py` を実行する．`clip.json` がなければひな形ができるので，`title` と `source` を書く．
-   コートを使う回（L1 の発展，L3 など）で使う映像なら，`court_picker.html` で四隅を取って `court` に書く．
+   コートを使う回（L1 の宿題，L3 など）で使う映像なら，`court_picker.html` で四隅を取って `court` に書く．
+   同じ試合のラリーを何本か入れて，宿題でくらべられるようにするときは，`match`，`match_title`，`rally` も書く（下の表）．
 3. もう一度 `python update_library.py` を実行する．映像に問題があれば知らせる（下の「点検すること」）．
 4. `_check/<名前>.jpg`（コミットされない）で，黄色の線が本物のコートの線に重なっているか確かめる．
 5. リポジトリ直下の README の出典の表に 1 行足して，`git add` / `commit` / `push`．
@@ -44,6 +45,9 @@ AI の追跡には `ultralytics` が要ります（GPU があると速い．14 �
 | `lessons` | | この映像を使う回（例：`["L1", "L3"]`．書かなければ全部の回） |
 | `settings` | | 回ごとの設定（例：`{"L2": {"imgsz": 1280}}`．ノートブックは `clip.settings` で読む） |
 | `note` | | 先生用のメモ（ノートブックには出ない） |
+| `match` | | 同じ試合のラリーをまとめる名前（例：`"pickleball_usopen2021_ms"`）．同じ `match` の映像は，L1 の宿題「どのラリーが一番疲れる？」でくらべる |
+| `match_title` | | その試合の名前（ドロップダウンに出す）．同じ `match` の映像には同じ名前を書く |
+| `rally` | | その試合の中のラリーの名前（`"A"`，`"B"`，`"C"` など）．`match` を書いたときは必須 |
 
 ### 点検すること（update_library.py）
 
@@ -75,6 +79,15 @@ sc.save_figure(clip, fig, "paths")   # results/<名前>/paths.png
 sc.download_results()                # results/ を zip にしてダウンロード
 ```
 
+同じ試合のラリーをくらべるとき（`match` と `rally` を書いた映像．同じ試合のラリーが 2 本以上あるものだけ出る）：
+
+```python
+chooser = sc.choose_match(needs=["court", "ai_tracks"], lesson="L1")   # 競技と試合を選ぶドロップダウン
+match = sc.load_match(chooser)        # その試合のラリーを全部読みこむ
+match.clips                           # Clip のリスト（clip.rally が "A"，"B"，"C" …）
+sc.save_figure(match, fig, "distance")   # results/<試合の名前>/distance.png
+```
+
 - `needs` に使えるもの：`court`（コートの四隅があって，カメラが動かない），`ai_tracks`（AI の追跡結果がある），`singles`（片側 1 人）
 - 映像ごとに `clips/<名前>/` と `results/<名前>/` を使うので，映像を切りかえても前の映像のデータは使われません．
   手元のファイルの大きさが一覧とちがうとき（先生が映像を入れかえたとき，ダウンロードが途中で切れたとき）は，自動でダウンロードしなおします．
@@ -82,11 +95,20 @@ sc.download_results()                # results/ を zip にしてダウンロー
 
 ## いまある映像
 
-| 名前 | 内容 | コートの四隅 |
-|---|---|---|
-| `badminton/badminton_01` | PETRONAS Malaysia Open 2025 男子シングルス準決勝（5.3 秒） | あり（BFMD のコートの注釈） |
-| `tennis/tennis_01` | US Open 2013 男子シングルス決勝（14 秒） | なし（カメラが動く） |
-| `pickleball/pickleball_01` | 2021 US Open Pickleball 男子シングルス金メダル戦 ラリー 1（13.6 秒） | あり |
-| `pickleball/pickleball_02` | 同じ試合のラリー 2（14 秒） | あり |
+| 名前 | 内容 | コートの四隅 | 同じ試合のまとまり（`match`） |
+|---|---|---|---|
+| `badminton/badminton_01` | PETRONAS Malaysia Open 2025 男子シングルス準決勝（5.3 秒） | あり（BFMD のコートの注釈） | |
+| `badminton/badminton_02` | 同じ試合のラリー A（15.1 秒） | あり（BFMD のコートの注釈） | `badminton_malaysia2025_sf` |
+| `badminton/badminton_03` | 同じ試合のラリー B（16.3 秒） | あり（BFMD のコートの注釈） | `badminton_malaysia2025_sf` |
+| `badminton/badminton_04` | 同じ試合のラリー C（14.2 秒） | あり（BFMD のコートの注釈） | `badminton_malaysia2025_sf` |
+| `tennis/tennis_01` | US Open 2013 男子シングルス決勝（14 秒） | なし（カメラが動く） | |
+| `tennis/tennis_02` | Australian Open 2026 男子シングルス決勝 Alcaraz vs Djokovic ラリー A（16 秒） | あり | `tennis_ausopen2026_f` |
+| `tennis/tennis_03` | 同じ試合のラリー B（9.6 秒） | あり | `tennis_ausopen2026_f` |
+| `tennis/tennis_04` | 同じ試合のラリー C（7 秒．手前と奥の選手が A，B と入れかわる） | あり | `tennis_ausopen2026_f` |
+| `pickleball/pickleball_01` | 2021 US Open Pickleball 男子シングルス金メダル戦 ラリー A（13.6 秒） | あり | `pickleball_usopen2021_ms` |
+| `pickleball/pickleball_02` | 同じ試合のラリー B（14 秒） | あり | `pickleball_usopen2021_ms` |
+| `pickleball/pickleball_03` | 同じ試合のラリー C（12.5 秒） | あり | `pickleball_usopen2021_ms` |
 
-4 本とも，`video-clips/badminton/`，`tennis/`，`pickleball/` にある映像と同じものです（`pickleball_01` は最後の 0.4 秒の場面の切りかわりを除いたもの）．
+`badminton_01`，`tennis_01`，`pickleball_01`，`pickleball_02` は，`video-clips/badminton/`，`tennis/`，`pickleball/` にある映像と同じものです（`pickleball_01` は最後の 0.4 秒の場面の切りかわりを除いたもの）．
+`badminton_02`〜`04` は，BFMD データセットの収録試合から，主カメラの場面だけを切り出したものです（課題 1 の全英オープン決勝とは別の試合）．
+`tennis_02`〜`04` と `pickleball_03` は，カメラが動かない主カメラの場面だけを切り出したものです（出典はリポジトリ直下の README）．

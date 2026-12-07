@@ -1,0 +1,27 @@
+{
+  "title": "PETRONAS Malaysia Open 2025 男子シングルス準決勝 奈良岡功大 vs Anders Antonsen ラリー A",
+  "source": "BWF TV（YouTube）の試合映像「PETRONAS Malaysia Open 2025 | Kodai Naraoka (JPN) [8] vs Anders Antonsen (DEN) [2] | SF」の 27 分 44.0 秒目から 15.1 秒間（第 1 ゲーム．BFMD データセットの収録試合から切り出し）",
+  "source_url": "https://www.youtube.com/watch?v=Bxhh21Rsk0E",
+  "court": [
+    [
+      384,
+      351
+    ],
+    [
+      894,
+      348
+    ],
+    [
+      1037,
+      675
+    ],
+    [
+      237,
+      677
+    ]
+  ],
+  "match": "badminton_malaysia2025_sf",
+  "match_title": "PETRONAS Malaysia Open 2025 男子シングルス準決勝 奈良岡功大 vs Anders Antonsen",
+  "rally": "A",
+  "note": "BFMD の game1 rallies[29]（フレーム 49930〜50354）．打った回数 14（BFMD の注釈）．BFMD の人の枠で測った 2 人の距離 49.7 m．コートの四隅は BFMD のコートの注釈"
+}

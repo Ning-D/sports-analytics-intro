@@ -1,0 +1,422 @@
+<!-- L1 課題 3「人間とAI，フェイントにだまされるのはどっち？」の 3-1（練習）と 3-4（本番）のページ．
+     ノートブックの show_predict() が ID，DATA，MEDIA（映像の base64）をうめて出す．
+     映像を再生すると，一時停止のフレームで止まる（Claude が選んだフレーム．フェイントの場面では，動きが急に変わる直前）．0.5 秒後の持球者の足元をクリックして予測する．
+     位置はどれも一時停止のフレームの画面の上の位置（カメラの動きを消した位置）．ずれは to_unit で単位（背の高さ = 1）に直して測る．
+     練習（mode = practice）：決定するとすぐに正解を見せる．
+     本番（mode = test）：全部の場面に答えてから，あなたと 2 つの AI（ノートブックで学生の関数が出した予測．DATA.models）をくらべる．
+     向き：いまの位置から予測した位置への向きと，本当の向きの差が DATA.angle 度以内なら当たり． -->
+<div class="kp" id="kp__ID__">
+<style>
+#kp__ID__ {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
+  font-size: 16px; line-height: 1.55; max-width: 1120px; background: #fff; padding: 4px 2px 10px}
+#kp__ID__ .ttl {font-size: 22px; font-weight: 700; margin: 2px 0 0}
+#kp__ID__ .sub {font-size: 16px; color: #555; margin: 2px 0 10px}
+#kp__ID__ .bar {display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0}
+#kp__ID__ button {font: inherit; font-size: 16px; padding: 7px 16px; border-radius: 8px; border: 1px solid #c4c4c4;
+  background: #fff; color: #1e1e1e; cursor: pointer}
+#kp__ID__ button:hover {background: #f2f2f2}
+#kp__ID__ button:disabled {color: #aaa; border-color: #e2e2e2; background: #fff; cursor: default}
+#kp__ID__ button.on {background: #1e1e1e; border-color: #1e1e1e; color: #fff}
+#kp__ID__ button.go {background: #0a66d8; border-color: #0a66d8; color: #fff}
+#kp__ID__ button.go:disabled {background: #b9cfee; border-color: #b9cfee; color: #fff}
+#kp__ID__ .scenes button .mark {color: #1a9e3c; margin-left: 6px}
+#kp__ID__ .scenes button.on .mark {color: #9be3ae}
+#kp__ID__ .row {display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap}
+#kp__ID__ .stage {position: relative; width: 720px; max-width: 100%; border-radius: 10px; overflow: hidden; background: #000}
+#kp__ID__ .stage video, #kp__ID__ .stage svg {width: 100%; height: auto; display: block}
+#kp__ID__ .stage svg {position: absolute; left: 0; top: 0; height: 100%}
+#kp__ID__ .stage.pick svg {cursor: crosshair}
+#kp__ID__ .side {width: 280px}
+#kp__ID__ .side canvas {width: 280px; height: 280px; border-radius: 10px; background: #000; display: block}
+#kp__ID__ .cap {font-size: 15px; color: #666; margin: 4px 0 0}
+#kp__ID__ .msg {font-size: 17px; margin: 8px 0 0; min-height: 28px}
+#kp__ID__ .msg b {font-weight: 700}
+#kp__ID__ .res {font-size: 17px; margin: 6px 0 0}
+#kp__ID__ .res .num {font-weight: 700}
+#kp__ID__ .legend {display: flex; gap: 18px; flex-wrap: wrap; font-size: 15px; color: #444; margin: 6px 0 0}
+#kp__ID__ .legend span {display: inline-flex; align-items: center; gap: 6px}
+#kp__ID__ .legend i {display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 3px solid}
+#kp__ID__ table {border-collapse: collapse; margin: 8px 0 4px; font-size: 16px}
+#kp__ID__ th, #kp__ID__ td {padding: 6px 14px; border-bottom: 1px solid #e6e6e6; text-align: right; white-space: nowrap}
+#kp__ID__ th {font-weight: 600; color: #444; border-bottom: 1px solid #bbb}
+#kp__ID__ th:first-child, #kp__ID__ td:first-child, #kp__ID__ td.l, #kp__ID__ th.l {text-align: left}
+#kp__ID__ .h2 {font-size: 19px; font-weight: 700; margin: 18px 0 2px}
+#kp__ID__ .note {font-size: 15px; color: #666}
+#kp__ID__ svg.chart {width: 100%; max-width: 760px; height: auto; display: block; margin: 6px 0 0}
+#kp__ID__ .final {display: none}
+</style>
+<div class="ttl"></div>
+<div class="sub"></div>
+<div class="bar scenes"></div>
+<div class="row">
+  <div class="stage">
+    <video muted playsinline preload="auto"></video>
+    <svg xmlns="http://www.w3.org/2000/svg"><g class="layer"></g></svg>
+  </div>
+  <div class="side">
+    <canvas width="560" height="560"></canvas>
+    <div class="cap">▼ の選手のまわりを拡大</div>
+    <div class="cap scene-title"></div>
+  </div>
+</div>
+<div class="bar">
+  <button data-a="play" class="go">再生（とちゅうで止まります）</button>
+  <button data-a="decide" disabled>決定</button>
+  <button data-a="more" disabled>続きを見る（0.5 秒をゆっくり）</button>
+</div>
+<div class="msg"></div>
+<div class="res"></div>
+<div class="legend"></div>
+<div class="summary"></div>
+<div class="final">
+  <div class="h2">結果：あなたと AI，フェイントにだまされたのはどっち？</div>
+  <div class="note">ずれ：予測した位置と，0.5 秒後の本当の足元の位置の差（単位：<span class="unit"></span>）．向き：いまの位置から見た向きの差が <span class="ang"></span>° 以内なら当たり．</div>
+  <svg class="chart" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="by-group"></div>
+  <div class="h2">場面ごと</div>
+  <div class="by-scene"></div>
+  <div class="conclusion msg"></div>
+</div>
+</div>
+<script>
+(function () {
+  const root = document.getElementById("kp__ID__");
+  const D = __DATA__;
+  const M = __MEDIA__;
+  const NS = "http://www.w3.org/2000/svg";
+  const FPS = D.fps, TEST = D.mode === "test";
+  const C = {you: "#f08c1e", simple: "#7a7a7a", better: "#2f6fe0", truth: "#1a9e3c", err: "#e0452f", mark: "#ffd23f"};
+  const NAMES = Object.assign({you: "あなた"}, D.names || {});
+  const PRED = TEST ? ["you", "simple", "better"] : ["you"];
+  const video = root.querySelector("video"), svg = root.querySelector(".stage svg"), layer = root.querySelector(".layer");
+  const stage = root.querySelector(".stage"), canvas = root.querySelector("canvas"), ctx = canvas.getContext("2d");
+  const btn = a => root.querySelector(`button[data-a='${a}']`);
+  const $ = s => root.querySelector(s);
+  svg.setAttribute("viewBox", `0 0 ${D.scenes[0].size[0]} ${D.scenes[0].size[1]}`);
+  $(".ttl").textContent = TEST ? "本番：0.5 秒後，この選手はどこにいる？" : "練習：0.5 秒後，この選手はどこにいる？";
+  $(".sub").textContent = TEST
+    ? "はじめて見る場面です．どの場面も，止まったら 0.5 秒後の足元をクリックして「決定」．全部に答えると，2 つの AI とくらべた結果が出ます．"
+    : "再生すると，映像がとちゅうで止まります．止まったら，0.5 秒後に ▼ の選手（ボールを持った選手）の足元がどこにあるかをクリックして「決定」．";
+  $(".unit").textContent = D.unit + " = 1";
+  $(".ang").textContent = D.angle;
+
+  let cur = 0, state = "ready", click = null, watching = false;
+  const answers = {};            // 場面の id → クリックした位置（ピクセル）
+
+  // ── 計算（どれも単位で．to_unit は一時停止のフレームのピクセル → 単位） ──
+  function apply(H, p) {
+    const w = H[2][0] * p[0] + H[2][1] * p[1] + H[2][2];
+    return [(H[0][0] * p[0] + H[0][1] * p[1] + H[0][2]) / w, (H[1][0] * p[0] + H[1][1] * p[1] + H[1][2]) / w];
+  }
+  function inv3(m) {
+    const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+    const A = e * i - f * h, B = -(d * i - f * g), Cc = d * h - e * g, det = a * A + b * B + c * Cc;
+    return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det],
+            [B / det, (a * i - c * g) / det, -(a * f - c * d) / det],
+            [Cc / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
+  }
+  const len = (v) => Math.hypot(v[0], v[1]);
+  function score(s, pUnit) {
+    const err = len([pUnit[0] - s.future[0], pUnit[1] - s.future[1]]);
+    const a = [pUnit[0] - s.now[0], pUnit[1] - s.now[1]], b = [s.future[0] - s.now[0], s.future[1] - s.now[1]];
+    const ang = len(a) < 1e-9 ? 180 : Math.abs(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])) * 180 / Math.PI;
+    return {err: err, ang: ang, ok: ang <= D.angle};
+  }
+  function predUnit(s, who) {
+    if (who === "you") return answers[s.id] ? apply(s.to_unit, answers[s.id]) : null;
+    return s.models[who];
+  }
+  function predPx(s, who) {
+    if (who === "you") return answers[s.id] || null;
+    return apply(inv3(s.to_unit), s.models[who]);
+  }
+  const f2 = v => v.toFixed(2);
+
+  // ── 絵 ──
+  function el(parent, tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+  function boxAt(s, k) {
+    for (let j = k; j >= 0; j--) if (s.box[j]) return s.box[j];
+    for (let j = k; j < s.box.length; j++) if (s.box[j]) return s.box[j];
+    return null;
+  }
+  function marker(s, k) {
+    const b = boxAt(s, k);
+    if (!b) return;
+    const cx = (b[0] + b[2]) / 2, y = b[1] - 8;
+    el(layer, "path", {d: `M ${cx - 9} ${y - 15} L ${cx + 9} ${y - 15} L ${cx} ${y} Z`, fill: C.mark, stroke: "#1e1e1e", "stroke-width": 2});
+  }
+  function ring(p, color, r) {
+    el(layer, "circle", {cx: p[0], cy: p[1], r: r + 2, fill: "none", stroke: "#fff", "stroke-width": 6, opacity: 0.85});
+    el(layer, "circle", {cx: p[0], cy: p[1], r: r, fill: "none", stroke: color, "stroke-width": 3.5});
+    el(layer, "path", {d: `M ${p[0] - 4} ${p[1]} L ${p[0] + 4} ${p[1]} M ${p[0]} ${p[1] - 4} L ${p[0]} ${p[1] + 4}`, stroke: color, "stroke-width": 2});
+  }
+  function truthPath(s) {
+    const pts = s.path_px.map(p => p.join(",")).join(" ");
+    el(layer, "polyline", {points: pts, fill: "none", stroke: "#fff", "stroke-width": 6, opacity: 0.8, "stroke-linecap": "round"});
+    el(layer, "polyline", {points: pts, fill: "none", stroke: C.truth, "stroke-width": 3, "stroke-linecap": "round"});
+    el(layer, "circle", {cx: s.now_px[0], cy: s.now_px[1], r: 4.5, fill: "#1e1e1e", stroke: "#fff", "stroke-width": 2});
+    el(layer, "circle", {cx: s.future_px[0], cy: s.future_px[1], r: 8, fill: C.truth, stroke: "#fff", "stroke-width": 2.5});
+  }
+  function errLine(s, p, color) {
+    el(layer, "line", {x1: p[0], y1: p[1], x2: s.future_px[0], y2: s.future_px[1], stroke: color, "stroke-width": 2.5, "stroke-dasharray": "6 5"});
+  }
+  function draw(k) {
+    const s = D.scenes[cur];
+    layer.innerHTML = "";
+    if (state === "playing" || state === "more") { marker(s, k); return; }
+    if (state === "ready") { marker(s, k); return; }
+    marker(s, s.pause);
+    const show = state === "revealed" || state === "final";
+    if (show) truthPath(s);
+    const whos = state === "final" ? PRED : ["you"];
+    for (const who of whos) {
+      const p = who === "you" ? (click || answers[s.id]) : predPx(s, who);
+      if (!p) continue;
+      if (show) errLine(s, p, who === "you" ? C.err : C[who]);
+      ring(p, C[who], 11);
+    }
+  }
+  function legend() {
+    const lg = $(".legend");
+    if (state === "revealed" || state === "final") {
+      const whos = state === "final" ? PRED : ["you"];
+      lg.innerHTML = whos.map(w => `<span><i style="border-color:${C[w]}"></i>${NAMES[w]}の予測</span>`).join("") +
+        `<span><i style="border-color:#1e1e1e;background:#1e1e1e;width:8px;height:8px"></i>止めたときの足元</span>` +
+        `<span><i style="border-color:${C.truth};background:${C.truth}"></i>0.5 秒後の本当の足元（線は通った道）</span>`;
+    } else {
+      lg.innerHTML = `<span><i style="border-color:${C.mark};background:${C.mark};border-radius:2px"></i>▼ ボールを持った選手</span>`;
+    }
+  }
+  function zoom(k) {
+    const s = D.scenes[cur], b = boxAt(s, k);
+    if (!b || video.readyState < 2) return;
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, side = Math.max(120, Math.min(320, 3.2 * (b[3] - b[1])));
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(video, cx - side / 2, cy - side / 2, side, side, 0, 0, canvas.width, canvas.height);
+  }
+
+  // ── 映像 ──
+  const frameOf = t => Math.max(0, Math.floor(t * FPS + 1e-3));
+  function seek(k, then) {
+    video.pause();
+    const done = () => { video.removeEventListener("seeked", done); zoom(k); draw(k); if (then) then(); };
+    video.addEventListener("seeked", done);
+    video.currentTime = (k + 0.5) / FPS;
+  }
+  function tick(t) {
+    const s = D.scenes[cur], k = frameOf(t);
+    if (state === "playing" && k >= s.pause - 1) { stopAtPause(); return; }
+    if (state === "more" && k >= s.pause + Math.ceil(D.horizon * FPS)) { endMore(); return; }
+    zoom(k);
+    draw(k);
+  }
+  if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+    const cb = (now, meta) => { if (!video.paused) tick(meta.mediaTime); video.requestVideoFrameCallback(cb); };
+    video.requestVideoFrameCallback(cb);
+  } else {
+    const loop = () => { if (!video.paused) tick(video.currentTime); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+
+  // ── 流れ ──
+  function setScene(i) {
+    cur = i;
+    click = null;
+    const s = D.scenes[i];
+    root.querySelectorAll(".scenes button").forEach((b, j) => b.classList.toggle("on", j === i));
+    $(".scene-title").textContent = s.title;
+    stage.classList.remove("pick");
+    if (state !== "final") state = answers[s.id] ? (TEST ? "answered" : "revealed") : "ready";
+    const target = state === "ready" ? s.first + 2 : s.pause;
+    const go = () => seek(target);
+    if (video.dataset.clip !== s.clip) {
+      video.dataset.clip = s.clip;
+      video.addEventListener("loadeddata", go, {once: true});
+      video.src = M[s.clip];
+    } else {
+      go();
+    }
+    if (state === "final") {
+      $(".res").innerHTML = PRED.map(w => `${NAMES[w]} ${f2(score(s, predUnit(s, w)).err)}`).join("　");
+    }
+    update();
+  }
+  function play() {
+    click = null;
+    stage.classList.remove("pick");
+    seek(0, () => { state = "playing"; video.playbackRate = 1; video.play(); update(); });
+  }
+  function stopAtPause() {
+    const s = D.scenes[cur];
+    video.pause();
+    state = "pick";
+    seek(s.pause, () => { stage.classList.add("pick"); update(); });
+  }
+  function decide() {
+    const s = D.scenes[cur];
+    if (!click) return;
+    answers[s.id] = click;
+    click = null;
+    stage.classList.remove("pick");
+    state = TEST ? "answered" : "revealed";
+    draw(s.pause);
+    update();
+    if (TEST) {
+      const next = D.scenes.findIndex(t => !answers[t.id]);
+      if (next >= 0) setTimeout(() => setScene(next), 700);
+    }
+  }
+  function more() {
+    const s = D.scenes[cur];
+    state = "more";
+    video.playbackRate = 0.5;
+    seek(s.pause, () => { state = "more"; video.play(); update(); });
+  }
+  function endMore() {
+    const s = D.scenes[cur];
+    video.pause();
+    setTimeout(() => { state = $(".final").style.display === "block" ? "final" : "revealed"; seek(s.pause); update(); }, 900);
+  }
+  svg.addEventListener("click", ev => {
+    if (state !== "pick") return;
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    click = [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10];
+    draw(D.scenes[cur].pause);
+    update();
+  });
+
+  function update() {
+    const s = D.scenes[cur];
+    btn("play").disabled = state === "playing" || state === "more" || (TEST && !!answers[s.id]) || state === "final";
+    btn("decide").disabled = state !== "pick" || !click;
+    btn("more").disabled = !(state === "revealed" || state === "final");
+    btn("play").style.display = state === "final" ? "none" : "";
+    btn("decide").style.display = state === "final" ? "none" : "";
+    const msg = $(".msg"), res = $(".res");
+    if (state !== "final") res.innerHTML = "";
+    if (state === "ready") msg.innerHTML = "「再生」を押そう．";
+    else if (state === "playing") msg.innerHTML = "▼ の選手を見よう…";
+    else if (state === "pick") msg.innerHTML = click ? "よければ「決定」．別の場所をクリックすると置きなおせます．"
+                                                    : "<b>0.5 秒後，▼ の選手の足元はどこ？</b>　映像の上をクリックしよう．";
+    else if (state === "answered") msg.innerHTML = "記録しました．" + (D.scenes.every(t => answers[t.id]) ? "" : "次の場面へ進みます．");
+    else if (state === "more") msg.innerHTML = "0.5 秒の続き（半分の速さ）";
+    else if (state === "revealed") {
+      const r = score(s, apply(s.to_unit, answers[s.id]));
+      msg.innerHTML = "結果";
+      res.innerHTML = `ずれ <span class="num">${f2(r.err)}</span>（${D.unit} = 1）　` +
+        `向き <span class="num">${r.ok ? "当たり" : "はずれ"}</span>（本当の向きとの差 ${Math.round(r.ang)}°）`;
+    } else if (state === "final") msg.innerHTML = "";
+    root.querySelectorAll(".scenes button").forEach((b, j) => {
+      b.querySelector(".mark").textContent = answers[D.scenes[j].id] ? "✓" : "";
+    });
+    legend();
+    summary();
+  }
+  function summary() {
+    const box = $(".summary");
+    if (TEST) {
+      const done = D.scenes.filter(t => answers[t.id]).length;
+      box.innerHTML = state === "final" ? "" :
+        `<div class="bar"><span class="note">答えた場面 ${done} / ${D.scenes.length}</span>` +
+        `<button data-a="final" class="go" ${done === D.scenes.length ? "" : "disabled"}>結果を見る</button></div>`;
+      const fb = box.querySelector("button[data-a='final']");
+      if (fb) fb.onclick = showFinal;
+      return;
+    }
+    const rows = D.scenes.filter(t => answers[t.id]).map(t => ({t: t, r: score(t, apply(t.to_unit, answers[t.id]))}));
+    if (!rows.length) { box.innerHTML = ""; return; }
+    let h = `<div class="h2">あなたの予測（練習）</div><table><tr><th>場面</th><th class="l">種類</th><th>ずれ（${D.unit} = 1）</th><th>向き</th></tr>`;
+    for (const {t, r} of rows) h += `<tr><td>${t.label}</td><td class="l">${t.group}</td><td>${f2(r.err)}</td><td>${r.ok ? "当たり" : "はずれ"}（${Math.round(r.ang)}°）</td></tr>`;
+    h += "</table>";
+    if (rows.length === D.scenes.length) {
+      const m = rows.reduce((a, x) => a + x.r.err, 0) / rows.length;
+      h += `<div class="note">ずれの平均 ${f2(m)}．向きの当たり ${rows.filter(x => x.r.ok).length} / ${rows.length}．この数は 3-4 の本番でも使います（AI とくらべます）．</div>`;
+    }
+    box.innerHTML = h;
+  }
+
+  // ── 本番の結果 ──
+  function groups() {
+    const order = ["ふつう", "フェイント", "ぶつかる"];
+    return [...new Set(D.scenes.map(s => s.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  }
+  function stats(group, who) {
+    const ss = D.scenes.filter(s => s.group === group);
+    const r = ss.map(s => score(s, predUnit(s, who)));
+    return {n: r.length, err: r.reduce((a, x) => a + x.err, 0) / r.length, ok: r.filter(x => x.ok).length};
+  }
+  function chart() {
+    // 場面の種類ごとに見出しの行，その下に予測ごとの棒（左に名前，棒の先に数）
+    const ch = $("svg.chart"), G = groups(), W = 760, L = 250, bw = 26, gap = 10, head = 34;
+    const gh = head + PRED.length * (bw + gap) + 14, H = 34 + G.length * gh;
+    ch.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    ch.innerHTML = "";
+    const max = Math.max(...G.flatMap(g => PRED.map(w => stats(g, w).err)));
+    const X = v => L + (W - L - 70) * v / max;
+    el(ch, "text", {x: 0, y: 20, "font-size": 17, "font-weight": 700, fill: "#1e1e1e"}, "場面の種類ごとの，0.5 秒後の位置のずれ（平均．短いほどよい）");
+    G.forEach((g, gi) => {
+      const y0 = 34 + gi * gh;
+      el(ch, "text", {x: 0, y: y0 + 24, "font-size": 17, "font-weight": 700, fill: "#1e1e1e"}, `${g}（${stats(g, "you").n} 場面）`);
+      PRED.forEach((w, wi) => {
+        const st = stats(g, w), y = y0 + head + wi * (bw + gap);
+        el(ch, "text", {x: 14, y: y + bw / 2 + 6, "font-size": 16, fill: "#333"}, NAMES[w]);
+        el(ch, "rect", {x: L, y: y, width: Math.max(2, X(st.err) - L), height: bw, fill: C[w], rx: 3});
+        el(ch, "text", {x: X(st.err) + 8, y: y + bw / 2 + 6, "font-size": 16, "font-weight": 600, fill: "#1e1e1e"}, f2(st.err));
+      });
+    });
+  }
+  function showFinal() {
+    state = "final";
+    $(".final").style.display = "block";
+    const G = groups();
+    let h = `<table><tr><th>場面の種類</th>${PRED.map(w => `<th>${NAMES[w]}：ずれ</th><th>向き</th>`).join("")}</tr>`;
+    for (const g of G) {
+      h += `<tr><td>${g}</td>` + PRED.map(w => { const st = stats(g, w); return `<td>${f2(st.err)}</td><td>${st.ok} / ${st.n}</td>`; }).join("") + "</tr>";
+    }
+    $(".by-group").innerHTML = h + "</table>";
+    let t = `<table><tr><th>場面</th><th class="l">種類</th>${PRED.map(w => `<th>${NAMES[w]}</th>`).join("")}</tr>`;
+    for (const s of D.scenes) {
+      t += `<tr><td>${s.label}</td><td class="l">${s.group}</td>` +
+        PRED.map(w => { const r = score(s, predUnit(s, w)); return `<td>${f2(r.err)}（${r.ok ? "当たり" : "はずれ"}）</td>`; }).join("") + "</tr>";
+    }
+    $(".by-scene").innerHTML = t + "</table><div class='note'>上の場面のボタンで，場面ごとの予測を映像の上に重ねて見られます．</div>";
+    chart();
+    const lines = G.map(g => {
+      const best = PRED.map(w => [w, stats(g, w).err]).sort((a, b) => a[1] - b[1])[0];
+      return `${g}の場面で，ずれが一番小さかったのは <b>${NAMES[best[0]]}</b>（${f2(best[1])}）．`;
+    });
+    if (G.includes("ふつう") && G.includes("フェイント")) {
+      // 倍ではなく，2 つの数をならべる（本番の場面は少ないので，ふつうのずれがとても小さいと倍が大きくなりすぎる）
+      for (const w of PRED) {
+        const a = stats("ふつう", w).err, f = stats("フェイント", w).err;
+        lines.push(`${NAMES[w]}のずれ：ふつうの場面 ${f2(a)}，フェイントの場面 ${f2(f)}（フェイントのほうが${f > a ? "大きい" : "小さい"}）．`);
+      }
+    }
+    $(".conclusion").innerHTML = lines.join("<br>");
+    setScene(cur);
+  }
+
+  // 場面のボタン
+  const sc = $(".scenes");
+  D.scenes.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = `${s.label}<span class="mark"></span>`;
+    b.onclick = () => { if (state !== "playing" && state !== "more") setScene(i); };
+    sc.appendChild(b);
+  });
+  btn("play").onclick = play;
+  btn("decide").onclick = decide;
+  btn("more").onclick = more;
+  root._kp = {answers: answers, score: score, apply: apply, D: D, state: () => state, cur: () => cur};   // テスト用
+  setScene(0);
+})();
+</script>

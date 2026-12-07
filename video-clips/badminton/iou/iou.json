@@ -1,0 +1,1 @@
+{"size": [640, 360], "image": "frame.jpg", "gt": [232, 129, 410, 271], "ai": [230, 132, 409, 274], "ai_model": "YOLO11x", "ai_score": 0.94, "eval_iou": 0.5, "source": {"match": "YONEX-All-England-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Lee-Chia-Hao-TPE-F", "frame": 33344, "source_time": 1111.47, "crop": [380, 350, 640, 360]}}

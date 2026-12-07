@@ -1,5 +1,5 @@
 {
-  "title": "2021 US Open Pickleball 男子シングルス金メダル戦 Johns vs McGuffin（ラリー 2）",
+  "title": "2021 US Open Pickleball 男子シングルス金メダル戦 Johns vs McGuffin（ラリー B）",
   "source": "YouTube「Ben Johns vs Tyson McGuffin - 2021 US Open Men's Singles GOLD Highlights」（Pickleball Highlights チャンネル）の 230 秒目から 14 秒間",
   "source_url": "https://www.youtube.com/watch?v=fJJxoKbU4ic",
   "court": [
@@ -20,5 +20,8 @@
       548.6
     ]
   ],
-  "note": "video-clips/pickleball/pickleball_02.mp4 と同じ映像"
+  "note": "video-clips/pickleball/pickleball_02.mp4 と同じ映像",
+  "match": "pickleball_usopen2021_ms",
+  "match_title": "2021 US Open Pickleball 男子シングルス金メダル戦 Johns vs McGuffin",
+  "rally": "B"
 }

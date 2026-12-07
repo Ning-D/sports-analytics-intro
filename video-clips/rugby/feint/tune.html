@@ -1,0 +1,259 @@
+<!-- L1 課題 3 の 3-3「過去をどれだけ使う？」の道具．ノートブックの show_tuner() が ID，DATA，MEDIA（一時停止のフレームの画像）をうめて出す．
+     AI の予測：いまの位置 + 0.5 秒 × 速さ．速さは，いまの位置と n フレーム前の位置の差 ÷ n フレームの時間（n = 1 が最後の 2 点．3-2 の AI）．
+     n をスライダーで変えて，練習の映像の全部の時刻でずれの平均をはかる（本当に計算する）．
+     場面は練習の映像ごとに 1 つ（助走だけの練習の場面は，同じ映像の中にふくまれるので数えない）．label = 「練習 1・2 の映像」など．
+       ふつうに走っているとき：0.5 秒先までに，動きが急に変わらない時刻
+       フェイントのとき：0.5 秒先までに，走る向きや速さが急に変わる時刻（cut．Claude が選んだフレーム．過去の動きからは見えない）
+     位置はどれも一時停止のフレームの画面の上の位置を単位（背の高さ = 1）に直したもの．絵は一時停止のフレームに重ねる． -->
+<div class="ku" id="ku__ID__">
+<style>
+#ku__ID__ {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
+  font-size: 16px; line-height: 1.55; max-width: 1120px; background: #fff; padding: 4px 2px 10px}
+#ku__ID__ .ttl {font-size: 22px; font-weight: 700; margin: 2px 0 0}
+#ku__ID__ .sub {font-size: 16px; color: #555; margin: 2px 0 10px}
+#ku__ID__ .bar {display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0}
+#ku__ID__ button {font: inherit; font-size: 16px; padding: 7px 16px; border-radius: 8px; border: 1px solid #c4c4c4;
+  background: #fff; color: #1e1e1e; cursor: pointer}
+#ku__ID__ button:hover {background: #f2f2f2}
+#ku__ID__ button.on {background: #1e1e1e; border-color: #1e1e1e; color: #fff}
+#ku__ID__ .knob {background: #f6f7f9; border-radius: 12px; padding: 12px 16px; margin: 6px 0 10px; max-width: 1000px}
+#ku__ID__ .knob .lab {font-size: 18px}
+#ku__ID__ .knob .lab b {font-size: 20px}
+#ku__ID__ input[type=range] {width: 100%; max-width: 760px; accent-color: #0a66d8; height: 24px; margin: 6px 0 0}
+#ku__ID__ .ticks {display: flex; justify-content: space-between; max-width: 760px; font-size: 15px; color: #666}
+#ku__ID__ .code {font-family: Menlo, Consolas, monospace; font-size: 16px; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 2px 8px}
+#ku__ID__ svg.chart {width: 100%; max-width: 820px; height: auto; display: block; margin: 4px 0 0}
+#ku__ID__ .row {display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin: 10px 0 0}
+#ku__ID__ .stage {position: relative; width: 720px; max-width: 100%; border-radius: 10px; overflow: hidden; background: #000}
+#ku__ID__ .stage svg {width: 100%; height: auto; display: block}
+#ku__ID__ .side {width: 300px; font-size: 16px}
+#ku__ID__ .side .num {font-size: 20px; font-weight: 700}
+#ku__ID__ .legend {display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: #444; margin: 10px 0 0}
+#ku__ID__ .legend span {display: inline-flex; align-items: center; gap: 8px}
+#ku__ID__ .legend i {display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 3px solid}
+#ku__ID__ .h2 {font-size: 19px; font-weight: 700; margin: 18px 0 2px}
+#ku__ID__ .note {font-size: 15px; color: #666}
+#ku__ID__ .all {display: none}
+</style>
+<div class="ttl">速さを求めるのに，過去をどれだけ使う？</div>
+<div class="sub">AI は「いまの位置」と「少し前の位置」から速さを求めて，その速さのまま 0.5 秒進むと考えます．
+何秒前の位置とくらべるかを変えると，ずれはどう変わるでしょう．練習の映像の全部の時刻で，本当に計算します．</div>
+<div class="knob">
+  <div class="lab">くらべる過去の長さ：<b class="hv"></b>　<span class="hn note"></span></div>
+  <input type="range" class="h" min="0" step="1" value="0">
+  <div class="ticks"></div>
+  <div class="bar" style="margin-top:10px">3-3 のセルに書く値：<span class="code"></span></div>
+</div>
+<svg class="chart main" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="bar"><button data-a="all">全部の長さをくらべる</button></div>
+<div class="all">
+  <svg class="chart every" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+<div class="h2">場面の中で見る</div>
+<div class="note">時刻を動かすと，その時刻の AI の予測と，0.5 秒後の本当の位置が出ます．背景は一時停止のフレームです（点は，カメラの動きを消した足元の位置）．</div>
+<div class="bar scenes"></div>
+<div class="row">
+  <div class="stage">
+    <svg xmlns="http://www.w3.org/2000/svg"><image class="bg" x="0" y="0"></image><g class="layer"></g></svg>
+  </div>
+  <div class="side">
+    <div class="when"></div>
+    <div class="err" style="margin-top:6px"></div>
+    <div class="legend">
+      <span><i style="border-color:#b8b8b8;background:#b8b8b8;width:8px;height:8px"></i>AI が追いかけた足元の位置</span>
+      <span><i style="border-color:#1e1e1e;background:#1e1e1e;width:8px;height:8px"></i>速さを求めるのに使った 2 点</span>
+      <span><i style="border-color:#2f6fe0"></i>AI の予測（0.5 秒後）</span>
+      <span><i style="border-color:#1a9e3c;background:#1a9e3c"></i>0.5 秒後の本当の位置（線は通った道）</span>
+    </div>
+  </div>
+</div>
+<div class="bar">
+  <span>時刻</span>
+  <input type="range" class="t" min="0" step="1" value="0" style="max-width:640px">
+</div>
+</div>
+<script>
+(function () {
+  const root = document.getElementById("ku__ID__");
+  const D = __DATA__;
+  const M = __MEDIA__;
+  const NS = "http://www.w3.org/2000/svg";
+  const FPS = D.fps, HZ = D.horizon, HS = D.h_choices;
+  const C = {simple: "#9a9a9a", now: "#2f6fe0", truth: "#1a9e3c", err: "#e0452f", run: "#2f6fe0", feint: "#e0452f"};
+  const $ = s => root.querySelector(s);
+  const hRange = $("input.h"), tRange = $("input.t"), layer = $(".layer"), bg = $(".stage image.bg"), svg = $(".stage svg");
+  let hi = 0, sc = 0, k = 0, scale = 1;      // scale：拡大したときに，線や点の太さをそろえる
+
+  const nOf = h => Math.round(h * FPS);
+  function predict(track, k, n) {
+    const p = track[k], q = track[k - n];
+    return [p[0] + HZ * (p[0] - q[0]) * FPS / n, p[1] + HZ * (p[1] - q[1]) * FPS / n];
+  }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function apply(H, p) {
+    const w = H[2][0] * p[0] + H[2][1] * p[1] + H[2][2];
+    return [(H[0][0] * p[0] + H[0][1] * p[1] + H[0][2]) / w, (H[1][0] * p[0] + H[1][1] * p[1] + H[1][2]) / w];
+  }
+  function inv3(m) {
+    const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+    const A = e * i - f * h, B = -(d * i - f * g), Cc = d * h - e * g, det = a * A + b * B + c * Cc;
+    return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det],
+            [B / det, (a * i - c * g) / det, -(a * f - c * d) / det],
+            [Cc / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
+  }
+  // 練習の場面の全部の時刻のずれの平均（group：run / feint）
+  function mean(group, n) {
+    let s = 0, c = 0;
+    for (const d of D.scenes) for (const t of d.moments[group]) { s += dist(predict(d.ai, t, n), d.future[t]); c++; }
+    return {err: s / c, n: c};
+  }
+  const f2 = v => v.toFixed(2);
+  function hLabel(h) { return nOf(h) === 1 ? "最後の 2 点" : `${h} 秒`; }
+
+  function el(parent, tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+
+  // ── いまの長さの棒グラフ：ふつうに走っているとき / フェイントのとき ──
+  function mainChart() {
+    const ch = $("svg.main"), W = 820, L = 270, bw = 28, gap = 10;
+    const n = nOf(HS[hi]), groups = [["run", "ふつうに走っているとき"], ["feint", "フェイントのとき：0.5 秒先までに向きや速さが急に変わる"]];
+    const all = groups.flatMap(([g]) => HS.map(h => mean(g, nOf(h)).err)), max = Math.max(...all);
+    const X = v => L + (W - L - 70) * v / max, gh = 34 + 2 * (bw + gap) + 12;
+    ch.setAttribute("viewBox", `0 0 ${W} ${30 + groups.length * gh}`);
+    ch.innerHTML = "";
+    el(ch, "text", {x: 0, y: 20, "font-size": 17, "font-weight": 700, fill: "#1e1e1e"},
+       `練習の映像 ${D.scenes.length} 本での，0.5 秒後の位置のずれ（平均．短いほどよい．単位：${D.unit} = 1）`);
+    groups.forEach(([g, name], gi) => {
+      const y0 = 30 + gi * gh, base = mean(g, 1), now = mean(g, n);
+      el(ch, "text", {x: 0, y: y0 + 24, "font-size": 17, "font-weight": 700, fill: "#1e1e1e"}, `${name}　${base.n} の時刻`);
+      if (g === "run") {             // 3-3 の合格ライン（3-2 の AI の D.better 倍）
+        const xl = X(D.better * base.err);
+        el(ch, "line", {x1: xl, y1: y0 + 30, x2: xl, y2: y0 + 34 + 2 * (bw + gap) - 4, stroke: "#1e1e1e", "stroke-width": 1.5, "stroke-dasharray": "4 4"});
+        el(ch, "text", {x: xl + 6, y: y0 + 24, "font-size": 15, fill: "#1e1e1e"}, `3-3 の合格：${f2(D.better * base.err)} 以下`);
+      }
+      [["最後の 2 点（3-2 の AI）", base.err, C.simple], [`${hLabel(HS[hi])}（いまの長さ）`, now.err, C[g]]].forEach(([lab, v, col], i) => {
+        const y = y0 + 34 + i * (bw + gap);
+        el(ch, "text", {x: 14, y: y + bw / 2 + 6, "font-size": 16, fill: "#333"}, lab);
+        el(ch, "rect", {x: L, y: y, width: Math.max(2, X(v) - L), height: bw, fill: col, rx: 3});
+        el(ch, "text", {x: X(v) + 8, y: y + bw / 2 + 6, "font-size": 16, "font-weight": 600, fill: "#1e1e1e"}, f2(v));
+      });
+    });
+  }
+  // ── 全部の長さ：長さごとに 2 本の棒 ──
+  function everyChart() {
+    const ch = $("svg.every"), W = 820, top = 58, H = 300, L = 40, cw = (W - L - 10) / HS.length, bw = Math.min(28, cw / 3);
+    const vals = HS.map(h => [mean("run", nOf(h)).err, mean("feint", nOf(h)).err]), max = Math.max(...vals.flat()) * 1.12;
+    const Y = v => top + H - H * v / max;
+    ch.setAttribute("viewBox", `0 0 ${W} ${top + H + 56}`);
+    ch.innerHTML = "";
+    el(ch, "text", {x: 0, y: 20, "font-size": 17, "font-weight": 700, fill: "#1e1e1e"}, "くらべる過去の長さごとの，ずれの平均（短いほどよい）");
+    el(ch, "rect", {x: 0, y: 32, width: 14, height: 14, fill: C.run, rx: 2});
+    el(ch, "text", {x: 20, y: 45, "font-size": 15, fill: "#333"}, "ふつうに走っているとき");
+    el(ch, "rect", {x: 210, y: 32, width: 14, height: 14, fill: C.feint, rx: 2});
+    el(ch, "text", {x: 230, y: 45, "font-size": 15, fill: "#333"}, "フェイントのとき");
+    el(ch, "line", {x1: L, y1: top + H, x2: W, y2: top + H, stroke: "#bbb"});
+    HS.forEach((h, i) => {
+      const x = L + i * cw + cw / 2;
+      if (i === hi) el(ch, "rect", {x: L + i * cw + 2, y: top - 4, width: cw - 4, height: H + 4, fill: "#eef3fb", rx: 6});
+      vals[i].forEach((v, j) => {
+        el(ch, "rect", {x: x - bw - 2 + j * (bw + 4), y: Y(v), width: bw, height: top + H - Y(v), fill: j ? C.feint : C.run, rx: 2});
+        el(ch, "text", {x: x - bw / 2 - 2 + j * (bw + 4), y: Y(v) - 6, "font-size": 13, fill: "#333", "text-anchor": "middle"}, v.toFixed(2));
+      });
+      el(ch, "text", {x: x, y: top + H + 22, "font-size": 15, fill: "#333", "text-anchor": "middle"}, nOf(h) === 1 ? "最後の 2 点" : `${h} 秒`);
+    });
+    el(ch, "text", {x: L, y: top + H + 48, "font-size": 15, fill: "#666"}, "← 短い（ぶれに弱い）　　　　　　　　　　　　　　　　長い（変化に気づくのがおそい） →");
+  }
+
+  // ── 場面の中で見る ──
+  function moments(d) {               // 時刻：過去が足りて，0.5 秒後の本当の位置があるところ
+    const out = [];
+    for (let t = d.first + nOf(HS[HS.length - 1]); t < d.future.length; t++) if (d.future[t]) out.push(t);
+    return out;
+  }
+  function drawScene() {
+    const d = D.scenes[sc], ts = moments(d), z = scale;
+    k = ts[Math.min(ts.length - 1, +tRange.value)];
+    const n = nOf(HS[hi]), toPx = inv3(d.to_unit);
+    layer.innerHTML = "";
+    const track = d.ai_px.slice(d.first, d.last + 1).filter(p => p);
+    for (const p of track) el(layer, "circle", {cx: p[0], cy: p[1], r: 2.4 * z, fill: "#e4e4e4", opacity: 0.95});
+    // 本当の道（いま → 0.5 秒後）
+    const path = [];
+    for (let j = k; j <= Math.min(d.last, k + Math.round(HZ * FPS)); j++) path.push(d.truth_px[j]);
+    const fut = apply(toPx, d.future[k]);
+    path.push(fut);
+    const pl = path.map(p => p.join(",")).join(" ");
+    el(layer, "polyline", {points: pl, fill: "none", stroke: "#fff", "stroke-width": 6 * z, opacity: 0.8, "stroke-linecap": "round"});
+    el(layer, "polyline", {points: pl, fill: "none", stroke: C.truth, "stroke-width": 3 * z, "stroke-linecap": "round"});
+    // 使った 2 点と予測
+    const a = d.ai_px[k - n], b = d.ai_px[k], pr = apply(toPx, predict(d.ai, k, n));
+    el(layer, "line", {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#1e1e1e", "stroke-width": 2 * z});
+    el(layer, "line", {x1: b[0], y1: b[1], x2: pr[0], y2: pr[1], stroke: C.now, "stroke-width": 2.5 * z, "stroke-dasharray": `${2 * z} ${4 * z}`});
+    for (const p of [a, b]) el(layer, "circle", {cx: p[0], cy: p[1], r: 4.5 * z, fill: "#1e1e1e", stroke: "#fff", "stroke-width": 1.5 * z});
+    el(layer, "line", {x1: pr[0], y1: pr[1], x2: fut[0], y2: fut[1], stroke: C.err, "stroke-width": 2.5 * z, "stroke-dasharray": `${6 * z} ${5 * z}`});
+    el(layer, "circle", {cx: fut[0], cy: fut[1], r: 8 * z, fill: C.truth, stroke: "#fff", "stroke-width": 2.5 * z});
+    el(layer, "circle", {cx: pr[0], cy: pr[1], r: 13 * z, fill: "none", stroke: "#fff", "stroke-width": 6 * z, opacity: 0.85});
+    el(layer, "circle", {cx: pr[0], cy: pr[1], r: 11 * z, fill: "none", stroke: C.now, "stroke-width": 3.5 * z});
+    const kind = d.moments.feint.includes(k) ? "フェイントのとき" : (d.moments.run.includes(k) ? "ふつうに走っているとき" : "");
+    $(".when").innerHTML = `${d.label}<br>いま：${((k - d.first) / FPS).toFixed(2)} 秒${kind ? "．" + kind : ""}`;
+    $(".err").innerHTML = `ずれ <span class="num">${f2(dist(predict(d.ai, k, n), d.future[k]))}</span>（${D.unit} = 1）`;
+  }
+  function setScene(i) {
+    sc = i;
+    const d = D.scenes[i], ts = moments(d);
+    root.querySelectorAll(".scenes button").forEach((b, j) => b.classList.toggle("on", j === i));
+    // 選手が小さいので，軌跡のまわりを大きく見せる（16:9 のまま，画面の外に出ないように）
+    bg.setAttribute("href", M[d.poster]);
+    bg.setAttribute("width", d.size[0]);
+    bg.setAttribute("height", d.size[1]);
+    const pts = d.ai_px.slice(d.first, d.last + 1).filter(p => p).concat(d.truth_px.slice(d.first, d.last + 1).filter(p => p));
+    const bh = 1 / d.to_unit[0][0], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    let x0 = Math.min(...xs) - 1.6 * bh, x1 = Math.max(...xs) + 1.6 * bh, y0 = Math.min(...ys) - 2.4 * bh, y1 = Math.max(...ys) + 1.2 * bh;
+    let w = Math.max(x1 - x0, (y1 - y0) * 16 / 9, 280), h = w * 9 / 16;
+    w = Math.min(w, d.size[0]); h = Math.min(h, d.size[1]);
+    const cx = Math.min(Math.max((x0 + x1) / 2, w / 2), d.size[0] - w / 2), cy = Math.min(Math.max((y0 + y1) / 2, h / 2), d.size[1] - h / 2);
+    svg.setAttribute("viewBox", `${cx - w / 2} ${cy - h / 2} ${w} ${h}`);
+    scale = w / d.size[0];
+    tRange.max = ts.length - 1;
+    const start = ts.indexOf(d.pause);
+    tRange.value = start >= 0 ? start : 0;
+    drawScene();
+  }
+  function setH(i) {
+    hi = i;
+    hRange.value = i;
+    const h = HS[i], n = nOf(h);
+    $(".hv").textContent = hLabel(h);
+    $(".hn").textContent = n === 1 ? "（いまと 1 フレーム前の位置をくらべる．3-2 の AI と同じ）" : `（いまと ${n} フレーム前の位置をくらべる）`;
+    $(".code").textContent = `history_seconds = ${h}`;
+    mainChart();
+    if ($(".all").style.display === "block") everyChart();
+    drawScene();
+  }
+
+  hRange.max = HS.length - 1;
+  $(".ticks").innerHTML = HS.map(h => `<span>${nOf(h) === 1 ? "最後の 2 点" : h}</span>`).join("");
+  hRange.addEventListener("input", () => setH(+hRange.value));
+  tRange.addEventListener("input", drawScene);
+  root.querySelector("button[data-a='all']").onclick = () => {
+    const box = $(".all"), open = box.style.display === "block";
+    box.style.display = open ? "none" : "block";
+    root.querySelector("button[data-a='all']").textContent = open ? "全部の長さをくらべる" : "全部の長さのグラフを閉じる";
+    if (!open) everyChart();
+  };
+  D.scenes.forEach((d, i) => {
+    const b = document.createElement("button");
+    b.textContent = d.label;
+    b.onclick = () => setScene(i);
+    $(".scenes").appendChild(b);
+  });
+  root._ku = {mean: mean, nOf: nOf, setH: setH, D: D};   // テスト用
+  setScene(0);
+  setH(0);
+})();
+</script>
