@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>コートの四隅を取る（先生用）</title>
+<!-- 先生用：映像の上をクリックして，コートの外側の線の四隅（ピクセル）を取り，clip.json の "court" に書く行を作る．
+     ブラウザでこのファイルを開いて，映像（.mp4）を選ぶだけ（ネットにはつながない）．
+     競技を選ぶと，四隅から引いたコートの線（黄色）が重なるので，本物の線と合っているか確かめられる． -->
+<style>
+  body {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
+        font-size: 16px; line-height: 1.5; margin: 16px 20px; background: #fff}
+  h1 {font-size: 22px; margin: 0 0 6px}
+  .bar {display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0}
+  button, select, input[type=file] {font: inherit; font-size: 16px}
+  button {padding: 6px 14px; border-radius: 8px; border: 1px solid #bdbdbd; background: #fff; cursor: pointer}
+  button:hover {background: #f0f0f0}
+  #wrap {position: relative; display: inline-block; max-width: 100%}
+  canvas#view {max-width: 100%; height: auto; display: block; cursor: crosshair; border: 1px solid #ddd}
+  canvas#loupe {position: absolute; right: 8px; top: 8px; width: 200px; height: 200px; border: 2px solid #1e1e1e; background: #000; display: none}
+  #out {font-family: Consolas, "Courier New", monospace; font-size: 16px; background: #f6f6f6; padding: 8px 12px; border-radius: 6px; min-height: 24px}
+  .note {color: #555}
+  input[type=range] {width: 420px}
+</style>
+</head>
+<body>
+<h1>コートの四隅を取る</h1>
+<div class="note">映像を選んで，コートの外側の線の四隅をクリックします（奥の左，奥の右，手前の右，手前の左．順がちがっても並べなおします）．
+点はドラッグで動かせます．右上の拡大鏡を見ながら，線のまん中に合わせよう．</div>
+<div class="bar">
+  <input type="file" id="file" accept="video/mp4,video/*">
+  <label>競技 <select id="sport"><option value="badminton">バドミントン</option><option value="tennis">テニス</option><option value="pickleball">ピックルボール</option></select></label>
+  <label>時刻 <input type="range" id="time" min="0" max="1" step="0.01" value="0"> <span id="tlabel">0.0 秒</span></label>
+  <button id="reset">点を消す</button>
+</div>
+<div id="wrap"><canvas id="view" width="1280" height="720"></canvas><canvas id="loupe" width="200" height="200"></canvas></div>
+<p>clip.json に書く行：<button id="copy">コピー</button></p>
+<div id="out">（四隅を 4 つクリックすると，ここに出ます）</div>
+<video id="video" muted playsinline style="display:none"></video>
+<script>
+(function () {
+  const video = document.getElementById("video"), view = document.getElementById("view"), ctx = view.getContext("2d");
+  const loupe = document.getElementById("loupe"), lctx = loupe.getContext("2d");
+  const time = document.getElementById("time"), sport = document.getElementById("sport"), out = document.getElementById("out");
+  const SIZE = {badminton: [6.10, 13.40], tennis: [10.97, 23.77], pickleball: [6.10, 13.41]};
+  let pts = [], drag = -1, mouse = null;
+
+  function lines(sp) {                         // sports_clips.court_lines と同じ線（m．奥の線が y = 0）
+    const [W, L] = SIZE[sp], n = L / 2;
+    const seg = [[[0, 0], [W, 0]], [[W, 0], [W, L]], [[W, L], [0, L]], [[0, L], [0, 0]], [[-0.4, n], [W + 0.4, n]]];
+    if (sp === "badminton") {
+      const s = 1.98;
+      seg.push([[0.46, 0], [0.46, L]], [[W - 0.46, 0], [W - 0.46, L]], [[0, 0.76], [W, 0.76]], [[0, L - 0.76], [W, L - 0.76]],
+               [[0, n - s], [W, n - s]], [[0, n + s], [W, n + s]], [[W / 2, 0], [W / 2, n - s]], [[W / 2, n + s], [W / 2, L]]);
+    } else if (sp === "tennis") {
+      const s = 6.40, a = 1.37;
+      seg.push([[a, 0], [a, L]], [[W - a, 0], [W - a, L]], [[a, n - s], [W - a, n - s]], [[a, n + s], [W - a, n + s]], [[W / 2, n - s], [W / 2, n + s]]);
+    } else {
+      const s = 2.13;
+      seg.push([[0, n - s], [W, n - s]], [[0, n + s], [W, n + s]], [[W / 2, 0], [W / 2, n - s]], [[W / 2, n + s], [W / 2, L]]);
+    }
+    return seg;
+  }
+  function ordered() {                         // 奥の左，奥の右，手前の右，手前の左
+    const p = pts.slice().sort((a, b) => a[1] - b[1]);
+    const far = p.slice(0, 2).sort((a, b) => a[0] - b[0]), near = p.slice(2).sort((a, b) => a[0] - b[0]);
+    return [far[0], far[1], near[1], near[0]];
+  }
+  function homography(src, dst) {              // src の 4 点を dst の 4 点に移す 3×3 の行列（8 元の連立方程式）
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [u, v] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    for (let c = 0; c < 8; c++) {
+      let r = c;
+      for (let k = c + 1; k < 8; k++) if (Math.abs(A[k][c]) > Math.abs(A[r][c])) r = k;
+      [A[c], A[r]] = [A[r], A[c]]; [b[c], b[r]] = [b[r], b[c]];
+      for (let k = 0; k < 8; k++) {
+        if (k === c) continue;
+        const f = A[k][c] / A[c][c];
+        for (let j = c; j < 8; j++) A[k][j] -= f * A[c][j];
+        b[k] -= f * b[c];
+      }
+    }
+    const h = b.map((v, i) => v / A[i][i]);
+    return [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]];
+  }
+  function apply(H, [x, y]) {
+    const w = H[2][0] * x + H[2][1] * y + H[2][2];
+    return [(H[0][0] * x + H[0][1] * y + H[0][2]) / w, (H[1][0] * x + H[1][1] * y + H[1][2]) / w];
+  }
+  function draw() {
+    if (!video.videoWidth) return;
+    ctx.drawImage(video, 0, 0, view.width, view.height);
+    const r = Math.max(2, view.width / 640);
+    if (pts.length === 4) {
+      const [W, L] = SIZE[sport.value], c = ordered();
+      const H = homography([[0, 0], [W, 0], [W, L], [0, L]], c);
+      ctx.strokeStyle = "#ffd400"; ctx.lineWidth = r * 0.75;
+      for (const [a, b] of lines(sport.value)) {
+        const p = apply(H, a), q = apply(H, b);
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+      }
+      out.textContent = `"court": [${c.map(p => `[${p[0].toFixed(1)}, ${p[1].toFixed(1)}]`).join(", ")}],`;
+    }
+    const named = pts.length === 4 ? ordered() : pts;     // 4 つそろったら，奥の左から 1，2，3，4 と番号をつけなおす
+    named.forEach((p, i) => {
+      ctx.fillStyle = "#e0452f"; ctx.beginPath(); ctx.arc(p[0], p[1], 2.5 * r, 0, 7); ctx.fill();
+      ctx.font = `${Math.round(9 * r)}px Inter, Arial, sans-serif`; ctx.fillText(String(i + 1), p[0] + 4 * r, p[1] - 4 * r);
+    });
+    if (mouse) {                               // 拡大鏡（カーソルのまわり 50 × 50 ピクセルを 4 倍）
+      loupe.style.display = "block";
+      lctx.imageSmoothingEnabled = false;
+      lctx.drawImage(view, mouse[0] - 25, mouse[1] - 25, 50, 50, 0, 0, 200, 200);
+      lctx.strokeStyle = "#00e5ff"; lctx.lineWidth = 1;
+      lctx.beginPath(); lctx.moveTo(100, 0); lctx.lineTo(100, 200); lctx.moveTo(0, 100); lctx.lineTo(200, 100); lctx.stroke();
+    } else loupe.style.display = "none";
+  }
+  function where(ev) {
+    const b = view.getBoundingClientRect();
+    return [(ev.clientX - b.left) * view.width / b.width, (ev.clientY - b.top) * view.height / b.height];
+  }
+  document.getElementById("file").addEventListener("change", ev => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    video.src = URL.createObjectURL(f);
+    pts = [];
+  });
+  video.addEventListener("loadedmetadata", () => {
+    view.width = video.videoWidth; view.height = video.videoHeight;
+    time.max = video.duration.toFixed(2); time.value = Math.min(1, video.duration / 3).toFixed(2);
+    video.currentTime = Number(time.value);
+    document.getElementById("tlabel").textContent = `${Number(time.value).toFixed(1)} 秒`;
+  });
+  video.addEventListener("seeked", draw);
+  time.addEventListener("input", () => { video.currentTime = Number(time.value); document.getElementById("tlabel").textContent = `${Number(time.value).toFixed(1)} 秒`; });
+  sport.addEventListener("change", draw);
+  document.getElementById("reset").addEventListener("click", () => { pts = []; out.textContent = "（四隅を 4 つクリックすると，ここに出ます）"; draw(); });
+  document.getElementById("copy").addEventListener("click", () => navigator.clipboard && navigator.clipboard.writeText(out.textContent));
+  view.addEventListener("pointerdown", ev => {
+    const p = where(ev), r = Math.max(2, view.width / 640) * 6;
+    drag = pts.findIndex(q => Math.abs(q[0] - p[0]) < r && Math.abs(q[1] - p[1]) < r);
+    if (drag < 0 && pts.length < 4) { pts.push(p); drag = pts.length - 1; }
+    view.setPointerCapture(ev.pointerId);
+    draw();
+  });
+  view.addEventListener("pointermove", ev => {
+    mouse = where(ev);
+    if (drag >= 0) pts[drag] = mouse;
+    draw();
+  });
+  view.addEventListener("pointerup", () => { drag = -1; });
+  view.addEventListener("pointerleave", () => { mouse = null; draw(); });
+})();
+</script>
+</body>
+</html>

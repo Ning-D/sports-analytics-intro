@@ -1,0 +1,228 @@
+{
+ "about": "先生のスクリプト update_library.py が作る映像の一覧．手で書きかえない．",
+ "updated": "2026-12-07",
+ "sports": {
+  "badminton": {
+   "name": "バドミントン",
+   "size": [
+    6.1,
+    13.4
+   ]
+  },
+  "tennis": {
+   "name": "テニス",
+   "size": [
+    10.97,
+    23.77
+   ]
+  },
+  "pickleball": {
+   "name": "ピックルボール",
+   "size": [
+    6.1,
+    13.41
+   ]
+  }
+ },
+ "clips": [
+  {
+   "id": "badminton_01",
+   "sport": "badminton",
+   "folder": "badminton/badminton_01",
+   "title": "PETRONAS Malaysia Open 2025 男子シングルス準決勝 奈良岡功大 vs Anders Antonsen",
+   "source": "BWF TV（YouTube）の試合映像．BFMD データセットの収録試合から切り出し（このリポジトリの video-clips/badminton/badminton_01.mp4 と同じ映像．5.3 秒）",
+   "source_url": "https://www.youtube.com/c/bwftv",
+   "video": "clip.mp4",
+   "thumb": "thumb.jpg",
+   "ai_tracks": "ai_tracks.json",
+   "bytes": {
+    "video": 481202,
+    "thumb": 30118,
+    "ai_tracks": 46410
+   },
+   "fps": 30.0,
+   "frames": 160,
+   "size": [
+    1280,
+    720
+   ],
+   "seconds": 5.33,
+   "court": [
+    [
+     384.0,
+     351.0
+    ],
+    [
+     894.0,
+     348.0
+    ],
+    [
+     1037.0,
+     675.0
+    ],
+    [
+     237.0,
+     677.0
+    ]
+   ],
+   "court_size": [
+    6.1,
+    13.4
+   ],
+   "camera_motion_px": 0.0,
+   "players_per_side": 1,
+   "lessons": null,
+   "settings": {},
+   "has": {
+    "court": true,
+    "ai_tracks": true,
+    "singles": true
+   }
+  },
+  {
+   "id": "tennis_01",
+   "sport": "tennis",
+   "folder": "tennis/tennis_01",
+   "title": "US Open 2013 男子シングルス決勝 Djokovic vs Nadal（54 本ラリーの一部）",
+   "source": "YouTube「Novak Djokovic vs Rafael Nadal 54-shot rally | US Open 2013 Final」（US Open Tennis Championships 公式チャンネル）の 25 秒目から 14 秒間",
+   "source_url": "https://www.youtube.com/watch?v=-jtV7IJP8NU",
+   "video": "clip.mp4",
+   "thumb": "thumb.jpg",
+   "ai_tracks": "ai_tracks.json",
+   "bytes": {
+    "video": 2237542,
+    "thumb": 30027,
+    "ai_tracks": 97137
+   },
+   "fps": 29.97003,
+   "frames": 420,
+   "size": [
+    1280,
+    720
+   ],
+   "seconds": 14.01,
+   "court": null,
+   "court_size": [
+    10.97,
+    23.77
+   ],
+   "camera_motion_px": null,
+   "players_per_side": 1,
+   "lessons": null,
+   "settings": {},
+   "has": {
+    "court": false,
+    "ai_tracks": true,
+    "singles": true
+   }
+  },
+  {
+   "id": "pickleball_01",
+   "sport": "pickleball",
+   "folder": "pickleball/pickleball_01",
+   "title": "2021 US Open Pickleball 男子シングルス金メダル戦 Johns vs McGuffin（ラリー 1）",
+   "source": "YouTube「Ben Johns vs Tyson McGuffin - 2021 US Open Men's Singles GOLD Highlights」（Pickleball Highlights チャンネル）の 185 秒目から 13.6 秒間",
+   "source_url": "https://www.youtube.com/watch?v=fJJxoKbU4ic",
+   "video": "clip.mp4",
+   "thumb": "thumb.jpg",
+   "ai_tracks": "ai_tracks.json",
+   "bytes": {
+    "video": 2856855,
+    "thumb": 32389,
+    "ai_tracks": 65467
+   },
+   "fps": 29.97003,
+   "frames": 408,
+   "size": [
+    1280,
+    720
+   ],
+   "seconds": 13.61,
+   "court": [
+    [
+     345.2,
+     170.5
+    ],
+    [
+     841.8,
+     167.0
+    ],
+    [
+     1185.0,
+     536.5
+    ],
+    [
+     181.7,
+     552.2
+    ]
+   ],
+   "court_size": [
+    6.1,
+    13.41
+   ],
+   "camera_motion_px": 0.4,
+   "players_per_side": 1,
+   "lessons": null,
+   "settings": {},
+   "has": {
+    "court": true,
+    "ai_tracks": true,
+    "singles": true
+   }
+  },
+  {
+   "id": "pickleball_02",
+   "sport": "pickleball",
+   "folder": "pickleball/pickleball_02",
+   "title": "2021 US Open Pickleball 男子シングルス金メダル戦 Johns vs McGuffin（ラリー 2）",
+   "source": "YouTube「Ben Johns vs Tyson McGuffin - 2021 US Open Men's Singles GOLD Highlights」（Pickleball Highlights チャンネル）の 230 秒目から 14 秒間",
+   "source_url": "https://www.youtube.com/watch?v=fJJxoKbU4ic",
+   "video": "clip.mp4",
+   "thumb": "thumb.jpg",
+   "ai_tracks": "ai_tracks.json",
+   "bytes": {
+    "video": 2203451,
+    "thumb": 33429,
+    "ai_tracks": 53319
+   },
+   "fps": 29.97003,
+   "frames": 420,
+   "size": [
+    1280,
+    720
+   ],
+   "seconds": 14.01,
+   "court": [
+    [
+     341.3,
+     168.5
+    ],
+    [
+     837.9,
+     170.8
+    ],
+    [
+     1177.3,
+     544.0
+    ],
+    [
+     170.5,
+     548.6
+    ]
+   ],
+   "court_size": [
+    6.1,
+    13.41
+   ],
+   "camera_motion_px": 8.3,
+   "players_per_side": 1,
+   "lessons": null,
+   "settings": {},
+   "has": {
+    "court": true,
+    "ai_tracks": true,
+    "singles": true
+   }
+  }
+ ]
+}

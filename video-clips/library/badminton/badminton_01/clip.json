@@ -1,0 +1,24 @@
+{
+  "title": "PETRONAS Malaysia Open 2025 男子シングルス準決勝 奈良岡功大 vs Anders Antonsen",
+  "source": "BWF TV（YouTube）の試合映像．BFMD データセットの収録試合から切り出し（このリポジトリの video-clips/badminton/badminton_01.mp4 と同じ映像．5.3 秒）",
+  "source_url": "https://www.youtube.com/c/bwftv",
+  "court": [
+    [
+      384,
+      351
+    ],
+    [
+      894,
+      348
+    ],
+    [
+      1037,
+      675
+    ],
+    [
+      237,
+      677
+    ]
+  ],
+  "note": "コートの四隅は BFMD のコートの注釈"
+}

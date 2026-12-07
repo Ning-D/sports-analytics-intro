@@ -1,0 +1,207 @@
+<!-- L1 知識 6「見つける（検出）と追いかける（追跡）」．ノートブックの show_tracking() が ID，DATA（track.json），MEDIA（映像の base64）をうめて出す．
+     マレーシアオープン 2025 決勝 第 2 ゲーム ラリー 29 の 2.5 秒（2 人の選手が画面の上で重なる）．AI は課題 3 と同じ YOLO11n + ByteTrack．
+     検出：AI がコマごとに見つけた枠（ID なし）．追跡：枠の ID ごとに色を変える．
+     下の帯：コマごとに，手前の選手と奥の選手が見つかったか（検出）／どの ID がついたか（追跡）．正解データの枠と IoU 0.5 以上で 1 対 1 に対応させたもの． -->
+<div class="kt" id="kt__ID__">
+<style>
+#kt__ID__ {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
+  font-size: 16px; line-height: 1.5; max-width: 1120px; background: #fff; padding: 4px 2px 8px}
+#kt__ID__ .ttl {font-size: 22px; font-weight: 700; margin: 2px 0 0}
+#kt__ID__ .sub {font-size: 16px; color: #555; margin: 2px 0 8px}
+#kt__ID__ .bar {display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0}
+#kt__ID__ button {font: inherit; font-size: 16px; padding: 7px 16px; border-radius: 8px; border: 1px solid #bdbdbd;
+  background: #fff; color: #1e1e1e; cursor: pointer}
+#kt__ID__ button:hover {background: #f0f0f0}
+#kt__ID__ button.on {background: #1e1e1e; border-color: #1e1e1e; color: #fff}
+#kt__ID__ button.ok {background: #1a9e3c; border-color: #1a9e3c; color: #fff}
+#kt__ID__ button.ng {border-color: #e0452f; color: #e0452f}
+#kt__ID__ .stage {position: relative; max-width: 854px}
+#kt__ID__ .stage video, #kt__ID__ .stage svg.ov {width: 100%; height: auto; display: block}
+#kt__ID__ .stage svg.ov {position: absolute; left: 0; top: 0; height: 100%}
+#kt__ID__ .time {font-size: 16px; color: #444; min-width: 190px}
+#kt__ID__ input[type=range] {flex: 1; min-width: 200px; accent-color: #1e1e1e; height: 22px}
+#kt__ID__ svg.strip {width: 100%; max-width: 854px; height: auto; display: block; margin: 4px 0 0; cursor: pointer}
+#kt__ID__ .legend {display: flex; gap: 18px; flex-wrap: wrap; font-size: 15px; margin: 4px 0 0}
+#kt__ID__ .legend span {display: inline-flex; align-items: center; gap: 6px}
+#kt__ID__ .legend i {display: inline-block; width: 16px; height: 16px; border-radius: 3px}
+#kt__ID__ .quiz {margin: 16px 0 0}
+#kt__ID__ .quiz .text {font-size: 18px; font-weight: 700}
+#kt__ID__ .fb {font-size: 17px; margin: 6px 0 0}
+#kt__ID__ .sum {font-size: 16px; margin: 8px 0 0}
+#kt__ID__ .sum li {margin: 3px 0}
+</style>
+<div class="ttl">見つける（検出）と追いかける（追跡）</div>
+<div class="sub">2 人の選手が画面の上で重なる 2.5 秒です．ボタンで「検出」と「追跡」を切りかえて，コマ送りでも見てみよう．</div>
+<div class="bar">
+  <button data-v="det">検出：コマごとに人を見つける</button>
+  <button data-v="trk" class="on">追跡：同じ人に同じ ID をつける</button>
+</div>
+<div class="stage">
+  <video muted playsinline preload="auto"></video>
+  <svg class="ov" xmlns="http://www.w3.org/2000/svg"><g class="layer"></g></svg>
+</div>
+<div class="bar">
+  <button data-a="play">再生</button>
+  <button data-a="prev">◀ 1 コマ</button>
+  <button data-a="next">1 コマ ▶</button>
+  <button data-a="slow">スロー（1/4 の速さ）</button>
+  <input type="range" min="0" value="0" step="1">
+  <span class="time"></span>
+</div>
+<svg class="strip" xmlns="http://www.w3.org/2000/svg"><g class="cells"></g></svg>
+<div class="legend"></div>
+<div class="quiz">
+  <div class="text">最初，手前の選手は ID 1，奥の選手は ID 2 でした．最後のコマで ID 1 がついているのは，どちらの選手？</div>
+  <div class="bar"><button data-q="near">手前の選手</button><button data-q="far">奥の選手</button></div>
+  <div class="fb"></div>
+  <ul class="sum" style="display:none"></ul>
+</div>
+</div>
+<script>
+(function () {
+  const root = document.getElementById("kt__ID__");
+  const D = __DATA__;      // track.json：frames（コマごとの [ID, x1, y1, x2, y2]），players（コマごとの [手前の ID, 奥の ID]），facts
+  const M = __MEDIA__;
+  const NS = "http://www.w3.org/2000/svg";
+  const N = D.frames.length, FPS = D.fps;
+  const video = root.querySelector("video"), ov = root.querySelector("svg.ov"), layer = root.querySelector(".layer");
+  const range = root.querySelector("input[type=range]"), strip = root.querySelector("svg.strip"), cells = root.querySelector(".cells");
+  const IDC = {1: "#2f6fe0", 2: "#f08c1e", 12: "#9b4dca", 13: "#12a4a4"};
+  const color = id => IDC[id] || "#7a7a7a";
+  ov.setAttribute("viewBox", `0 0 ${D.size[0]} ${D.size[1]}`);
+  range.max = N - 1;
+  video.src = M[D.video];
+  let view = "trk", cur = 0, slow = false;
+
+  function el(parent, tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+  function drawBoxes(k) {
+    layer.innerHTML = "";
+    for (const [id, x1, y1, x2, y2] of D.frames[k]) {
+      if (view === "det") {
+        el(layer, "rect", {x: x1, y: y1, width: x2 - x1, height: y2 - y1, fill: "none", stroke: "#1e1e1e", "stroke-width": 5, opacity: 0.45});
+        el(layer, "rect", {x: x1, y: y1, width: x2 - x1, height: y2 - y1, fill: "none", stroke: "#ffffff", "stroke-width": 3});
+      } else {
+        const c = color(id), label = `ID ${id}`, w = 14 + 10.5 * label.length;
+        el(layer, "rect", {x: x1, y: y1, width: x2 - x1, height: y2 - y1, fill: "none", stroke: c, "stroke-width": 3.5});
+        el(layer, "rect", {x: x1 - 1.75, y: y1 - 26, width: w, height: 26, fill: c});
+        el(layer, "text", {x: x1 + 5, y: y1 - 7, "font-size": 18, "font-weight": 700, fill: "#fff", "font-family": "Inter, Arial, sans-serif"}, label);
+      }
+    }
+  }
+  // 下の帯：1 コマ 1 マス．上の段が手前の選手，下の段が奥の選手
+  const CW = 10, LW = 128, RH = 30, GAP = 8, TOP = 22;
+  strip.setAttribute("viewBox", `0 0 ${LW + N * CW + 30} ${TOP + 2 * RH + GAP + 26}`);
+  function drawStrip() {
+    cells.innerHTML = "";
+    ["手前の選手", "奥の選手"].forEach((name, r) => {
+      const y = TOP + r * (RH + GAP);
+      el(cells, "text", {x: 0, y: y + RH / 2 + 6, "font-size": 17, fill: "#1e1e1e"}, name);
+      for (let k = 0; k < N; k++) {
+        const id = D.players[k][r];
+        const fill = view === "det" ? (id === null ? "#f6c9c2" : "#4a4a4a") : (id === null ? "#efefef" : color(id));
+        el(cells, "rect", {x: LW + k * CW, y: y, width: CW - 1, height: RH, fill: fill});
+      }
+    });
+    for (let s = 0; s <= N / FPS; s += 0.5) {
+      const x = LW + s * FPS * CW;
+      el(cells, "line", {x1: x, y1: TOP + 2 * RH + GAP + 2, x2: x, y2: TOP + 2 * RH + GAP + 8, stroke: "#888", "stroke-width": 1.5});
+      el(cells, "text", {x: x, y: TOP + 2 * RH + GAP + 24, "font-size": 15, fill: "#666", "text-anchor": "middle"}, `${s.toFixed(1)} 秒`);
+    }
+    const head = el(cells, "rect", {class: "head", x: LW + cur * CW - 1, y: TOP - 6, width: CW + 1, height: 2 * RH + GAP + 12,
+                                    fill: "none", stroke: "#e0452f", "stroke-width": 2.5});
+    const lg = root.querySelector(".legend");
+    if (view === "det") {
+      lg.innerHTML = '<span><i style="background:#4a4a4a"></i>見つけた（正解データの枠と IoU 0.5 以上）</span><span><i style="background:#f6c9c2"></i>見のがし</span>';
+    } else {
+      const ids = [...new Set(D.players.flat().filter(v => v !== null))];
+      lg.innerHTML = ids.map(id => `<span><i style="background:${color(id)}"></i>ID ${id}</span>`).join("") +
+        '<span><i style="background:#efefef"></i>見のがし</span>';
+    }
+  }
+  function show(k) {
+    cur = Math.max(0, Math.min(N - 1, k));
+    drawBoxes(cur);
+    range.value = cur;
+    root.querySelector(".time").textContent = `${(cur / FPS).toFixed(2)} 秒（${cur + 1} / ${N} コマ目）`;
+    const head = cells.querySelector(".head");
+    if (head) head.setAttribute("x", LW + cur * CW - 1);
+  }
+  function seek(k) {
+    video.pause();
+    show(k);
+    video.currentTime = (cur + 0.5) / FPS;
+  }
+  // 再生中は，映像に出ているコマに合わせて枠をかく
+  function frameOf(t) { return Math.min(N - 1, Math.max(0, Math.floor(t * FPS + 1e-3))); }
+  if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+    const cb = (now, meta) => { if (!video.paused) show(frameOf(meta.mediaTime)); video.requestVideoFrameCallback(cb); };
+    video.requestVideoFrameCallback(cb);
+  } else {
+    const loop = () => { if (!video.paused) show(frameOf(video.currentTime)); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  const playBtn = root.querySelector("button[data-a='play']");
+  video.addEventListener("play", () => { playBtn.textContent = "一時停止"; });
+  video.addEventListener("pause", () => { playBtn.textContent = "再生"; });
+  video.addEventListener("ended", () => { show(N - 1); });
+  playBtn.addEventListener("click", () => {
+    if (video.paused) {
+      if (cur >= N - 1) { video.currentTime = 0; show(0); }
+      video.defaultPlaybackRate = video.playbackRate = slow ? 0.25 : 1;
+      video.play().catch(() => {});
+    } else video.pause();
+  });
+  root.querySelector("button[data-a='prev']").addEventListener("click", () => seek(cur - 1));
+  root.querySelector("button[data-a='next']").addEventListener("click", () => seek(cur + 1));
+  root.querySelector("button[data-a='slow']").addEventListener("click", e => {
+    slow = !slow;
+    e.currentTarget.classList.toggle("on", slow);
+    video.defaultPlaybackRate = video.playbackRate = slow ? 0.25 : 1;
+  });
+  range.addEventListener("input", () => seek(Number(range.value)));
+  strip.addEventListener("click", e => {
+    const p = strip.createSVGPoint();
+    p.x = e.clientX; p.y = e.clientY;
+    const q = p.matrixTransform(strip.getScreenCTM().inverse());
+    if (q.x >= LW) seek(Math.floor((q.x - LW) / CW));
+  });
+  root.querySelectorAll("button[data-v]").forEach(b => b.addEventListener("click", () => {
+    view = b.dataset.v;
+    root.querySelectorAll("button[data-v]").forEach(x => x.classList.toggle("on", x === b));
+    drawStrip();
+    show(cur);
+  }));
+
+  // 質問：最後のコマで ID 1 がついている選手
+  const F = D.facts, last = D.players[N - 1];
+  const answer = last[1] === F.start.near ? "far" : "near";
+  const sec = k => (k / FPS).toFixed(1);
+  root.querySelectorAll("button[data-q]").forEach(b => b.addEventListener("click", () => {
+    const right = b.dataset.q === answer;
+    root.querySelectorAll("button[data-q]").forEach(x => x.classList.remove("ok", "ng"));
+    b.classList.add(right ? "ok" : "ng");
+    const fb = root.querySelector(".fb");
+    fb.style.color = right ? "#1a9e3c" : "#e0452f";
+    fb.textContent = (right ? "✓ 正解．" : "✗ ざんねん．") +
+      `最後のコマでは，ID ${F.start.near} は${answer === "far" ? "奥" : "手前"}の選手についています（最後のコマを出しました）．`;
+    seek(N - 1);
+    const sum = root.querySelector(".sum");
+    sum.innerHTML =
+      `<li><b>検出</b>：手前の選手は ${F.found.n} コマ中 ${F.found.near} コマ，奥の選手は ${F.found.far} コマで見つけています．</li>` +
+      `<li><b>追跡</b>：手前の選手の ID は ${F.ids.near.join(" → ")}，奥の選手の ID は ${F.ids.far.join(" → ")} と変わりました．` +
+      `ID ${F.start.near} が，手前の選手から奥の選手に乗りうつっています（ID スイッチ）．</li>` +
+      (F.merged ? `<li>2 人が重なったところ（${sec(F.merged[0])}〜${sec(F.merged[1] + 1)} 秒）では，AI は 2 人を 1 つの枠で囲んでいます．</li>` : "") +
+      "<li>コマごとの検出がほとんど正しくても，追跡（同じ人に同じ ID）が正しいとは限りません．</li>";
+    sum.style.display = "block";
+  }));
+  drawStrip();
+  show(0);
+  video.addEventListener("loadeddata", () => { if (video.paused) video.currentTime = 0.5 / FPS; }, {once: true});
+})();
+</script>

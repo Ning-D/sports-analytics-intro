@@ -1,0 +1,120 @@
+<!-- L1 知識 2「AI は選手をどう表す？」．ノートブックの show_representations() が ID，DATA（represent.json），MEDIA（画像の base64）をうめて出す．
+     同じ 1 コマ（全英オープン 2025 決勝．スマッシュに飛びつく手前の選手）に，YOLO11x（枠），YOLO11x-pose（骨格），YOLO11x-seg（領域）の結果をかく．
+     下の 3 つの質問：調べたいことに合う表し方をクリックで選ぶ（✓ 正解，△ できるが向いていない，✗ できない）． -->
+<div class="kr" id="kr__ID__">
+<style>
+#kr__ID__ {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
+  font-size: 16px; line-height: 1.5; max-width: 1120px; background: #fff; padding: 4px 2px 8px}
+#kr__ID__ .ttl {font-size: 22px; font-weight: 700; margin: 2px 0 0}
+#kr__ID__ .sub {font-size: 16px; color: #555; margin: 2px 0 8px}
+#kr__ID__ .bar {display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0}
+#kr__ID__ button {font: inherit; font-size: 16px; padding: 7px 16px; border-radius: 8px; border: 1px solid #bdbdbd;
+  background: #fff; color: #1e1e1e; cursor: pointer}
+#kr__ID__ button:hover {background: #f0f0f0}
+#kr__ID__ button.on {background: #1e1e1e; border-color: #1e1e1e; color: #fff}
+#kr__ID__ button.ok {background: #1a9e3c; border-color: #1a9e3c; color: #fff}
+#kr__ID__ button.ng {background: #fff; border-color: #e0452f; color: #e0452f}
+#kr__ID__ .two {display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start}
+@media (max-width: 820px) {#kr__ID__ .two {grid-template-columns: 1fr}}
+#kr__ID__ svg {width: 100%; height: auto; display: block; border-radius: 4px}
+#kr__ID__ .desc {font-size: 17px; margin: 8px 0 0; min-height: 52px}
+#kr__ID__ .desc small {font-size: 15px; color: #666}
+#kr__ID__ .q {margin: 0 0 16px}
+#kr__ID__ .q .text {font-size: 17px; font-weight: 700}
+#kr__ID__ .q .fb {font-size: 16px; min-height: 24px; margin: 2px 0 0}
+#kr__ID__ .end {font-size: 17px; font-weight: 700; margin: 6px 0 0}
+</style>
+<div class="ttl">AI は選手をどう表す？</div>
+<div class="sub">同じコマに，3 つの AI の結果をかいています．ボタンで切りかえよう．</div>
+<div class="two">
+  <div>
+    <div class="bar">
+      <button data-k="box" class="on">枠</button>
+      <button data-k="pose">骨格</button>
+      <button data-k="seg">領域</button>
+    </div>
+    <svg xmlns="http://www.w3.org/2000/svg"><image x="0" y="0"/><g class="layer"></g></svg>
+    <div class="desc"></div>
+  </div>
+  <div>
+    <div style="font-size:18px; font-weight:700; margin:10px 0 10px">調べたいことに合うのはどれ？</div>
+    <div class="qs"></div>
+    <div class="end" style="display:none">調べたいことによって，表し方を選びます．この演習では選手の位置がわかればよいので，枠を使います．</div>
+  </div>
+</div>
+</div>
+<script>
+(function () {
+  const root = document.getElementById("kr__ID__");
+  const D = __DATA__;      // represent.json：box，keypoints（17 点 [x, y, 確からしさ]），edges，polygon，models
+  const M = __MEDIA__;
+  const NS = "http://www.w3.org/2000/svg";
+  const [W, H] = D.size;
+  const svg = root.querySelector("svg"), layer = root.querySelector(".layer"), img = root.querySelector("svg image");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  img.setAttribute("width", W); img.setAttribute("height", H); img.setAttribute("href", M[D.image]);
+  const C = "#f08c1e";
+  const DESC = {
+    box: `<b>枠（バウンディングボックス）</b>：選手を囲む長方形．4 つの数 (x1, y1, x2, y2) で表せます．<br><small>AI：${D.models.box}</small>`,
+    pose: `<b>骨格（ポーズ）</b>：肩・ひじ・手首・腰・ひざ・足首などの 17 の点と，それを結ぶ線．<br><small>AI：${D.models.pose}</small>`,
+    seg: `<b>領域（セグメンテーション）</b>：選手の体の形そのもの（体にあたるピクセル全部）．<br><small>AI：${D.models.seg}</small>`};
+  function el(tag, attrs) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    layer.appendChild(e);
+    return e;
+  }
+  function show(k) {
+    layer.innerHTML = "";
+    if (k === "box") {
+      const [x1, y1, x2, y2] = D.box;
+      el("rect", {x: x1, y: y1, width: x2 - x1, height: y2 - y1, fill: "none", stroke: C, "stroke-width": 4});
+    } else if (k === "pose") {
+      const P = D.keypoints, ok = i => P[i][2] >= 0.5;
+      for (const [a, b] of D.edges) if (ok(a) && ok(b))
+        el("line", {x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1], stroke: C, "stroke-width": 5, "stroke-linecap": "round"});
+      P.forEach((p, i) => { if (ok(i)) el("circle", {cx: p[0], cy: p[1], r: 5.5, fill: "#fff", stroke: C, "stroke-width": 3}); });
+    } else {
+      el("polygon", {points: D.polygon.map(p => p.join(",")).join(" "), fill: C, "fill-opacity": 0.5, stroke: C, "stroke-width": 2.5});
+    }
+    root.querySelector(".desc").innerHTML = DESC[k];
+    root.querySelectorAll("button[data-k]").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  }
+  root.querySelectorAll("button[data-k]").forEach(b => b.addEventListener("click", () => show(b.dataset.k)));
+
+  const Q = [
+    {text: "① ラリー中に，選手が走った距離を測りたい", answer: "box",
+     fb: {box: "✓ 正解．走った距離には，選手の位置（1 つの点）があれば十分．枠がいちばん手軽です",
+          pose: "△ 測れますが，位置だけなら枠で十分です", seg: "△ 測れますが，位置だけなら枠で十分です"}},
+    {text: "② スマッシュのときの，ひじの曲がり方を調べたい", answer: "pose",
+     fb: {box: "✗ 長方形からは，ひじがどこにあるかわかりません",
+          pose: "✓ 正解．肩・ひじ・手首の 3 つの点から，ひじの曲がり方がわかります",
+          seg: "△ 体の形はわかりますが，どこがひじかは，さらに調べないとわかりません"}},
+    {text: "③ 選手の体がネットにふれたかを調べたい", answer: "seg",
+     fb: {box: "✗ 長方形には体のないすき間もふくまれるので，ふれていなくても「ふれた」になってしまいます",
+          pose: "△ 関節の点だけでは，手の先や服がネットにふれたかはわかりません",
+          seg: "✓ 正解．体の形そのものがわかるので，ネットと重なったかどうかがわかります"}}];
+  const solved = new Set();
+  const qs = root.querySelector(".qs");
+  Q.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "q";
+    div.innerHTML = `<div class="text">${q.text}</div><div class="bar" style="margin:4px 0">` +
+      ["box", "pose", "seg"].map(k => `<button data-q="${i}" data-a="${k}">${{box: "枠", pose: "骨格", seg: "領域"}[k]}</button>`).join("") +
+      `</div><div class="fb"></div>`;
+    qs.appendChild(div);
+    div.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const a = b.dataset.a, right = a === q.answer;
+      div.querySelectorAll("button").forEach(x => x.classList.remove("ok", "ng"));
+      b.classList.add(right ? "ok" : "ng");
+      const fb = div.querySelector(".fb");
+      fb.textContent = q.fb[a];
+      fb.style.color = right ? "#1a9e3c" : (q.fb[a].startsWith("△") ? "#b06a00" : "#e0452f");
+      show(a);
+      if (right) solved.add(i); else solved.delete(i);
+      root.querySelector(".end").style.display = solved.size === Q.length ? "block" : "none";
+    }));
+  });
+  show("box");
+})();
+</script>

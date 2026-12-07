@@ -1,0 +1,118 @@
+<!-- L1 知識 1「映像は写真の連続（フレームと FPS）」．ノートブックの show_fps() が ID，DATA（fps.json），MEDIA（映像と画像の base64）を _ 2 つではさんだ印をうめて出す．
+     同じスマッシュの 2 秒（全英オープン 2025 決勝 第 1 ゲーム ラリー 22）を 30・10・5 コマ/秒で切りかえる．
+     右の写真：打った瞬間のコマに，打ってから相手が打ち返すまでにシャトルが写った位置（TrackNet が見つけた位置）を輪でかく． -->
+<div class="kf" id="kf__ID__">
+<style>
+#kf__ID__ {font-family: Inter, "Hiragino Sans", "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif; color: #1e1e1e;
+  font-size: 16px; line-height: 1.5; max-width: 1120px; background: #fff; padding: 4px 2px 8px}
+#kf__ID__ .ttl {font-size: 22px; font-weight: 700; margin: 2px 0 0}
+#kf__ID__ .sub {font-size: 16px; color: #555; margin: 2px 0 8px}
+#kf__ID__ .bar {display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0}
+#kf__ID__ button {font: inherit; font-size: 16px; padding: 7px 16px; border-radius: 8px; border: 1px solid #bdbdbd;
+  background: #fff; color: #1e1e1e; cursor: pointer}
+#kf__ID__ button:hover {background: #f0f0f0}
+#kf__ID__ button.on {background: #1e1e1e; border-color: #1e1e1e; color: #fff}
+#kf__ID__ .two {display: grid; grid-template-columns: 1fr 1fr; gap: 16px}
+@media (max-width: 760px) {#kf__ID__ .two {grid-template-columns: 1fr}}
+#kf__ID__ video, #kf__ID__ svg {width: 100%; height: auto; display: block; border-radius: 4px; background: #000}
+#kf__ID__ .cap {font-size: 16px; margin: 6px 0 0}
+#kf__ID__ .cap b {font-size: 22px}
+#kf__ID__ table {border-collapse: collapse; margin: 12px 0 4px; font-size: 16px}
+#kf__ID__ th, #kf__ID__ td {padding: 5px 14px; border-bottom: 1px solid #e3e3e3; text-align: right}
+#kf__ID__ th {font-weight: 600; color: #555; text-align: right}
+#kf__ID__ th:first-child, #kf__ID__ td:first-child {text-align: left}
+#kf__ID__ tr.on td {background: #fff6c8; font-weight: 700}
+#kf__ID__ .note {font-size: 17px; font-weight: 700; margin: 10px 0 0}
+</style>
+<div class="ttl">同じスマッシュを，1 秒に何コマで写すか</div>
+<div class="sub">ボタンでコマの数を切りかえよう．「スロー」にすると，ゆっくり見られます．</div>
+<div class="bar">
+  <button data-fps="30" class="on">30 コマ/秒</button>
+  <button data-fps="10">10 コマ/秒</button>
+  <button data-fps="5">5 コマ/秒</button>
+  <span style="width:14px"></span>
+  <button data-a="slow">スロー（1/4 の速さ）</button>
+  <button data-a="play">一時停止</button>
+</div>
+<div class="two">
+  <div>
+    <video muted loop playsinline autoplay preload="auto"></video>
+    <div class="cap">映像（2 秒をくりかえす）．奥の選手がスマッシュを打ちます</div>
+  </div>
+  <div>
+    <svg viewBox="0 0 854 480" xmlns="http://www.w3.org/2000/svg"><image x="0" y="0" width="854" height="480"/><g class="layer"></g></svg>
+    <div class="cap">相手に届くまでの <span class="fl"></span> 秒に，シャトルが写ったコマ：<b class="n"></b> コマ</div>
+  </div>
+</div>
+<table>
+  <tr><th>1 秒のコマの数</th><th>コマとコマの間の時間</th><th>相手に届くまでに，シャトルが写るコマ</th><th>コマとコマの間にシャトルが進む長さ</th></tr>
+</table>
+<div class="note">速い動きは，コマが少ないと，とびとびにしか写りません．この演習の選手の位置は，1 秒に 10 個（となりの位置とは 0.1 秒ちがう）です．</div>
+</div>
+<script>
+(function () {
+  const root = document.getElementById("kf__ID__");
+  const D = __DATA__;      // fps.json：videos，still，shuttle（コマごとのシャトルの位置），stats（コマ/秒ごとの写ったコマと平均の進み）
+  const M = __MEDIA__;     // ファイル名 → data URI
+  const NS = "http://www.w3.org/2000/svg";
+  const video = root.querySelector("video"), layer = root.querySelector(".layer");
+  root.querySelector("svg image").setAttribute("href", M[D.still]);
+  root.querySelector(".fl").textContent = D.flight.toFixed(2);
+  let fps = 30, slow = false;
+
+  const table = root.querySelector("table");
+  for (const f of [30, 10, 5]) {
+    const s = D.stats[String(f)], tr = document.createElement("tr");
+    tr.dataset.fps = f;
+    tr.innerHTML = `<td>${f} コマ/秒</td><td>${(1 / f).toFixed(f === 30 ? 3 : 1)} 秒</td><td>${s.frames.length} コマ</td><td>平均 ${Math.round(s.mean_step)} ピクセル</td>`;
+    table.appendChild(tr);
+  }
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    layer.appendChild(e);
+    return e;
+  }
+  function draw() {
+    layer.innerHTML = "";
+    const ks = D.stats[String(fps)].frames;
+    ks.forEach((k, i) => {
+      const [x, y] = D.shuttle[k];
+      el("circle", {cx: x, cy: y, r: 10, fill: "none", stroke: "#1e1e1e", "stroke-width": 5, opacity: 0.55});
+      el("circle", {cx: x, cy: y, r: 10, fill: "none", stroke: "#ffd400", "stroke-width": 3});
+      const left = i % 2 === 1;               // 番号は左右に交互に書く（となりの番号と重ならないように）
+      el("text", {x: left ? x - 15 : x + 15, y: y + 6, "text-anchor": left ? "end" : "start", "font-size": 18, "font-weight": 700,
+                  fill: "#ffd400", stroke: "#1e1e1e", "stroke-width": 3, "paint-order": "stroke", "font-family": "Inter, Arial, sans-serif"}, i + 1);
+    });
+    root.querySelector(".n").textContent = ks.length;
+    for (const tr of table.querySelectorAll("tr[data-fps]")) tr.classList.toggle("on", Number(tr.dataset.fps) === fps);
+    for (const b of root.querySelectorAll("button[data-fps]")) b.classList.toggle("on", Number(b.dataset.fps) === fps);
+  }
+  function rate() {
+    video.defaultPlaybackRate = video.playbackRate = slow ? 0.25 : 1;
+  }
+  function load(keepTime) {
+    const t = keepTime ? video.currentTime : 0, paused = video.paused && keepTime;
+    video.src = M[D.videos[String(fps)]];
+    video.addEventListener("loadedmetadata", function once() {
+      video.removeEventListener("loadedmetadata", once);
+      video.currentTime = Math.min(t, Math.max(0, video.duration - 0.05));
+      rate();
+      if (!paused) video.play().catch(() => {});
+    });
+    draw();
+  }
+  root.querySelectorAll("button[data-fps]").forEach(b => b.addEventListener("click", () => { fps = Number(b.dataset.fps); load(true); }));
+  root.querySelector("button[data-a='slow']").addEventListener("click", e => {
+    slow = !slow;
+    e.currentTarget.classList.toggle("on", slow);
+    rate();
+  });
+  const playBtn = root.querySelector("button[data-a='play']");
+  playBtn.addEventListener("click", () => { if (video.paused) video.play().catch(() => {}); else video.pause(); });
+  video.addEventListener("play", () => { playBtn.textContent = "一時停止"; });
+  video.addEventListener("pause", () => { playBtn.textContent = "再生"; });
+  load(false);
+})();
+</script>
