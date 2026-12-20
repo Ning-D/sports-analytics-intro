@@ -1,0 +1,1313 @@
+<div id="l3-__ID__" class="l3-p3">
+<style>
+#l3-__ID__{font-family:Inter,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;font-size:16px;line-height:1.6;color:#1F1F1F;background:#FAF9F5;border:1px solid #DDD9CE;border-radius:8px;padding:14px 16px 12px;max-width:1180px;box-sizing:border-box;-webkit-text-size-adjust:100%;text-align:left}
+#l3-__ID__ *{box-sizing:border-box}
+#l3-__ID__ .l3-p3-views{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+#l3-__ID__ .l3-p3-view{flex:1 1 260px;min-width:240px;max-width:640px;margin:0}
+#l3-__ID__ .l3-p3-one .l3-p3-view{flex:3 1 380px}
+#l3-__ID__ .l3-p3-title{font-size:16px;font-weight:600;margin:0 0 6px;color:#1F1F1F}
+#l3-__ID__ canvas.l3-p3-canvas{display:block;width:100%;height:auto;border:1px solid #CFCBC0;border-radius:6px;background:#EFEDE6;touch-action:none;cursor:default;outline:none}
+#l3-__ID__ canvas.l3-p3-canvas:focus-visible{border-color:#6B5CA5}
+#l3-__ID__ .l3-p3-side{flex:1 1 230px;min-width:220px;max-width:420px}
+#l3-__ID__ .l3-p3-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+#l3-__ID__ .l3-p3-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0;min-height:40px;font-size:15px;font-weight:500;color:#1F1F1F;max-width:none}
+#l3-__ID__ .l3-p3-row input[type=range]{flex:1 1 120px;width:auto;margin:0}
+#l3-__ID__ .l3-p3-stack{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#l3-__ID__ button.l3-p3-btn{font:inherit;font-size:16px;font-weight:500;line-height:1.3;color:#1F1F1F;background:#FFFFFF;border:1px solid #B9B5AA;border-radius:6px;padding:8px 14px;margin:0;cursor:pointer;text-shadow:none;box-shadow:none;height:auto;min-height:40px;white-space:nowrap}
+#l3-__ID__ button.l3-p3-btn:hover{background:#F0EEE8}
+#l3-__ID__ button.l3-p3-btn:disabled{color:#9A968C;background:#F4F2EC;border-color:#DDD9CE;cursor:default}
+#l3-__ID__ button.l3-p3-main{background:#3B2F63;border-color:#3B2F63;color:#FFFFFF;font-weight:600}
+#l3-__ID__ button.l3-p3-main:hover{background:#2D2350}
+#l3-__ID__ button.l3-p3-main:disabled{background:#B9B3CC;border-color:#B9B3CC;color:#FFFFFF}
+#l3-__ID__ button.l3-p3-sm{padding:6px 12px;min-height:36px;font-size:15px}
+#l3-__ID__ .l3-p3-hint{font-size:16px;margin:0 0 4px;color:#1F1F1F}
+#l3-__ID__ .l3-p3-note{font-size:15px;color:#55524A;margin:0}
+#l3-__ID__ .l3-p3-key{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 0;vertical-align:-1px}
+#l3-__ID__ label.l3-p3-field{display:flex;flex-direction:column;gap:2px;font-size:15px;font-weight:500;color:#1F1F1F;margin:0;max-width:none}
+#l3-__ID__ label.l3-p3-check{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;margin:0;cursor:pointer;max-width:none}
+#l3-__ID__ input{font:inherit;line-height:normal;color:#1F1F1F;border-color:#1F1F1F}
+#l3-__ID__ input[type=range]{width:100%;margin:2px 0 0;accent-color:#3B2F63;height:24px;padding:0;border:0;background:transparent;box-shadow:none}
+#l3-__ID__ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#3B2F63}
+#l3-__ID__ .l3-p3-status{font-size:15px;min-height:26px;margin:10px 0 0;color:#5F6368}
+#l3-__ID__ .l3-p3-read{font-size:17px;font-weight:600;margin:0;color:#1F1F1F;font-variant-numeric:tabular-nums}
+#l3-__ID__ .l3-p3-read span{font-weight:400}
+#l3-__ID__ .l3-p3-panels{display:flex;flex-wrap:wrap;gap:14px 28px;margin:14px 0 0;align-items:flex-start}
+#l3-__ID__ .l3-p3-panel{flex:1 1 300px;min-width:260px}
+#l3-__ID__ .l3-p3-h{font-size:16px;font-weight:600;margin:0 0 6px}
+#l3-__ID__ table.l3-p3-flip,#l3-__ID__ table.l3-p3-err{border-collapse:collapse;border:0;margin:0;width:auto;table-layout:auto;font-size:15px;line-height:1.6;color:#1F1F1F;background:transparent}
+#l3-__ID__ table.l3-p3-err{margin:6px 0 0;font-variant-numeric:tabular-nums}
+#l3-__ID__ table.l3-p3-flip tr,#l3-__ID__ table.l3-p3-err tr{background:transparent;border:0;padding:0;text-align:left;line-height:1.6;color:#1F1F1F}
+#l3-__ID__ table.l3-p3-flip td{border:0;padding:3px 10px 3px 0;text-align:left;font-weight:500;background:transparent;color:#1F1F1F;font-size:15px;line-height:1.6;vertical-align:middle;white-space:normal}
+#l3-__ID__ table.l3-p3-err td{border:0;border-bottom:1px solid #E2DFD6;padding:3px 14px 3px 0;text-align:left;font-weight:400;background:transparent;color:#1F1F1F;font-size:15px;line-height:1.6;vertical-align:middle;white-space:normal}
+#l3-__ID__ table.l3-p3-err td.l3-p3-num{text-align:right;padding-right:22px}
+#l3-__ID__ .l3-p3-saved{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}
+#l3-__ID__ .l3-p3-card{border:1px solid #CFCBC0;border-radius:6px;background:#FFFFFF;padding:8px;display:flex;flex-direction:column;gap:6px;width:236px}
+#l3-__ID__ .l3-p3-card .l3-p3-h{margin:0}
+#l3-__ID__ .l3-p3-card canvas{width:106px;height:132px;border:1px solid #E2DFD6;border-radius:4px;background:#F4F2EC;display:block}
+#l3-__ID__ .l3-p3-thumbs{display:flex;gap:6px}
+#l3-__ID__ .l3-p3-thumbs figure{margin:0;font-size:15px;color:#55524A;text-align:center;line-height:1.3}
+#l3-__ID__ .l3-p3-cardbtn{display:flex;gap:6px}
+#l3-__ID__ .l3-p3-cardbtn button.l3-p3-btn{flex:1 1 auto;padding:5px 8px;min-height:34px;font-size:15px}
+#l3-__ID__ .l3-p3-gt{color:#1B7F4B}
+</style>
+<div class="l3-p3-body"></div>
+</div>
+<script>/*__BRIDGE__*/</script>
+<script>
+(function () {
+  'use strict';
+  // ── 3D の姿勢の部品（L3_設計書 §4.2）．three.js も WebGL も使わない（JavaScript で三角形をぬる）──
+  // 入れるもの（l3.py の _widget が置きかえる）：ID，DATA，MEDIA，BRIDGE の 4 つの目印
+  //   DATA  = {mode: 'joints2d' | 'mesh' | 'view3d' | 'twocam', form（form.json．正解を見せないときは gt と angles_gt をぬく．2 台目のカメラ side は twocam と reveal_gt だけ）, rig（rig.json）, frame: 'f12.jpg', save_key,
+  //            points（joints2d：前に保存した値）, targets2d（mesh：「関節に合わせる」の目標 {key: [u, v]}）, pose（mesh / view3d / twocam：はじめの姿勢 {rot, root, scale}）,
+  //            entry（「最初の姿勢に戻す」で戻る姿勢．なければ pose）, saved（view3d：保存した姿勢のリスト）, reveal_gt（view3d：正解とくらべる版．見るだけ）, compare（くらべる姿勢 [{name, pose}, …]．はじめは最後のもの）,
+  //            なくてもよいもの：title（joints2d の図の題）, zoom（false で画像全体を見せる）, fit（'limbs' で「関節に合わせる」をうでと足だけにする）}
+  //   MEDIA = {'f12.jpg': 'data:image/jpeg;base64,…', 'side.jpg': 同じ形（twocam だけ）, 'rig.bin': 'data:application/octet-stream;base64,…', 'gt_verts.bin': 同じ形（reveal_gt のときだけ）}
+  //            rig.bin の中の場所は rig.json の bin[名前][0]（バイト）．v_rest・w_val：float32，faces：uint16，w_idx：uint8（リトルエンディアン）
+  // Python に送る値（L3.saver，300 ms まとめて）：
+  //   joints2d → {points: {l_shoulder: [u, v], …12 個}}（画像の px）   mesh / twocam → {rot: [[3×3] × 24], root: [x, y, z], scale}   view3d → {saved: [{rot, root, scale}, …4 つまで], current: {rot, root, scale}}
+  // 計算の約束：FK は P[0] = root，G[0] = rot[0]，G[i] = G[親]·rot[i]，P[i] = P[親] + scale·G[親]·(j_rest[i] − j_rest[親])．scale：体の大きさ（1 = AI の大きさ）．
+  //   カメラは x_cam = R·X + t，u = K·x_cam．世界は z が上
+  // テスト用の入口：window.L3.widgets[ID] = {mode, getState(), setState(obj), flush(), joints(), …}（このファイルの下のほう）
+  const ID = '__ID__';
+  const DATA = __DATA__;
+  const MEDIA = __MEDIA__;
+  const L3 = window.L3 = window.L3 || {};
+  L3.widgets = L3.widgets || {};
+  const rootEl = document.getElementById('l3-' + ID);
+  if (!rootEl) return;
+  const body = rootEl.querySelector('.l3-p3-body');
+  const MODE = DATA.mode;
+  const form = DATA.form;
+  const EJ = form.edit_joints;
+  const parents = form.parents;
+  const IW = form.image_size[0], IH = form.image_size[1];
+  const COL = { L: '#2E6FBB', R: '#D1495B', C: '#3A3A3A' };
+  const MESH_RGB = [182, 166, 220], MESH_EDGE = [70, 54, 118], GT_RGB = [88, 186, 128], GT_EDGE = [20, 98, 58];
+  // Jupyter（クラシック）のキー操作（d d でセルを消す，など）が，部品の中で起きないようにする
+  rootEl.addEventListener('keydown', e => e.stopPropagation());
+  rootEl.addEventListener('keypress', e => e.stopPropagation());
+
+  // ───────── 計算の道具（ベクトルは [x, y, z]，3×3 は行ごとにならべた 9 個） ─────────
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = a => Math.sqrt(dot(a, a));
+  const unit = a => { const l = len(a); return l > 1e-12 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 0, 0]; };
+  const I3 = () => [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  function mmul(A, B) {
+    const C = new Array(9);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) C[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c];
+    return C;
+  }
+  const mvec = (A, v) => [A[0] * v[0] + A[1] * v[1] + A[2] * v[2], A[3] * v[0] + A[4] * v[1] + A[5] * v[2], A[6] * v[0] + A[7] * v[1] + A[8] * v[2]];
+  const mT = A => [A[0], A[3], A[6], A[1], A[4], A[7], A[2], A[5], A[8]];
+  const flat = M => (M.length === 9 ? M.slice() : [M[0][0], M[0][1], M[0][2], M[1][0], M[1][1], M[1][2], M[2][0], M[2][1], M[2][2]]);
+  const r6 = x => Math.round(x * 1e6) / 1e6;
+  const nest = A => [[r6(A[0]), r6(A[1]), r6(A[2])], [r6(A[3]), r6(A[4]), r6(A[5])], [r6(A[6]), r6(A[7]), r6(A[8])]];
+  function rotAxis(axis, ang) {
+    const a = unit(axis), c = Math.cos(ang), s = Math.sin(ang), t = 1 - c, x = a[0], y = a[1], z = a[2];
+    return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c];
+  }
+  function rotBetween(a, b) {                     // 単位ベクトル a を b に重ねる，いちばん小さい回転
+    const c = dot(a, b);
+    if (c > 1 - 1e-13) return I3();
+    if (c < -1 + 1e-9) {
+      const e = Math.abs(a[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
+      return rotAxis(cross(a, e), Math.PI);
+    }
+    const v = cross(a, b), k = 1 / (1 + c);
+    const K = [0, -v[2], v[1], v[2], 0, -v[0], -v[1], v[0], 0];
+    const K2 = mmul(K, K), R = I3();
+    for (let i = 0; i < 9; i++) R[i] += K[i] + K2[i] * k;
+    return R;
+  }
+  function ortho(M) {                             // 何度もかけ算したあとの誤差をとる（列を直交にする）
+    let x = unit([M[0], M[3], M[6]]), y = [M[1], M[4], M[7]];
+    y = unit(sub(y, mul(x, dot(x, y))));
+    const z = cross(x, y);
+    return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]];
+  }
+  function angleAt(a, b, c) {                     // b の角度（度）
+    const u = sub(a, b), w = sub(c, b), d = dot(u, w) / (len(u) * len(w) || 1);
+    return Math.acos(Math.max(-1, Math.min(1, d))) * 180 / Math.PI;
+  }
+  function b64buf(url) {
+    const s = atob(url.slice(url.indexOf(',') + 1));
+    const u = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return u.buffer;
+  }
+
+  // ───────── カメラ：x_cam = R·X + t，u = K·x_cam ─────────
+  function makeCam(K, R, t, w, h) {
+    const Rt = mT(R), C = mul(mvec(Rt, t), -1);
+    const fx = K[0][0], sk = K[0][1], cx = K[0][2], fy = K[1][1], cy = K[1][2];
+    return {
+      K: K, R: R, t: t, C: C, w: w, h: h, fx: fx, sk: sk, cx: cx, fy: fy, cy: cy,
+      proj: function (X) {
+        const x = R[0] * X[0] + R[1] * X[1] + R[2] * X[2] + t[0], y = R[3] * X[0] + R[4] * X[1] + R[5] * X[2] + t[1], z = R[6] * X[0] + R[7] * X[1] + R[8] * X[2] + t[2];
+        return [(fx * x + sk * y) / z + cx, fy * y / z + cy, z];
+      },
+      ray: function (u, v) { const y = (v - cy) / fy, x = (u - cx - sk * y) / fx; return unit(mvec(Rt, [x, y, 1])); },
+      unproj: function (u, v, z) { const y = (v - cy) / fy, x = (u - cx - sk * y) / fx; return mvec(Rt, sub([x * z, y * z, z], t)); },
+    };
+  }
+  const camReal = makeCam(form.K, flat(form.R), form.t.slice(), IW, IH);
+  const camSide = form.side ? makeCam(form.side.K, flat(form.side.R), form.side.t.slice(), form.side.image_size[0], form.side.image_size[1]) : null;
+
+  // ───────── 人体モデル（rig）：FK と LBS ─────────
+  let rig = null;
+  if (MODE !== 'joints2d' && DATA.rig && MEDIA['rig.bin']) {
+    const buf = b64buf(MEDIA['rig.bin']);
+    const off = n => { const e = DATA.rig.bin[n]; return Array.isArray(e) ? e[0] : (typeof e === 'number' ? e : e.offset); };
+    const nV = DATA.rig.n_verts, nF = DATA.rig.n_faces;
+    rig = {
+      nV: nV, nF: nF, j: DATA.rig.j_rest,
+      v: new Float32Array(buf.slice(off('v_rest'), off('v_rest') + nV * 12)),
+      f: new Uint16Array(buf.slice(off('faces'), off('faces') + nF * 6)),
+      wi: new Uint8Array(buf.slice(off('w_idx'), off('w_idx') + nV * 4)),
+      ww: new Float32Array(buf.slice(off('w_val'), off('w_val') + nV * 16)),
+    };
+    // 面の向き（外向きの法線が (v1−v0)×(v2−v0) かどうか）を形から決める
+    let cx = 0, cy = 0, cz = 0;
+    for (let i = 0; i < nV; i++) { cx += rig.v[3 * i]; cy += rig.v[3 * i + 1]; cz += rig.v[3 * i + 2]; }
+    cx /= nV; cy /= nV; cz /= nV;
+    let s = 0;
+    for (let f = 0; f < nF; f++) {
+      const a = rig.f[3 * f] * 3, b = rig.f[3 * f + 1] * 3, c = rig.f[3 * f + 2] * 3, v = rig.v;
+      const n = cross([v[b] - v[a], v[b + 1] - v[a + 1], v[b + 2] - v[a + 2]], [v[c] - v[a], v[c + 1] - v[a + 1], v[c + 2] - v[a + 2]]);
+      s += n[0] * ((v[a] + v[b] + v[c]) / 3 - cx) + n[1] * ((v[a + 1] + v[b + 1] + v[c + 1]) / 3 - cy) + n[2] * ((v[a + 2] + v[b + 2] + v[c + 2]) / 3 - cz);
+    }
+    rig.orient = s >= 0 ? 1 : -1;
+  }
+  const jrest = DATA.rig ? DATA.rig.j_rest : null;
+  function poseFrom(o) { return { rot: o.rot.map(flat), root: o.root.slice(0, 3), scale: o.scale || 1 }; }
+  function poseTo(p) { return { rot: p.rot.map(nest), root: p.root.map(x => Math.round(x * 1e5) / 1e5), scale: r6(p.scale) }; }
+  const poseCopy = p => ({ rot: p.rot.map(r => r.slice()), root: p.root.slice(), scale: p.scale });
+  function fk(p) {                                // → 世界での回転 G[24] と位置 P[24]
+    const G = new Array(24), P = new Array(24);
+    G[0] = p.rot[0]; P[0] = p.root.slice();
+    for (let i = 1; i < 24; i++) {
+      const q = parents[i];
+      G[i] = mmul(G[q], p.rot[i]);
+      P[i] = add(P[q], mul(mvec(G[q], sub(jrest[i], jrest[q])), p.scale));
+    }
+    return { G: G, P: P, s: p.scale };
+  }
+  function skin(kin, out) {                       // LBS：頂点 = Σ w·(scale·G_j·(v − j_rest_j) + P_j)
+    const A = new Float64Array(24 * 12);
+    for (let j = 0; j < 24; j++) {
+      const G = kin.G[j].map(x => x * kin.s), b = sub(kin.P[j], mvec(G, jrest[j]));
+      for (let k = 0; k < 9; k++) A[j * 12 + k] = G[k];
+      A[j * 12 + 9] = b[0]; A[j * 12 + 10] = b[1]; A[j * 12 + 11] = b[2];
+    }
+    const v = rig.v, wi = rig.wi, ww = rig.ww;
+    for (let i = 0; i < rig.nV; i++) {
+      const x = v[3 * i], y = v[3 * i + 1], z = v[3 * i + 2];
+      let ox = 0, oy = 0, oz = 0;
+      for (let k = 0; k < 4; k++) {
+        const w = ww[4 * i + k];
+        if (w === 0) continue;
+        const o = wi[4 * i + k] * 12;
+        ox += w * (A[o] * x + A[o + 1] * y + A[o + 2] * z + A[o + 9]);
+        oy += w * (A[o + 3] * x + A[o + 4] * y + A[o + 5] * z + A[o + 10]);
+        oz += w * (A[o + 6] * x + A[o + 7] * y + A[o + 8] * z + A[o + 11]);
+      }
+      out[3 * i] = ox; out[3 * i + 1] = oy; out[3 * i + 2] = oz;
+    }
+  }
+  function vertexNormals(Vw, faces, nF, orient, out) {
+    out.fill(0);
+    for (let f = 0; f < nF; f++) {
+      const a = faces[3 * f] * 3, b = faces[3 * f + 1] * 3, c = faces[3 * f + 2] * 3;
+      const e1x = Vw[b] - Vw[a], e1y = Vw[b + 1] - Vw[a + 1], e1z = Vw[b + 2] - Vw[a + 2];
+      const e2x = Vw[c] - Vw[a], e2y = Vw[c + 1] - Vw[a + 1], e2z = Vw[c + 2] - Vw[a + 2];
+      const nx = (e1y * e2z - e1z * e2y) * orient, ny = (e1z * e2x - e1x * e2z) * orient, nz = (e1x * e2y - e1y * e2x) * orient;
+      out[a] += nx; out[a + 1] += ny; out[a + 2] += nz;
+      out[b] += nx; out[b + 1] += ny; out[b + 2] += nz;
+      out[c] += nx; out[c + 1] += ny; out[c + 2] += nz;
+    }
+    for (let i = 0; i < out.length; i += 3) {
+      const l = Math.sqrt(out[i] * out[i] + out[i + 1] * out[i + 1] + out[i + 2] * out[i + 2]) || 1;
+      out[i] /= l; out[i + 1] /= l; out[i + 2] /= l;
+    }
+  }
+
+  // ───────── 三角形をぬる（奥行きバッファつき） ─────────
+  function makeBuf(w, h) {
+    const img = new ImageData(w, h);
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    return { w: w, h: h, img: img, color: img.data, depth: new Float32Array(w * h).fill(Infinity), canvas: cv, ctx: cv.getContext('2d'), box: [w, h, -1, -1] };
+  }
+  function clearBuf(b) {                          // 前に描いた四角（box）の中だけを消す
+    const x0 = b.box[0], y0 = b.box[1], x1 = b.box[2], y1 = b.box[3];
+    for (let y = y0; y <= y1; y++) { const k = y * b.w; b.color.fill(0, (k + x0) * 4, (k + x1 + 1) * 4); b.depth.fill(Infinity, k + x0, k + x1 + 1); }
+    b.box = [b.w, b.h, -1, -1];
+  }
+  const makeScr = n => ({ x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), it: new Float32Array(n) });
+  const scrA = rig ? makeScr(rig.nV) : null, scrB = rig ? makeScr(rig.nV) : null;
+  function projectVerts(scr, cam, Vw, Nw, light, flatZ) {
+    const R = cam.R, t = cam.t, fx = cam.fx, sk = cam.sk, cx = cam.cx, fy = cam.fy, cy = cam.cy, n = Vw.length / 3;
+    for (let i = 0; i < n; i++) {
+      const X = Vw[3 * i], Y = Vw[3 * i + 1], Z = flatZ === undefined ? Vw[3 * i + 2] : flatZ;
+      const xc = R[0] * X + R[1] * Y + R[2] * Z + t[0], yc = R[3] * X + R[4] * Y + R[5] * Z + t[1], zc = R[6] * X + R[7] * Y + R[8] * Z + t[2];
+      const iz = 1 / zc;
+      scr.z[i] = zc; scr.x[i] = (fx * xc + sk * yc) * iz + cx; scr.y[i] = fy * yc * iz + cy;
+      if (Nw) {
+        const d = Nw[3 * i] * light[0] + Nw[3 * i + 1] * light[1] + Nw[3 * i + 2] * light[2];
+        scr.it[i] = 0.5 + 0.5 * (d > 0 ? d : 0);
+      }
+    }
+  }
+  // front：面の向き（rig.orient）．画面（y は下向き）では，こちらを向いた三角形は area × front < 0
+  function rasterMesh(buf, scr, faces, nF, rgb, front, shadow) {
+    const W = buf.w, H = buf.h, col = buf.color, dep = buf.depth, sx = scr.x, sy = scr.y, sz = scr.z, si = scr.it;
+    const cr = rgb[0], cg = rgb[1], cb = rgb[2];
+    let bx0 = buf.box[0], by0 = buf.box[1], bx1 = buf.box[2], by1 = buf.box[3];
+    for (let f = 0; f < nF; f++) {
+      const a = faces[3 * f], b = faces[3 * f + 1], c = faces[3 * f + 2];
+      const z0 = sz[a], z1 = sz[b], z2 = sz[c];
+      if (z0 <= 0.05 || z1 <= 0.05 || z2 <= 0.05) continue;
+      const x0 = sx[a], y0 = sy[a], x1 = sx[b], y1 = sy[b], x2 = sx[c], y2 = sy[c];
+      const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+      if (area === 0 || (!shadow && area * front >= 0)) continue;
+      let minX = Math.floor(Math.min(x0, x1, x2)), maxX = Math.ceil(Math.max(x0, x1, x2));
+      let minY = Math.floor(Math.min(y0, y1, y2)), maxY = Math.ceil(Math.max(y0, y1, y2));
+      if (minX < 0) minX = 0; if (minY < 0) minY = 0; if (maxX > W - 1) maxX = W - 1; if (maxY > H - 1) maxY = H - 1;
+      if (minX > maxX || minY > maxY) continue;
+      if (minX < bx0) bx0 = minX; if (minY < by0) by0 = minY; if (maxX > bx1) bx1 = maxX; if (maxY > by1) by1 = maxY;
+      const inv = 1 / area, i0 = si[a], i1 = si[b], i2 = si[c];
+      const dy21 = y2 - y1, dy20 = y2 - y0, dx20 = x2 - x0;
+      for (let y = minY; y <= maxY; y++) {
+        const py = y + 0.5;
+        const e0 = x1 * (y2 - py) - x2 * (y1 - py), e1 = -x0 * dy20 - dx20 * (py - y0);
+        for (let x = minX; x <= maxX; x++) {
+          const px = x + 0.5;
+          const w0 = (e0 - px * dy21) * inv;        // 三角形 (p, v1, v2) の面積 ÷ 全体
+          const w1 = (e1 + px * dy20) * inv;        // 三角形 (v0, p, v2) の面積 ÷ 全体
+          const w2 = 1 - w0 - w1;
+          if (w0 < -1e-5 || w1 < -1e-5 || w2 < -1e-5) continue;
+          const k = y * W + x, o = k * 4;
+          if (shadow) { if (col[o + 3] === 0) { col[o] = 40; col[o + 1] = 38; col[o + 2] = 34; col[o + 3] = 38; } continue; }
+          const z = w0 * z0 + w1 * z1 + w2 * z2;
+          if (z >= dep[k]) continue;
+          dep[k] = z;
+          const it = w0 * i0 + w1 * i1 + w2 * i2;
+          col[o] = cr * it; col[o + 1] = cg * it; col[o + 2] = cb * it; col[o + 3] = 255;
+        }
+      }
+    }
+    buf.box = [bx0, by0, bx1, by1];
+  }
+  function outline(b, rgb) {                      // りんかくと，手前の手足のふち（奥行きが急に変わるところ）に線を入れる
+    const W = b.w, col = b.color, dep = b.depth, T = 0.08;
+    const x0 = Math.max(1, b.box[0]), y0 = Math.max(1, b.box[1]), x1 = Math.min(W - 2, b.box[2]), y1 = Math.min(b.h - 2, b.box[3]);
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const k = y * W + x, z = dep[k];
+        if (z === Infinity) continue;
+        if (dep[k - 1] - z > T || dep[k + 1] - z > T || dep[k - W] - z > T || dep[k + W] - z > T) { const o = k * 4; col[o] = rgb[0]; col[o + 1] = rgb[1]; col[o + 2] = rgb[2]; }
+      }
+    }
+  }
+  function blit(b, ctx, alpha) {                  // ぬった四角だけを，キャンバスに重ねる
+    const x0 = b.box[0], y0 = b.box[1], w = b.box[2] - x0 + 1, h = b.box[3] - y0 + 1;
+    if (w <= 0 || h <= 0) return;
+    b.ctx.putImageData(b.img, 0, 0, x0, y0, w, h);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(b.canvas, x0, y0, w, h, x0, y0, w, h);
+    ctx.globalAlpha = 1;
+  }
+
+  // ───────── 関節をレイの上に動かす ─────────
+  // 中心 Pc，半径 L の球と，C から d の向きに出るレイの交わる点．branch：−1 = カメラに近いほう，+1 = 遠いほう
+  function solveOnRay(Pc, L, C, d, branch) {
+    const oc = sub(Pc, C), b = dot(d, oc), disc = b * b - (dot(oc, oc) - L * L);
+    if (disc >= 0) return add(C, mul(d, b + branch * Math.sqrt(disc)));
+    const X0 = add(C, mul(d, b));                 // とどかない：レイにいちばん近い，球の上の点
+    return add(Pc, mul(unit(sub(X0, Pc)), L));
+  }
+  const branchOf = (Pc, J, C) => (dot(sub(J, Pc), unit(sub(J, C))) < 0 ? -1 : 1);
+  function applyWorldRot(p, j, Q, kin, hold) {    // 関節 j を，世界の回転 Q だけ回す（j より先は一緒に回る．hold の関節から先は，世界での向きのまま平行に動く）
+    const Gn = mmul(Q, kin.G[j]);
+    p.rot[j] = ortho(j === 0 ? Gn : mmul(mT(kin.G[parents[j]]), Gn));
+    if (hold) p.rot[hold] = ortho(mmul(mT(Gn), kin.G[hold]));
+  }
+
+  // ───────── 状態 ─────────
+  const HANDLES = [
+    { key: 'pelvis', joint: 0, kind: 'translate', ja: '腰（全身を動かす）' },
+    { key: 'neck', joint: 12, kind: 'rootrot', center: 0, ja: '首（全身をかたむける）' },
+    { key: 'head', joint: 15, kind: 'fk', center: 12, tip: [0, 0.12, 0.01], ja: '頭' },
+    { key: 'l_knee', joint: 4, kind: 'fk', center: 1, ja: '左ひざ' }, { key: 'r_knee', joint: 5, kind: 'fk', center: 2, ja: '右ひざ' },
+    { key: 'l_ankle', joint: 7, kind: 'fk', center: 4, ja: '左足首' }, { key: 'r_ankle', joint: 8, kind: 'fk', center: 5, ja: '右足首' },
+    { key: 'l_toe', joint: 10, kind: 'fk', center: 7, ja: '左つま先', small: true }, { key: 'r_toe', joint: 11, kind: 'fk', center: 8, ja: '右つま先', small: true },
+    { key: 'l_shoulder', joint: 16, kind: 'fk', center: 13, ja: '左肩', hold: true }, { key: 'r_shoulder', joint: 17, kind: 'fk', center: 14, ja: '右肩', hold: true },
+    { key: 'l_elbow', joint: 18, kind: 'fk', center: 16, ja: '左ひじ' }, { key: 'r_elbow', joint: 19, kind: 'fk', center: 17, ja: '右ひじ' },
+    { key: 'l_wrist', joint: 20, kind: 'fk', center: 18, ja: '左手首' }, { key: 'r_wrist', joint: 21, kind: 'fk', center: 19, ja: '右手首' },
+  ];
+  const LIMBS = {                                 // 「手前 ⇄ 奥」で入れかえる骨：center（付け根）→ joint
+    l_upperarm: { center: 16, joint: 18, ja: '左の上腕' }, r_upperarm: { center: 17, joint: 19, ja: '右の上腕' },
+    l_forearm: { center: 18, joint: 20, ja: '左の前腕' }, r_forearm: { center: 19, joint: 21, ja: '右の前腕' },
+    l_thigh: { center: 1, joint: 4, ja: '左のもも' }, r_thigh: { center: 2, joint: 5, ja: '右のもも' },
+    l_shin: { center: 4, joint: 7, ja: '左のすね' }, r_shin: { center: 5, joint: 8, ja: '右のすね' },
+  };
+  // 丸の位置：ふつうは関節そのもの．tip があるときは，その関節から（関節の向きで）tip だけ進んだ点
+  const hpos = (h, kin) => (h.tip ? add(kin.P[h.joint], mul(mvec(kin.G[h.joint], h.tip), kin.s)) : kin.P[h.joint]);
+  const sideOf = i => { const n = form.joint_names ? form.joint_names[i] : ''; return n.indexOf('left') === 0 ? 'L' : n.indexOf('right') === 0 ? 'R' : 'C'; };
+  const EDGES2D = [['l_shoulder', 'r_shoulder', 'C'], ['l_hip', 'r_hip', 'C'], ['l_shoulder', 'l_hip', 'C'], ['r_shoulder', 'r_hip', 'C'],
+    ['l_shoulder', 'l_elbow', 'L'], ['l_elbow', 'l_wrist', 'L'], ['r_shoulder', 'r_elbow', 'R'], ['r_elbow', 'r_wrist', 'R'],
+    ['l_hip', 'l_knee', 'L'], ['l_knee', 'l_ankle', 'L'], ['r_hip', 'r_knee', 'R'], ['r_knee', 'r_ankle', 'R']];
+
+  const S = {
+    points: null,                                 // joints2d：{key: [u, v]}
+    pose: null, entry: null, saved: [],           // mesh / view3d
+    undo: [], showMesh: true, opacity: 0.6, twist: 0, hoverLimb: null,
+    orbit: { az: 0, el: 0.2, dist: 4.6, target: [0, 0, 0] },
+  };
+  const ai2dPoints = () => { const o = {}; EJ.forEach(e => { const p = form.ai2d.points[e.key]; o[e.key] = [p[0], p[1]]; }); return o; };
+  if (MODE === 'joints2d') {
+    S.points = ai2dPoints();
+    if (DATA.points) EJ.forEach(e => { if (DATA.points[e.key]) S.points[e.key] = [DATA.points[e.key][0], DATA.points[e.key][1]]; });
+  } else {
+    S.pose = poseFrom(DATA.pose || form.ai3d);
+    S.entry = DATA.entry ? poseFrom(DATA.entry) : poseCopy(S.pose);     // 「最初の姿勢に戻す」で戻る姿勢
+    S.saved = (DATA.saved || []).map(poseFrom).slice(0, 4);
+  }
+  const REVEAL = MODE === 'view3d' && !!DATA.reveal_gt && !!form.gt;
+  // 正解（緑）とくらべる版：見るだけ（ドラッグも保存もしない）．くらべる姿勢を，ボタンで切りかえる
+  const CMP = REVEAL ? (DATA.compare && DATA.compare.length ? DATA.compare : [{ name: 'この Mesh', pose: S.pose }]).map(c => ({ name: c.name, pose: poseFrom(c.pose) })) : null;
+  if (CMP) S.pose = poseCopy(CMP[CMP.length - 1].pose);
+  let gt = null;
+  if (REVEAL) {
+    gt = { j: form.gt.joints3d, v: null, n: null };
+    if (MEDIA['gt_verts.bin'] && rig) {
+      gt.v = new Float32Array(b64buf(MEDIA['gt_verts.bin']).slice(0, rig.nV * 12));
+      gt.n = new Float32Array(rig.nV * 3);
+      vertexNormals(gt.v, rig.f, rig.nF, rig.orient, gt.n);
+      gt.moved = new Float32Array(rig.nV * 3);
+    }
+  }
+  const Vw = rig ? new Float32Array(rig.nV * 3) : null, Nw = rig ? new Float32Array(rig.nV * 3) : null;
+  let kinNow = null, base2d = null, groundZ = 0;
+  function refreshKin() {
+    kinNow = fk(S.pose);
+    if (rig) { skin(kinNow, Vw); vertexNormals(Vw, rig.f, rig.nF, rig.orient, Nw); }
+  }
+  const proj12 = kin => EJ.map(e => camReal.proj(kin.P[e.smpl]));
+
+  // ───────── カメラの図は，選手のまわりを大きく見せる ─────────
+  // VIEW = {s, ox, oy}：画像の点 (u, v) → キャンバスの点 ((u − ox)·s, (v − oy)·s)．DATA.zoom = false で全体（s = 1）
+  const VIEW = (function () {
+    const pts = [];
+    if (form.ai2d) EJ.forEach(e => { if (form.ai2d.points[e.key]) pts.push(form.ai2d.points[e.key]); });
+    [DATA.points, DATA.targets2d].forEach(o => { if (o) Object.keys(o).forEach(k => pts.push(o[k])); });
+    if (S.pose) fk(S.pose).P.forEach(p => pts.push(camReal.proj(p)));
+    if (form.ai3d && form.ai3d.joints2d) form.ai3d.joints2d.forEach(p => pts.push(p));
+    if (DATA.zoom === false || !pts.length) return { s: 1, ox: 0, oy: 0 };
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    pts.forEach(p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
+    const ar = IH / IW;
+    let w = Math.max(x1 - x0, (y1 - y0) / ar) * 1.6;        // まわりに，体の大きさの 30% ずつの余白
+    w = Math.min(IW, Math.max(IW / 1.6, w));                // 大きくするのは 1.6 倍まで
+    const ox = Math.max(0, Math.min(IW - w, (x0 + x1) / 2 - w / 2)), oy = Math.max(0, Math.min(IH - w * ar, (y0 + y1) / 2 - w * ar / 2));
+    return { s: IW / w, ox: ox, oy: oy };
+  })();
+  const toV = p => [(p[0] - VIEW.ox) * VIEW.s, (p[1] - VIEW.oy) * VIEW.s];
+  const fromV = (x, y) => [x / VIEW.s + VIEW.ox, y / VIEW.s + VIEW.oy];
+  const camView = makeCam([[camReal.fx * VIEW.s, camReal.sk * VIEW.s, (camReal.cx - VIEW.ox) * VIEW.s], [0, camReal.fy * VIEW.s, (camReal.cy - VIEW.oy) * VIEW.s], [0, 0, 1]],
+    camReal.R, camReal.t, IW, IH);
+  function camShift() {                           // カメラから見たずれ（12 関節の平均，px）
+    const now = proj12(kinNow);
+    let s = 0;
+    for (let i = 0; i < now.length; i++) s += Math.hypot(now[i][0] - base2d[i][0], now[i][1] - base2d[i][1]);
+    return s / now.length;
+  }
+  function gtCompare() {                          // 正解（腰の位置をそろえる）との差
+    const o = sub(mul(add(kinNow.P[1], kinNow.P[2]), 0.5), mul(add(gt.j[1], gt.j[2]), 0.5));
+    const per = EJ.map(e => ({ key: e.key, ja: e.ja, cm: len(sub(kinNow.P[e.smpl], add(gt.j[e.smpl], o))) * 100 }));
+    const k = form.hit_arm === 'left' ? [16, 18, 20] : [17, 19, 21];
+    return { per: per, mean: per.reduce((a, b) => a + b.cm, 0) / per.length, offset: o,
+      elbow: angleAt(kinNow.P[k[0]], kinNow.P[k[1]], kinNow.P[k[2]]), elbow_gt: angleAt(gt.j[k[0]], gt.j[k[1]], gt.j[k[2]]) };
+  }
+
+  // ───────── 画面を作る ─────────
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const btn = (text, cls, fn) => { const b = el('button', 'l3-p3-btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const img = new Image();
+  let imgReady = false;
+  img.onload = () => { imgReady = true; requestRender(); };
+  if (MEDIA[DATA.frame]) img.src = MEDIA[DATA.frame];
+  const imgSide = new Image();
+  let sideReady = false;
+  imgSide.onload = () => { sideReady = true; requestRender('side'); };
+  if (MODE === 'twocam') imgSide.src = MEDIA[form.side.file];
+  const views = [];
+  function makeView(kind, w, h, title) {
+    const fig = el('figure', 'l3-p3-view');
+    const head = el('div', 'l3-p3-title', title);
+    const cv = el('canvas', 'l3-p3-canvas');
+    cv.width = w; cv.height = h; cv.tabIndex = 0;
+    cv.setAttribute('data-l3-view', kind);
+    fig.appendChild(head); fig.appendChild(cv);
+    const v = { kind: kind, canvas: cv, ctx: cv.getContext('2d'), cam: kind === 'cam' ? camView : kind === 'side' ? camSide : null, buf: rig ? makeBuf(w, h) : null, hover: null, drag: null, css: 1 };
+    views.push(v);
+    bindPointer(v);
+    return { fig: fig, view: v };
+  }
+  const statusEl = el('div', 'l3-p3-status');
+  statusEl.setAttribute('aria-live', 'polite');
+  const saver = L3.saver(DATA.save_key || { joints2d: 'joints2d', mesh: 'pose3d', view3d: 'poses', twocam: 'pose2cam' }[MODE], () => getState(), statusEl);
+  const UI = {};
+
+  function pushUndo() {
+    S.undo.push(MODE === 'joints2d' ? JSON.stringify(S.points) : poseCopy(S.pose));
+    if (S.undo.length > 40) S.undo.shift();
+    if (UI.undo) UI.undo.disabled = false;
+  }
+  function doUndo() {
+    if (!S.undo.length) return;
+    const u = S.undo.pop();
+    if (MODE === 'joints2d') S.points = JSON.parse(u); else { S.pose = u; resetTwist(); }
+    if (UI.undo) UI.undo.disabled = !S.undo.length;
+    changed();
+  }
+  function resetTwist() { S.twist = 0; if (UI.twist) { UI.twist.value = 0; UI.twistVal.textContent = '0°'; } }
+  function changed(noSave) {
+    if (MODE !== 'joints2d') refreshKin();
+    if (UI.dist) syncDepth();
+    if (UI.size) syncSize();
+    updateReadout();
+    requestRender();
+    if (!noSave && !CMP) saver.touch();
+  }
+
+  const DIST = [0.75, 1.3];                       // 体を動かせる，カメラ 1 からの距離（はじめの距離の何倍まで）
+  const SIZE = [0.8, 1.25], SIZE_PRIOR = 0.5;    // Mesh の大きさの範囲（AI の大きさの何倍），「関節に合わせる」で大きさを 1 倍に近づける強さ
+  function restH() {                              // T 姿勢の Mesh の身長（m，大きさ 1 のとき）
+    let a = Infinity, b = -Infinity;
+    for (let i = 1; i < rig.v.length; i += 3) { if (rig.v[i] < a) a = rig.v[i]; if (rig.v[i] > b) b = rig.v[i]; }
+    return b - a;
+  }
+  if (MODE === 'joints2d') {
+    const wrap = el('div', 'l3-p3-views l3-p3-one');
+    const v = makeView('img', IW, IH, DATA.title || '打つ瞬間');
+    wrap.appendChild(v.fig);
+    const side = el('div', 'l3-p3-side l3-p3-stack');
+    side.appendChild(el('p', 'l3-p3-hint', '丸をドラッグして，関節の位置に合わせよう．'));
+    const key = el('p', 'l3-p3-note');
+    key.innerHTML = '<span class="l3-p3-key" style="background:' + COL.L + '"></span>選手の左　<span class="l3-p3-key" style="background:' + COL.R + '"></span>選手の右';
+    side.appendChild(key);
+    const tools = el('div', 'l3-p3-tools');
+    UI.undo = btn('1 つ戻す', null, doUndo); UI.undo.disabled = true;
+    tools.appendChild(UI.undo);
+    tools.appendChild(btn('AI の結果に戻す', null, () => { pushUndo(); S.points = ai2dPoints(); changed(); }));
+    side.appendChild(tools);
+    side.appendChild(statusEl);
+    wrap.appendChild(side);
+    body.appendChild(wrap);
+  } else if (MODE === 'mesh') {
+    const wrap = el('div', 'l3-p3-views l3-p3-one');
+    const v = makeView('cam', IW, IH, 'カメラから見た図');
+    wrap.appendChild(v.fig);
+    const side = el('div', 'l3-p3-side l3-p3-stack');
+    side.appendChild(el('p', 'l3-p3-hint', '丸をドラッグして，Mesh を選手に重ねよう．'));
+    side.appendChild(el('p', 'l3-p3-note', '腰の丸：全身を動かす．首の丸：全身をかたむける．'));
+    const key = el('p', 'l3-p3-note');
+    key.innerHTML = '<span class="l3-p3-key" style="background:' + COL.L + '"></span>選手の左　<span class="l3-p3-key" style="background:' + COL.R + '"></span>選手の右';
+    side.appendChild(key);
+    const t1 = el('div', 'l3-p3-tools');
+    UI.fit = btn('関節に合わせる', 'l3-p3-main', () => { pushUndo(); fitToTargets(); resetTwist(); changed(); });
+    UI.fit.disabled = !DATA.targets2d;
+    t1.appendChild(UI.fit);
+    side.appendChild(t1);
+    if (!DATA.targets2d) side.appendChild(el('p', 'l3-p3-note', '「関節に合わせる」は，前のステップで直した関節を使います．'));
+    const t2 = el('div', 'l3-p3-tools');
+    UI.undo = btn('1 つ戻す', null, doUndo); UI.undo.disabled = true;
+    t2.appendChild(UI.undo);
+    t2.appendChild(btn('AI の結果に戻す', null, () => { pushUndo(); S.pose = poseFrom(form.ai3d); resetTwist(); changed(); }));
+    side.appendChild(t2);
+    side.appendChild(sizeField());
+    side.appendChild(twistField());
+    side.appendChild(opacityField());
+    side.appendChild(meshCheck());
+    side.appendChild(statusEl);
+    wrap.appendChild(side);
+    body.appendChild(wrap);
+  } else if (MODE === 'twocam') {
+    const wrap = el('div', 'l3-p3-views');
+    const a = makeView('cam', IW, IH, 'カメラ 1（これまで見ていたカメラ）');
+    const b = makeView('side', camSide.w, camSide.h, 'カメラ 2（同じ瞬間を，横から）');
+    wrap.appendChild(a.fig); wrap.appendChild(b.fig);
+    body.appendChild(wrap);
+    const panels = el('div', 'l3-p3-panels');
+    const p1 = el('div', 'l3-p3-panel l3-p3-stack');
+    ['① カメラ 2 の写真で，腰の丸を左右に動かして，選手の腰に重ねる．', '② カメラ 2 の写真で，首，肩，ひじ，手首，ひざ，足首の順に，丸を選手に重ねる．', '③ カメラ 1 の写真でずれた丸は，カメラ 1 の写真で直す．'].forEach(t => p1.appendChild(el('p', 'l3-p3-hint', t)));
+    const key = el('p', 'l3-p3-note');
+    key.innerHTML = '<span class="l3-p3-key" style="background:' + COL.L + '"></span>選手の左　<span class="l3-p3-key" style="background:' + COL.R + '"></span>選手の右<br>カメラ 2 に出る点線：この線の上なら，カメラ 1 では同じ場所に写ります．';
+    p1.appendChild(key);
+    panels.appendChild(p1);
+    const p2 = el('div', 'l3-p3-panel');
+    p2.appendChild(depthField());
+    p2.appendChild(twistField());
+    p2.appendChild(opacityField());
+    const t = el('div', 'l3-p3-tools');
+    UI.undo = btn('1 つ戻す', null, doUndo); UI.undo.disabled = true;
+    t.appendChild(UI.undo);
+    t.appendChild(btn('最初の姿勢に戻す', null, () => { pushUndo(); S.pose = poseCopy(S.entry); resetTwist(); changed(); }));
+    p2.appendChild(t);
+    const mc = meshCheck();
+    mc.style.marginTop = '10px';
+    p2.appendChild(mc);
+    panels.appendChild(p2);
+    body.appendChild(panels);
+    body.appendChild(statusEl);
+  } else {
+    const wrap = el('div', 'l3-p3-views');
+    const a = makeView('cam', IW, IH, 'カメラから見た図');
+    a.fig.appendChild(opacityField(true));
+    const b = makeView('free', 720, 720, '3D モデル（ドラッグで回す）');
+    const vb = el('div', 'l3-p3-row');
+    (CMP ? [['カメラ 1 から', 'cam'], ['カメラ 2 から', 'side2'], ['上から', 'top']] : [['カメラの向き', 'cam'], ['横から', 'side'], ['上から', 'top']])
+      .forEach(q => vb.appendChild(btn(q[0], 'l3-p3-sm', () => setPreset(q[1]))));
+    const zin = btn('＋', 'l3-p3-sm', () => { S.orbit.dist = Math.max(1.6, S.orbit.dist * 0.85); requestRender('free'); });
+    const zout = btn('−', 'l3-p3-sm', () => { S.orbit.dist = Math.min(12, S.orbit.dist / 0.85); requestRender('free'); });
+    zin.setAttribute('aria-label', '近づく'); zout.setAttribute('aria-label', 'はなれる');
+    vb.appendChild(zin); vb.appendChild(zout);
+    b.fig.appendChild(vb);
+    wrap.appendChild(a.fig); wrap.appendChild(b.fig);
+    body.appendChild(wrap);
+    const panels = el('div', 'l3-p3-panels');
+    if (CMP) {
+      const c1 = el('div', 'l3-p3-panel l3-p3-stack'), bar = el('div', 'l3-p3-tools');
+      bar.style.margin = '0';
+      c1.appendChild(el('p', 'l3-p3-h', '正解（緑）とくらべる Mesh（紫）'));
+      UI.cmp = CMP.map((c, i) => { const b = btn(c.name, null, () => selectCompare(i)); bar.appendChild(b); return b; });
+      c1.appendChild(bar);
+      c1.appendChild(el('p', 'l3-p3-note', '右の図では，腰の位置をそろえています．だいだい色の点線は，関節のずれです．'));
+      UI.gt = el('div');
+      const c2 = el('div', 'l3-p3-panel');
+      c2.appendChild(UI.gt);
+      panels.appendChild(c1); panels.appendChild(c2);
+      body.appendChild(panels);
+    } else viewTools(panels);
+  }
+  function selectCompare(i) {
+    const o = S.orbit, keep = [o.az, o.el, o.dist];
+    S.pose = poseCopy(CMP[i].pose);
+    initOrbit(S.pose);                              // 回す中心は，その姿勢の腰．向きと大きさは変えない
+    if (keep[2]) { o.az = keep[0]; o.el = keep[1]; o.dist = keep[2]; }
+    UI.cmp.forEach((b, k) => { b.classList.toggle('l3-p3-main', k === i); b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+    changed(true);
+  }
+  function viewTools(panels) {
+    // 奥行きを入れかえる
+    const p1 = el('div', 'l3-p3-panel');
+    p1.appendChild(el('p', 'l3-p3-h', '奥行きを入れかえる（手前 ⇄ 奥）'));
+    const tb = el('table', 'l3-p3-flip');
+    [['上腕（肩〜ひじ）', 'upperarm'], ['前腕（ひじ〜手首）', 'forearm'], ['もも', 'thigh'], ['すね', 'shin']].forEach(r => {
+      const tr = el('tr');
+      tr.appendChild(el('td', null, r[0]));
+      ['l', 'r'].forEach(s => {
+        const k = s + '_' + r[1], td = el('td');
+        const bb = btn((s === 'l' ? '左' : '右') + ' ⇄', 'l3-p3-sm', () => { pushUndo(); flipLimb(k); changed(); });
+        bb.style.color = s === 'l' ? COL.L : COL.R;
+        bb.setAttribute('data-l3-flip', k);
+        bb.setAttribute('aria-label', LIMBS[k].ja + 'の奥行きを入れかえる');
+        bb.addEventListener('pointerenter', () => { S.hoverLimb = k; requestRender(); });
+        bb.addEventListener('focus', () => { S.hoverLimb = k; requestRender(); });
+        bb.addEventListener('blur', () => { if (S.hoverLimb === k) { S.hoverLimb = null; requestRender(); } });
+        bb.addEventListener('pointerleave', () => { if (S.hoverLimb === k) { S.hoverLimb = null; requestRender(); } });
+        td.appendChild(bb); tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    p1.appendChild(tb);
+    p1.appendChild(twistField());
+    panels.appendChild(p1);
+    // 数字と保存
+    const p2 = el('div', 'l3-p3-panel l3-p3-stack');
+    UI.shift = el('p', 'l3-p3-read');
+    p2.appendChild(UI.shift);
+    const t = el('div', 'l3-p3-tools');
+    t.style.margin = '0';
+    UI.save = btn('この姿勢を保存', 'l3-p3-main', savePose);
+    t.appendChild(UI.save);
+    UI.undo = btn('1 つ戻す', null, doUndo); UI.undo.disabled = true;
+    t.appendChild(UI.undo);
+    t.appendChild(btn('最初の姿勢に戻す', null, () => { pushUndo(); S.pose = poseCopy(S.entry); resetTwist(); changed(); }));
+    p2.appendChild(t);
+    panels.appendChild(p2);
+    body.appendChild(panels);
+    UI.savedTitle = el('p', 'l3-p3-h', '保存した姿勢');
+    UI.savedTitle.style.margin = '14px 0 0';
+    UI.savedBox = el('div', 'l3-p3-saved');
+    body.appendChild(UI.savedTitle); body.appendChild(UI.savedBox);
+    body.appendChild(statusEl);
+  }
+  function twistField() {
+    const f = el('label', 'l3-p3-field');
+    const head = el('span', null, '体のひねり　');
+    UI.twistVal = el('span', null, '0°');
+    head.appendChild(UI.twistVal);
+    UI.twist = el('input');
+    UI.twist.type = 'range'; UI.twist.min = -180; UI.twist.max = 180; UI.twist.step = 1; UI.twist.value = 0;
+    UI.twist.setAttribute('data-l3-twist', '1');
+    let active = false;
+    UI.twist.addEventListener('input', () => {
+      if (!active) { pushUndo(); active = true; }
+      const v = +UI.twist.value;
+      twistBy((v - S.twist) * Math.PI / 180);
+      S.twist = v; UI.twistVal.textContent = (v > 0 ? '+' : '') + v + '°';
+      changed(true);
+    });
+    UI.twist.addEventListener('change', () => { active = false; saver.touch(); });
+    f.appendChild(head); f.appendChild(UI.twist);
+    f.style.marginTop = '10px';
+    return f;
+  }
+  // カメラ 1 からの距離：体を，カメラ 1 の中心から見て f 倍に広げる（位置も大きさも f 倍）．カメラ 1 の写真では，まったく同じに見える
+  function moveDepth(f) {
+    const C = camReal.C, d0 = len(sub(S.entry.root, C)), d = len(sub(S.pose.root, C));
+    f = Math.max(DIST[0] * d0 / d, Math.min(DIST[1] * d0 / d, f));
+    S.pose.root = add(C, mul(sub(S.pose.root, C), f));
+    S.pose.scale *= f;
+  }
+  function depthField() {
+    const f = el('label', 'l3-p3-field');
+    UI.distVal = el('span');
+    f.appendChild(UI.distVal);
+    const r = UI.dist = el('input'), d0 = len(sub(S.entry.root, camReal.C));
+    r.type = 'range'; r.min = (d0 * DIST[0]).toFixed(2); r.max = (d0 * DIST[1]).toFixed(2); r.step = 0.02;
+    r.setAttribute('data-l3-dist', '1');
+    UI.restH = restH();
+    let active = false;
+    r.addEventListener('input', () => {
+      if (!active) { pushUndo(); active = true; }
+      moveDepth(+r.value / len(sub(S.pose.root, camReal.C)));
+      changed(true);
+    });
+    r.addEventListener('change', () => { active = false; saver.touch(); });
+    f.appendChild(r);
+    return f;
+  }
+  function sizeField() {                          // 体全体の大きさ（腰の位置はそのまま）
+    const f = el('label', 'l3-p3-field'), head = el('span', null, 'Mesh の大きさ　');
+    UI.sizeVal = el('span');
+    head.appendChild(UI.sizeVal);
+    const r = UI.size = el('input');
+    r.type = 'range'; r.min = SIZE[0] * 100; r.max = SIZE[1] * 100; r.step = 1;
+    r.setAttribute('data-l3-size', '1');
+    let active = false;
+    r.addEventListener('input', () => {
+      if (!active) { pushUndo(); active = true; }
+      S.pose.scale = +r.value / 100;
+      changed(true);
+    });
+    r.addEventListener('change', () => { active = false; saver.touch(); });
+    f.appendChild(head); f.appendChild(r);
+    f.style.marginTop = '10px';
+    return f;
+  }
+  function syncSize() {
+    const v = Math.round(S.pose.scale * 100);
+    if (+UI.size.value !== v) UI.size.value = v;
+    UI.sizeVal.textContent = v + '%';
+  }
+  function syncDepth() {
+    const d = len(sub(S.pose.root, camReal.C));
+    if (document.activeElement !== UI.dist || Math.abs(+UI.dist.value - d) > 0.03) UI.dist.value = d.toFixed(2);
+    UI.distVal.textContent = 'カメラ 1 からの距離　' + d.toFixed(1) + ' m　（Mesh の身長　' + (UI.restH * S.pose.scale).toFixed(2) + ' m）';
+  }
+  function opacityField(row) {
+    const f = el('label', row ? 'l3-p3-row' : 'l3-p3-field');
+    const cap = el('span', null, 'Mesh の濃さ');
+    cap.style.whiteSpace = 'nowrap';
+    f.appendChild(cap);
+    const r = el('input');
+    r.type = 'range'; r.min = 0; r.max = 100; r.step = 5; r.value = Math.round(S.opacity * 100);
+    r.addEventListener('input', () => { S.opacity = +r.value / 100; requestRender('cam'); if (MODE === 'twocam') requestRender('side'); });
+    f.appendChild(r);
+    return f;
+  }
+  function meshCheck() {
+    const f = el('label', 'l3-p3-check');
+    const c = el('input');
+    c.type = 'checkbox'; c.checked = true;
+    c.addEventListener('change', () => { S.showMesh = c.checked; requestRender(); });
+    f.appendChild(c); f.appendChild(el('span', null, 'Mesh を表示'));
+    return f;
+  }
+
+  // ───────── 操作 ─────────
+  function twistBy(ang) {                         // 腰→首の軸のまわりに全身を回す
+    const kin = fk(S.pose);
+    applyWorldRot(S.pose, 0, rotAxis(sub(kin.P[12], kin.P[0]), ang), kin);
+  }
+  const sideMem = {};                             // 骨がレイにほぼ直角のとき（手前か奥か決められない）に使う，前の向き
+  function startBranch(h, cam, kind) {            // ドラッグのはじめに，手前（−1）か奥（+1）かを決める．ドラッグのあいだは変えない
+    if (h.kind === 'translate') return 0;
+    const Pc = kinNow.P[h.center], J = hpos(h, kinNow), s = dot(unit(sub(J, Pc)), unit(sub(J, cam.C))), k = kind + ':' + h.key;
+    if (Math.abs(s) > 0.03 || !sideMem[k]) sideMem[k] = s < 0 ? -1 : 1;
+    return sideMem[k];
+  }
+  function dragTo(h, cam, u, v, branch) {
+    const kin = fk(S.pose);
+    if (h.kind === 'translate') { S.pose.root = cam.unproj(u, v, cam.proj(kin.P[0])[2]); return; }
+    const Pc = kin.P[h.center], J = hpos(h, kin);
+    const X = solveOnRay(Pc, len(sub(J, Pc)), cam.C, cam.ray(u, v), branch);
+    applyWorldRot(S.pose, h.center, rotBetween(unit(sub(J, Pc)), unit(sub(X, Pc))), kin, h.hold && h.joint);
+  }
+  function nearestT(C, d, C2, d2) {               // レイ C + t·d の上で，もう 1 本のレイ C2 + s·d2 にいちばん近い点の t
+    const r = sub(C, C2), b = dot(d, d2), k = 1 - b * b;
+    return k < 1e-9 ? null : (b * dot(d2, r) - dot(d, r)) / k;
+  }
+  // 2 台のカメラのときのドラッグ：丸が，動かしている写真ではマウスの場所（m）に，もう 1 枚の写真では，ドラッグをはじめたときの左右の場所（keep）に
+  // できるだけ近くなる向きをさがす（骨の長さは変えない．ガウス・ニュートン法）．1 台だけのときと違って，奥行きが急にとばない．
+  // 高さは 2 枚の写真で同じように変わるので，もう 1 枚の写真の上下は，ほとんどしばらない（KEEP = 左右，上下の重み）
+  const KEEP = [1, 0.1];
+  function solveTwo(Pc, L, J, camA, m, camB, keep) {
+    const a = 1 / (camA === camSide ? form.side : form).body_height_px, b = 1 / (camB === camSide ? form.side : form).body_height_px;
+    const res = d => { const X = add(Pc, mul(d, L)), p = camA.proj(X), q = camB.proj(X); return [(p[0] - m[0]) * a, (p[1] - m[1]) * a, (q[0] - keep[0]) * b * KEEP[0], (q[1] - keep[1]) * b * KEEP[1]]; };
+    const sq = r => r[0] * r[0] + r[1] * r[1] + r[2] * r[2] + r[3] * r[3];
+    let d = unit(sub(J, Pc)), r = res(d), c = sq(r), mu = 1e-4;
+    for (let it = 0; it < 30; it++) {
+      const e1 = unit(cross(d, Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), e2 = cross(d, e1), h = 1e-4;
+      const r1 = res(unit(add(d, mul(e1, h)))), r2 = res(unit(add(d, mul(e2, h))));
+      let A = 0, B = 0, D = 0, g1 = 0, g2 = 0;
+      for (let k = 0; k < 4; k++) { const x = (r1[k] - r[k]) / h, y = (r2[k] - r[k]) / h; A += x * x; B += x * y; D += y * y; g1 += x * r[k]; g2 += y * r[k]; }
+      const det = (A + mu) * (D + mu) - B * B;
+      let s1 = -((D + mu) * g1 - B * g2) / det, s2 = -((A + mu) * g2 - B * g1) / det;
+      const sl = Math.hypot(s1, s2);
+      if (sl > 0.4) { s1 *= 0.4 / sl; s2 *= 0.4 / sl; }      // 1 回に動かすのは 0.4 ラジアンまで
+      const dn = unit(add(d, add(mul(e1, s1), mul(e2, s2)))), rn = res(dn), cn = sq(rn);
+      if (cn < c) { const done = c - cn < 1e-12; d = dn; r = rn; c = cn; mu = Math.max(1e-7, mu * 0.3); if (done) break; }
+      else { mu *= 10; if (mu > 1e3) break; }
+    }
+    return add(Pc, mul(d, L));
+  }
+  // カメラ 2 の写真での腰：体全体を，カメラ 1 のレイにそって動かす（大きさも合わせて変わるので，カメラ 1 の写真では同じに見える）
+  function dragTwo(h, view, u, v, start) {
+    const kin = fk(S.pose);
+    if (h.kind === 'translate') {
+      if (view !== 'side') { S.pose.root = camReal.unproj(u, v, camReal.proj(kin.P[0])[2]); return; }
+      const t = nearestT(camReal.C, start.ray, camSide.C, camSide.ray(u, v));
+      if (t !== null && t > 1) moveDepth(t / len(sub(kin.P[0], camReal.C)));
+      return;
+    }
+    const Pc = kin.P[h.center], J = hpos(h, kin), L = len(sub(J, Pc));
+    const X = view === 'side' ? solveTwo(Pc, L, J, camSide, [u, v], camReal, start.cam) : solveTwo(Pc, L, J, camReal, [u, v], camSide, start.side);
+    applyWorldRot(S.pose, h.center, rotBetween(unit(sub(J, Pc)), unit(sub(X, Pc))), kin, h.hold && h.joint);
+  }
+  const startTwo = J => ({ ray: unit(sub(J, camReal.C)), cam: camReal.proj(J).slice(0, 2), side: camSide.proj(J).slice(0, 2) });
+  function flipLimb(k) {                          // 手前 ⇄ 奥：骨を「カメラのレイに直角で，付け根を通る面」で鏡にうつす
+    // = 関節を，同じレイの上のもう 1 つの交点に動かす（カメラから見た場所は同じ）．
+    // その先（ひじなら前腕と手）は，世界での向きのまま一緒に動く．2 回押すと，もとに戻る
+    const L = LIMBS[k], C = camReal.C, kin = fk(S.pose);
+    const Pc = kin.P[L.center], J = kin.P[L.joint];
+    const X = solveOnRay(Pc, len(sub(J, Pc)), C, unit(sub(J, C)), -branchOf(Pc, J, C));
+    applyWorldRot(S.pose, L.center, rotBetween(unit(sub(J, Pc)), unit(sub(X, Pc))), kin);
+    S.pose.rot[L.joint] = ortho(mmul(mT(fk(S.pose).G[L.center]), kin.G[L.joint]));
+  }
+  // 直した 12 個の 2D 関節に，Mesh を合わせる．
+  //   ふつう：AI の姿勢から計算し直す（結果は目標の点だけで決まる）．体の位置，かたむき，大きさを合わせてから，うでと足を合わせる．
+  //     大きさ：0.88〜1.18 倍のうち，12 個の関節のずれが一番小さくなるもの（1 倍から大きくはなれるほど，少し不利にする）
+  //   how = 'limbs'（DATA.fit でも指定できる）：体は今のまま動かさず，うでと足だけを合わせる．
+  //   体のひねりは合わせない：肩と腰の 4 点からは決まりにくく，まれに体が逆を向いてしまう．
+  function fitToTargets(T, how) {
+    T = T || DATA.targets2d;
+    if (!T) return;
+    const limbsOnly = (how || DATA.fit) === 'limbs', cam = camReal;
+    const tg = k => [T[k][0], T[k][1]];
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    function solve(p) {
+      for (let it = 0; it < 3; it++) {
+        if (!limbsOnly) {
+          // 1. 位置：左右の腰のまん中
+          let kin = fk(p);
+          const cur = mid(cam.proj(kin.P[1]), cam.proj(kin.P[2])), want = mid(tg('l_hip'), tg('r_hip'));
+          const p0 = cam.proj(kin.P[0]);
+          p.root = cam.unproj(p0[0] + want[0] - cur[0], p0[1] + want[1] - cur[1], p0[2]);
+          // 2. 体のかたむき：左右の肩のまん中
+          kin = fk(p);
+          const M = mul(add(kin.P[16], kin.P[17]), 0.5), ms = mid(tg('l_shoulder'), tg('r_shoulder'));
+          const X = solveOnRay(kin.P[0], len(sub(M, kin.P[0])), cam.C, cam.ray(ms[0], ms[1]), branchOf(kin.P[0], M, cam.C));
+          applyWorldRot(p, 0, rotBetween(unit(sub(M, kin.P[0])), unit(sub(X, kin.P[0]))), kin);
+        }
+        // 3. うでと足：付け根から順に
+        [[1, 4, 'l_knee'], [4, 7, 'l_ankle'], [2, 5, 'r_knee'], [5, 8, 'r_ankle'], [16, 18, 'l_elbow'], [18, 20, 'l_wrist'], [17, 19, 'r_elbow'], [19, 21, 'r_wrist']].forEach(q => {
+          const k = fk(p), Pc = k.P[q[0]], J = k.P[q[1]], t = tg(q[2]);
+          const Xj = solveOnRay(Pc, len(sub(J, Pc)), cam.C, cam.ray(t[0], t[1]), branchOf(Pc, J, cam.C));
+          applyWorldRot(p, q[0], rotBetween(unit(sub(J, Pc)), unit(sub(Xj, Pc))), k);
+        });
+      }
+      return p;
+    }
+    if (limbsOnly) { S.pose = solve(poseCopy(S.pose)); return; }
+    const base = MODE === 'mesh' ? poseFrom(form.ai3d) : poseCopy(S.entry), s0 = base.scale;
+    let best = null;
+    for (let f = 0.88; f <= 1.1801; f += 0.01) {
+      const p = poseCopy(base);
+      p.scale = s0 * f;
+      solve(p);
+      const now = proj12(fk(p)), l = Math.log(f);
+      let c = SIZE_PRIOR * l * l;
+      EJ.forEach((e, i) => { const t = T[e.key], x = (now[i][0] - t[0]) / form.body_height_px, y = (now[i][1] - t[1]) / form.body_height_px; c += x * x + y * y; });
+      if (!best || c < best.c) best = { c: c, p: p };
+    }
+    S.pose = best.p;
+  }
+  function savePose() {
+    if (S.saved.length >= 4) return;
+    S.saved.push(poseCopy(S.pose));
+    renderSaved();
+    saver.touch();
+  }
+
+  // ───────── 3D の図のカメラ（まわりを回る） ─────────
+  function initOrbit(p) {
+    const kin = fk(p || S.entry);
+    S.orbit.target = add(kin.P[0], [0, 0, -0.08]);
+    let zmin = Infinity;
+    if (rig) { const tmp = new Float32Array(rig.nV * 3); skin(kin, tmp); for (let i = 2; i < tmp.length; i += 3) if (tmp[i] < zmin) zmin = tmp[i]; }
+    else zmin = Math.min.apply(null, kin.P.map(q => q[2])) - 0.08;
+    groundZ = zmin;
+    const d = sub(camReal.C, S.orbit.target);
+    S.orbit.camAz = Math.atan2(d[1], d[0]);
+    S.orbit.camEl = Math.max(0.05, Math.min(1.45, Math.atan2(d[2], Math.hypot(d[0], d[1]))));
+    S.orbit.camDist = len(d);
+    S.orbit.az = S.orbit.camAz + 0.7; S.orbit.el = 0.24; S.orbit.dist = 4.0;
+  }
+  function setPreset(name) {
+    const o = S.orbit;
+    if (name === 'cam') { o.az = o.camAz; o.el = o.camEl; }
+    else if (name === 'side') { o.az = o.camAz + Math.PI / 2; o.el = 0.1; }
+    else if (name === 'side2') { const d = sub(camSide.C, o.target); o.az = Math.atan2(d[1], d[0]); o.el = Math.max(0.03, Math.atan2(d[2], Math.hypot(d[0], d[1]))); }
+    else { o.az = o.camAz; o.el = 1.45; }
+    requestRender();
+  }
+  function freeCam(o, w, h) {
+    const C = add(o.target, mul([Math.cos(o.el) * Math.cos(o.az), Math.cos(o.el) * Math.sin(o.az), Math.sin(o.el)], o.dist));
+    const f = unit(sub(o.target, C));
+    let r = cross(f, [0, 0, 1]);
+    r = len(r) < 1e-6 ? [1, 0, 0] : unit(r);
+    const dn = cross(f, r);
+    const R = [r[0], r[1], r[2], dn[0], dn[1], dn[2], f[0], f[1], f[2]];
+    const fl = (h / 2) / Math.tan(17 * Math.PI / 180);
+    return makeCam([[fl, 0, w / 2], [0, fl, h / 2], [0, 0, 1]], R, mul(mvec(R, C), -1), w, h);
+  }
+
+  // ───────── 描く ─────────
+  let pending = false;
+  function requestRender(kind) {                  // kind を書くと，その図だけを描きなおす
+    views.forEach(v => { if (!kind || v.kind === kind) v.dirty = true; });
+    if (pending) return;
+    pending = true;
+    (window.requestAnimationFrame || setTimeout)(() => { pending = false; views.forEach(v => { if (v.dirty) draw(v); }); });
+  }
+  function draw(v) {
+    const ctx = v.ctx, W = v.canvas.width, H = v.canvas.height;
+    const rect = v.canvas.getBoundingClientRect();
+    v.dirty = false;
+    v.css = rect.width > 0 ? W / rect.width : 1;   // 画面の 1 px が，キャンバスの何 px か
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    if (v.kind === 'free') {
+      v.cam = freeCam(S.orbit, W, H);
+      ctx.fillStyle = '#F4F2EC'; ctx.fillRect(0, 0, W, H);
+      drawGround(v);
+    } else if (v.kind === 'side') {
+      if (sideReady) ctx.drawImage(imgSide, 0, 0, W, H); else { ctx.fillStyle = '#EFEDE6'; ctx.fillRect(0, 0, W, H); }
+    } else if (imgReady) { const q = img.naturalWidth / IW; ctx.drawImage(img, VIEW.ox * q, VIEW.oy * q, IW / VIEW.s * q, IH / VIEW.s * q, 0, 0, W, H); }
+    else { ctx.fillStyle = '#EFEDE6'; ctx.fillRect(0, 0, W, H); }
+    if (MODE === 'joints2d') { draw2d(v); return; }
+    if (rig && S.showMesh) {
+      const b = v.buf, cam = v.cam;
+      const light = unit(add(mul(unit(sub(cam.C, kinNow.P[0])), 0.85), [0, 0, 0.5]));
+      clearBuf(b);
+      if (v.kind === 'free') { projectVerts(scrA, cam, Vw, null, light, groundZ); rasterMesh(b, scrA, rig.f, rig.nF, MESH_RGB, rig.orient, true); }
+      projectVerts(scrA, cam, Vw, Nw, light);
+      rasterMesh(b, scrA, rig.f, rig.nF, MESH_RGB, rig.orient, false);
+      outline(b, MESH_EDGE);
+      if (v.kind === 'free' && gt && gt.v) mergeGt(v, light);
+      blit(b, ctx, v.kind === 'free' ? 1 : S.opacity);
+    }
+    drawSkeleton(v);
+  }
+  let gtBuf = null, gtKey = '';
+  function mergeGt(v, light) {                    // 正解の Mesh（緑）を重ねる．前にあるところは濃く，後ろにあるところはうすく
+    const b = v.buf, cam = v.cam, o = gtCompare().offset;
+    if (!gtBuf) gtBuf = makeBuf(b.w, b.h);
+    const key = cam.R.join() + '|' + cam.t.join() + '|' + cam.fx + '|' + o.join() + '|' + light.join();
+    if (key !== gtKey) {                           // 図の向きと腰の位置が同じあいだは，前にぬったものを使う
+      gtKey = key;
+      for (let i = 0; i < gt.v.length; i += 3) { gt.moved[i] = gt.v[i] + o[0]; gt.moved[i + 1] = gt.v[i + 1] + o[1]; gt.moved[i + 2] = gt.v[i + 2] + o[2]; }
+      clearBuf(gtBuf);
+      projectVerts(scrB, cam, gt.moved, gt.n, light);
+      rasterMesh(gtBuf, scrB, rig.f, rig.nF, GT_RGB, rig.orient, false);
+      outline(gtBuf, GT_EDGE);
+    }
+    const W = b.w, A = b.color, B = gtBuf.color, dA = b.depth, dB = gtBuf.depth, g = gtBuf.box;
+    for (let y = g[1]; y <= g[3]; y++) {
+      for (let x = g[0]; x <= g[2]; x++) {
+        const k = y * W + x, q = k * 4;
+        if (B[q + 3] !== 255) continue;
+        if (A[q + 3] !== 255) { A[q] = B[q]; A[q + 1] = B[q + 1]; A[q + 2] = B[q + 2]; A[q + 3] = 175; continue; }
+        const m = dB[k] < dA[k] ? 0.64 : 0.2;
+        A[q] += (B[q] - A[q]) * m; A[q + 1] += (B[q + 1] - A[q + 1]) * m; A[q + 2] += (B[q + 2] - A[q + 2]) * m;
+      }
+    }
+    b.box = [Math.min(b.box[0], g[0]), Math.min(b.box[1], g[1]), Math.max(b.box[2], g[2]), Math.max(b.box[3], g[3])];
+  }
+  function drawGround(v) {
+    const ctx = v.ctx, cam = v.cam, t = S.orbit.target, z = groundZ, cx = Math.round(t[0] * 2) / 2, cy = Math.round(t[1] * 2) / 2;
+    const line = (a, b, color, w) => {
+      const p = cam.proj(a), q = cam.proj(b);
+      if (p[2] <= 0.1 || q[2] <= 0.1) return;
+      ctx.strokeStyle = color; ctx.lineWidth = w * v.css; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    };
+    for (let i = -6; i <= 6; i++) {
+      const major = i % 2 === 0, c = major ? '#CFCBC0' : '#E1DED5';
+      line([cx + i * 0.5, cy - 3, z], [cx + i * 0.5, cy + 3, z], c, 1);
+      line([cx - 3, cy + i * 0.5, z], [cx + 3, cy + i * 0.5, z], c, 1);
+    }
+    // カメラのある向き（地面の上の矢印）
+    const o = S.orbit, dir = [Math.cos(o.camAz), Math.sin(o.camAz), 0];
+    const a = [t[0] + dir[0] * 0.5, t[1] + dir[1] * 0.5, z], b = [t[0] + dir[0] * 1.05, t[1] + dir[1] * 1.05, z];
+    const sd = [-dir[1], dir[0], 0];
+    line(a, b, '#3A3A3A', 2.5);
+    line(b, [b[0] - dir[0] * 0.2 + sd[0] * 0.11, b[1] - dir[1] * 0.2 + sd[1] * 0.11, z], '#3A3A3A', 2.5);
+    line(b, [b[0] - dir[0] * 0.2 - sd[0] * 0.11, b[1] - dir[1] * 0.2 - sd[1] * 0.11, z], '#3A3A3A', 2.5);
+    const pa = cam.proj(a), pb = cam.proj(b);
+    if (pa[2] > 0.1 && pb[2] > 0.1) {
+      const dl = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) || 1, ux = (pb[0] - pa[0]) / dl, uy = (pb[1] - pa[1]) / dl;
+      const off = Math.min(38 * v.css / (Math.abs(ux) + 1e-6), 15 * v.css / (Math.abs(uy) + 1e-6)) + 7 * v.css;   // 札の半分の大きさ + すきま
+      label(v, 'カメラ', pb[0] + ux * off, pb[1] + uy * off, '#1F1F1F', true);
+    }
+  }
+  function label(v, text, x, y, color, center) {
+    const ctx = v.ctx, fs = 15.5 * v.css;
+    ctx.font = '600 ' + fs + 'px Inter,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';
+    const w = ctx.measureText(text).width + 12 * v.css, h = fs + 9 * v.css;
+    let bx = center ? x - w / 2 : x + 14 * v.css, by = center ? y - h / 2 : y - h - 8 * v.css;
+    bx = Math.max(2, Math.min(v.canvas.width - w - 2, bx)); by = Math.max(2, Math.min(v.canvas.height - h - 2, by));
+    ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#8E8A80'; ctx.lineWidth = 1 * v.css;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, w, h, 4 * v.css); else ctx.rect(bx, by, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color || '#1F1F1F'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillText(text, bx + 6 * v.css, by + h / 2 + 0.5 * v.css);
+  }
+  function dotAt(v, x, y, r, color) {             // 小さい点（動かせない関節）
+    const ctx = v.ctx;
+    ctx.beginPath(); ctx.arc(x, y, r * v.css, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.lineWidth = 1.5 * v.css; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+  }
+  function ringAt(v, x, y, r, color, hot) {       // 動かせる関節：輪（中が見えるように，ぬりつぶさない）
+    const ctx = v.ctx;
+    ctx.beginPath(); ctx.arc(x, y, (r + (hot ? 2 : 0)) * v.css, 0, Math.PI * 2);
+    ctx.fillStyle = hot ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.14)'; ctx.fill();
+    ctx.lineWidth = (hot ? 6.5 : 5.5) * v.css; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.stroke();
+    ctx.lineWidth = (hot ? 3.6 : 3) * v.css; ctx.strokeStyle = color; ctx.stroke();
+  }
+  function bone(v, a, b, color, w, ta, tb) {      // a → b の線．ta，tb：両はしを輪の分だけ短くする
+    const ctx = v.ctx, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    if (L <= ta + tb + 1) return;
+    const ux = dx / L, uy = dy / L, x0 = a[0] + ux * ta, y0 = a[1] + uy * ta, x1 = b[0] - ux * tb, y1 = b[1] - uy * tb;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = (w + 2.4) * v.css;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = w * v.css;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  }
+  const RING = 7.5, RING_S = 5;
+  function draw2d(v) {
+    const P = {}, trim = (RING + 2.5) * v.css;
+    EJ.forEach(e => { P[e.key] = toV(S.points[e.key]); });
+    EDGES2D.forEach(e => bone(v, P[e[0]], P[e[1]], COL[e[2]], 2.6, trim, trim));
+    const hot = v.drag ? v.drag.key : v.hover;
+    EJ.forEach(e => ringAt(v, P[e.key][0], P[e.key][1], RING, COL[e.key[0] === 'l' ? 'L' : 'R'], hot === e.key));
+    if (hot) { const e = EJ.find(q => q.key === hot); label(v, e.ja, P[hot][0], P[hot][1], COL[hot[0] === 'l' ? 'L' : 'R']); }
+  }
+  const HANDLE_OF = {};
+  HANDLES.forEach(h => { if (!h.tip) HANDLE_OF[h.joint] = h; });
+  function drawSkeleton(v) {
+    const ctx = v.ctx, cam = v.cam, kin = kinNow;
+    const pp = kin.P.map(p => cam.proj(p));
+    ctx.lineCap = 'round';
+    if (v.kind === 'free' && gt) {                 // 正解の骨格（緑）と，差の線（だいだい）
+      const o = gtCompare().offset, gp = gt.j.map(p => cam.proj(add(p, o)));
+      ctx.strokeStyle = '#1B7F4B'; ctx.lineWidth = 2.2 * v.css;
+      for (let i = 1; i < 24; i++) { ctx.beginPath(); ctx.moveTo(gp[i][0], gp[i][1]); ctx.lineTo(gp[parents[i]][0], gp[parents[i]][1]); ctx.stroke(); }
+      ctx.strokeStyle = '#E08A00'; ctx.lineWidth = 2 * v.css; ctx.setLineDash([5 * v.css, 4 * v.css]);
+      EJ.forEach(e => { ctx.beginPath(); ctx.moveTo(pp[e.smpl][0], pp[e.smpl][1]); ctx.lineTo(gp[e.smpl][0], gp[e.smpl][1]); ctx.stroke(); });
+      ctx.setLineDash([]);
+    }
+    const hl = S.hoverLimb ? LIMBS[S.hoverLimb] : null;
+    const trimOf = j => { const h = CMP ? null : HANDLE_OF[j]; return h ? ((h.small ? RING_S : RING) + 2.5) * v.css : 0; };
+    for (let i = 1; i < 24; i++) bone(v, pp[parents[i]], pp[i], COL[sideOf(i)], hl && hl.joint === i ? 5.5 : 2.6, trimOf(parents[i]), trimOf(i));
+    if (hl && v.kind === 'free') {                 // カメラからこの関節を通る線：この線の上は，カメラからは同じ場所に見える
+      const j = hl.joint, d = unit(sub(kin.P[j], camReal.C)), a = cam.proj(sub(kin.P[j], mul(d, 1.3))), b = cam.proj(add(kin.P[j], mul(d, 1.3)));
+      ctx.strokeStyle = '#3A3A3A'; ctx.lineWidth = 1.6 * v.css; ctx.setLineDash([7 * v.css, 5 * v.css]);
+      if (a[2] > 0.1 && b[2] > 0.1) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      ctx.setLineDash([]);
+    }
+    [1, 2].forEach(j => dotAt(v, pp[j][0], pp[j][1], 3.2, COL[sideOf(j)]));
+    const hotOf = q => (q.drag && q.drag.h ? q.drag.h.key : q.hover);
+    const hot = hotOf(v) || (MODE === 'twocam' ? views.map(hotOf).find(k => k) : null);     // 2 枚の写真で，同じ丸を光らせる
+    if (hot && v.kind === 'side') {                // カメラ 1 から，この関節を通る線（この線の上は，カメラ 1 では同じ場所に写る）
+      const h = HANDLES.find(q => q.key === hot), dr = views.map(q => q.drag).find(d => d && d.ray), C = camReal.C, X = hpos(h, kin);
+      const d = dr ? dr.ray : unit(sub(X, C)), m = len(sub(X, C)), a = cam.proj(add(C, mul(d, m - 2.2))), b = cam.proj(add(C, mul(d, m + 2.2)));
+      if (a[2] > 0.1 && b[2] > 0.1) {
+        [['rgba(255,255,255,0.9)', 4], ['#1F1F1F', 1.8]].forEach(q => { ctx.strokeStyle = q[0]; ctx.lineWidth = q[1] * v.css; ctx.setLineDash(q[1] > 2 ? [] : [7 * v.css, 5 * v.css]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+        ctx.setLineDash([]);
+      }
+    }
+    if (CMP) { EJ.forEach(e => dotAt(v, pp[e.smpl][0], pp[e.smpl][1], 4, COL[sideOf(e.smpl)])); return; }      // 見るだけ：輪はかかない
+    const hp = HANDLES.map(h => (h.tip ? cam.proj(hpos(h, kin)) : pp[h.joint]));
+    HANDLES.forEach((h, i) => { if (h.tip) bone(v, pp[h.joint], hp[i], COL[sideOf(h.joint)], 2.6, 0, (RING + 2.5) * v.css); });
+    HANDLES.forEach((h, i) => ringAt(v, hp[i][0], hp[i][1], h.small ? RING_S : RING, COL[sideOf(h.joint)], hot === h.key));
+    if (hotOf(v)) { const i = HANDLES.findIndex(q => q.key === hot); label(v, HANDLES[i].ja, hp[i][0], hp[i][1], COL[sideOf(HANDLES[i].joint)]); }
+  }
+  function updateReadout() {
+    if (MODE !== 'view3d') return;
+    if (!CMP) {
+      UI.shift.innerHTML = 'カメラから見たずれ：<span>平均</span> ' + camShift().toFixed(1) + ' px';
+      UI.save.disabled = S.saved.length >= 4;
+    } else {
+      const g = gtCompare();
+      let h = '<p class="l3-p3-read l3-p3-gt">正解（緑）との差：<span>平均</span> ' + g.mean.toFixed(1) + ' cm</p>';
+      h += '<p class="l3-p3-read" style="margin-top:6px">打つうでのひじの角度：<span>この Mesh</span> ' + g.elbow.toFixed(0) + '°，<span>正解</span> ' + g.elbow_gt.toFixed(0) + '°</p>';
+      h += '<table class="l3-p3-err">';
+      for (let i = 0; i < g.per.length; i += 2) {
+        h += '<tr>';
+        for (let k = i; k < i + 2 && k < g.per.length; k++) h += '<td>' + g.per[k].ja + '</td><td class="l3-p3-num">' + g.per[k].cm.toFixed(1) + ' cm</td>';
+        h += '</tr>';
+      }
+      UI.gt.innerHTML = h + '</table>';
+    }
+  }
+  function thumb(cv, p, az, el) {
+    const w = cv.width, h = cv.height, b = makeBuf(w, h), kin = fk(p), tmp = new Float32Array(rig.nV * 3), nn = new Float32Array(rig.nV * 3);
+    skin(kin, tmp); vertexNormals(tmp, rig.f, rig.nF, rig.orient, nn);
+    const c2 = freeCam({ az: az, el: el, dist: 3.5, target: add(kin.P[0], [0, 0, -0.08]) }, w, h);
+    projectVerts(scrA, c2, tmp, nn, unit(add(mul(unit(sub(c2.C, kin.P[0])), 0.85), [0, 0, 0.5])));
+    rasterMesh(b, scrA, rig.f, rig.nF, MESH_RGB, rig.orient, false);
+    outline(b, MESH_EDGE);
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#F4F2EC'; ctx.fillRect(0, 0, w, h);
+    blit(b, ctx, 1);
+  }
+  function renderSaved() {
+    if (MODE !== 'view3d' || CMP) return;
+    UI.savedBox.textContent = '';
+    UI.savedTitle.textContent = '保存した姿勢（' + S.saved.length + ' / 4）';
+    S.saved.forEach((p, i) => {
+      const card = el('div', 'l3-p3-card');
+      card.setAttribute('data-l3-saved', String(i));
+      card.appendChild(el('p', 'l3-p3-h', '姿勢 ' + (i + 1)));
+      const th = el('div', 'l3-p3-thumbs');
+      [['カメラから', S.orbit.camAz, S.orbit.camEl], ['横から', S.orbit.camAz + Math.PI / 2, 0.1]].forEach(q => {
+        const f = el('figure'), cv = el('canvas');
+        cv.width = 212; cv.height = 264;
+        if (rig) thumb(cv, p, q[1], q[2]);
+        f.appendChild(cv); f.appendChild(el('figcaption', null, q[0]));
+        th.appendChild(f);
+      });
+      card.appendChild(th);
+      const bb = el('div', 'l3-p3-cardbtn');
+      bb.appendChild(btn('この姿勢にする', null, () => { pushUndo(); S.pose = poseCopy(p); resetTwist(); changed(); }));
+      bb.appendChild(btn('消す', null, () => { S.saved.splice(i, 1); renderSaved(); updateReadout(); saver.touch(); }));
+      card.appendChild(bb);
+      UI.savedBox.appendChild(card);
+    });
+    if (UI.save) UI.save.disabled = S.saved.length >= 4;
+  }
+
+  // ───────── マウス・タッチ ─────────
+  function pos(v, e) { const r = v.canvas.getBoundingClientRect(); return [(e.clientX - r.left) * v.canvas.width / r.width, (e.clientY - r.top) * v.canvas.height / r.height]; }
+  function hit(v, x, y) {
+    const lim = 17 * v.css;
+    let best = null, bd = lim;
+    if (MODE === 'joints2d') {
+      EJ.forEach(e => { const q = toV(S.points[e.key]), d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = e.key; } });
+      return best;
+    }
+    if (!v.cam || CMP) return null;
+    HANDLES.forEach(h => { const p = v.cam.proj(hpos(h, kinNow)), d = Math.hypot(p[0] - x, p[1] - y) + (h.small ? 3 * v.css : 0); if (d < bd) { bd = d; best = h; } });
+    return best;
+  }
+  function bindPointer(v) {
+    const cv = v.canvas;
+    cv.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const p = pos(v, e), h = hit(v, p[0], p[1]);
+      try { cv.focus({ preventScroll: true }); } catch (err) { /* 古いブラウザ */ }
+      if (MODE === 'joints2d') {
+        if (!h) return;
+        pushUndo();
+        const q = toV(S.points[h]);
+        v.drag = { key: h, dx: q[0] - p[0], dy: q[1] - p[1] };
+      } else if (h) {
+        pushUndo();
+        const J = hpos(h, kinNow), q = v.cam.proj(J);
+        v.drag = { h: h, dx: q[0] - p[0], dy: q[1] - p[1] };
+        if (MODE === 'twocam') { v.drag.two = startTwo(J); if (v.kind === 'side') v.drag.ray = v.drag.two.ray; }
+        else v.drag.branch = startBranch(h, v.cam, v.kind);
+      } else if (v.kind === 'free') v.drag = { orbit: true, x: e.clientX, y: e.clientY, az: S.orbit.az, el: S.orbit.el };
+      else return;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* テストの合成イベントなど */ }
+      cv.style.cursor = 'grabbing';
+      e.preventDefault();
+      requestRender();
+    });
+    cv.addEventListener('pointermove', e => {
+      const p = pos(v, e);
+      if (!v.drag) {
+        const h = hit(v, p[0], p[1]), k = h ? (h.key || h) : null;
+        if (k !== v.hover) { v.hover = k; cv.style.cursor = k ? 'grab' : (v.kind === 'free' ? 'move' : 'default'); requestRender(MODE === 'twocam' ? undefined : v.kind); }
+        return;
+      }
+      if (v.drag.orbit) {
+        S.orbit.az = v.drag.az - (e.clientX - v.drag.x) * 0.009;
+        S.orbit.el = Math.max(0.03, Math.min(1.5, v.drag.el + (e.clientY - v.drag.y) * 0.007));
+        requestRender('free');
+      } else if (MODE === 'joints2d') {
+        const q = fromV(p[0] + v.drag.dx, p[1] + v.drag.dy);   // 見えている範囲の外には出さない
+        S.points[v.drag.key] = [Math.max(VIEW.ox, Math.min(VIEW.ox + IW / VIEW.s, q[0])), Math.max(VIEW.oy, Math.min(VIEW.oy + IH / VIEW.s, q[1]))];
+        v.drag.moved = true;
+        changed(true);
+      } else {
+        if (MODE === 'twocam') {                     // マウスの場所（キャンバスの px）→ 画像の px
+          const q = v.kind === 'side' ? [p[0] + v.drag.dx, p[1] + v.drag.dy] : fromV(p[0] + v.drag.dx, p[1] + v.drag.dy);
+          dragTwo(v.drag.h, v.kind, q[0], q[1], v.drag.two);
+        } else dragTo(v.drag.h, v.cam, p[0] + v.drag.dx, p[1] + v.drag.dy, v.drag.branch);
+        v.drag.moved = true;
+        changed(true);
+      }
+      e.preventDefault();
+    });
+    const end = e => {
+      if (!v.drag) return;
+      const d = v.drag;
+      v.drag = null;
+      cv.style.cursor = v.kind === 'free' ? 'move' : 'default';
+      try { cv.releasePointerCapture(e.pointerId); } catch (err) { /* */ }
+      requestRender();
+      if (d.orbit) return;
+      if (d.moved) saver.touch();
+      else { S.undo.pop(); if (UI.undo) UI.undo.disabled = !S.undo.length; }   // 押しただけ：何も変わっていない
+    };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('pointerleave', () => { if (!v.drag && v.hover) { v.hover = null; requestRender(MODE === 'twocam' ? undefined : v.kind); } });
+    if (v.kind === 'free') {
+      cv.addEventListener('wheel', e => {            // クリックしたあとだけ，ホイールで近づく（ページのスクロールをじゃましない）
+        if (document.activeElement !== cv) return;
+        e.preventDefault();
+        S.orbit.dist = Math.max(1.6, Math.min(12, S.orbit.dist * Math.exp(e.deltaY * 0.0012)));
+        requestRender('free');
+      }, { passive: false });
+    }
+  }
+
+  // ───────── 外から使う入口（保存，テスト） ─────────
+  function getState() {
+    if (MODE === 'joints2d') { const o = {}; EJ.forEach(e => { o[e.key] = [Math.round(S.points[e.key][0] * 100) / 100, Math.round(S.points[e.key][1] * 100) / 100]; }); return { points: o }; }
+    if (MODE === 'mesh' || MODE === 'twocam') return poseTo(S.pose);
+    return { saved: S.saved.map(poseTo), current: poseTo(S.pose) };
+  }
+  function setState(o) {
+    if (MODE === 'joints2d') { if (o.points) EJ.forEach(e => { if (o.points[e.key]) S.points[e.key] = [o.points[e.key][0], o.points[e.key][1]]; }); }
+    else if (MODE === 'mesh' || MODE === 'twocam') { if (o.rot) S.pose = poseFrom(o); }
+    else { if (o.current) S.pose = poseFrom(o.current); if (o.saved) { S.saved = o.saved.map(poseFrom).slice(0, 4); renderSaved(); } }
+    if (MODE !== 'joints2d') resetTwist();
+    changed();
+  }
+  // テスト用の入口では，カメラの図の点は「画像の px」（form.image_size の座標），3D の図の点は「キャンバスの px」で受ける
+  function camOf(view) {
+    if (view === 'side') return camSide;
+    if (view !== 'free') return camReal;
+    const vw = views.find(q => q.kind === 'free');
+    vw.cam = freeCam(S.orbit, vw.canvas.width, vw.canvas.height);
+    return vw.cam;
+  }
+  const api = {
+    mode: MODE, getState: getState, setState: setState, flush: () => saver.flush(),
+    joints: function () {
+      if (MODE === 'joints2d') return { world: null, image: EJ.map(e => S.points[e.key].slice()) };
+      const k = fk(S.pose);
+      return { world: k.P.map(p => p.slice()), image: k.P.map(p => camReal.proj(p).slice(0, 2)) };
+    },
+    // 以下はテスト用：ドラッグなどを数字で行う
+    drag: function (key, u, v, view) {
+      if (MODE === 'joints2d') { pushUndo(); S.points[key] = [u, v]; changed(); return; }
+      const h = HANDLES.find(q => q.key === key), cam = camOf(view);
+      pushUndo();
+      if (MODE === 'twocam') dragTwo(h, view === 'side' ? 'side' : 'cam', u, v, startTwo(hpos(h, kinNow)));
+      else dragTo(h, cam, u, v, startBranch(h, cam, view === 'free' ? 'free' : 'cam'));
+      changed();
+    },
+    project: function (X, view) { return camOf(view).proj(X); },
+    toCanvas: function (view, u, v) { return view === 'free' || view === 'side' ? [u, v] : toV([u, v]); },   // 画像の px → キャンバスの px
+    viewRect: function () { return { s: VIEW.s, ox: VIEW.ox, oy: VIEW.oy }; },
+    flip: function (k) { pushUndo(); flipLimb(k.replace('upper_arm', 'upperarm')); changed(); },
+    fit: function (targets, how) { pushUndo(); fitToTargets(targets, how); resetTwist(); changed(); },
+    twist: function (deg) { pushUndo(); twistBy(deg * Math.PI / 180); changed(); },
+    reset: function () { pushUndo(); if (MODE === 'joints2d') S.points = ai2dPoints(); else { S.pose = MODE === 'mesh' ? poseFrom(form.ai3d) : poseCopy(S.entry); resetTwist(); } changed(); },
+    undo: doUndo, savePose: savePose,
+    setView: function (az, el, dist) { if (az !== undefined) S.orbit.az = az; if (el !== undefined) S.orbit.el = el; if (dist) S.orbit.dist = dist; requestRender(); },
+    preset: setPreset, compare: i => selectCompare(i),
+    metrics: function () {
+      if (MODE === 'joints2d') return {};
+      const m = { cam_shift_px: camShift() };
+      if (REVEAL) { const g = gtCompare(); m.err3d_cm = g.mean; m.elbow = g.elbow; m.elbow_gt = g.elbow_gt; }
+      return m;
+    },
+    vertices: function () { return Vw ? Array.from(Vw) : null; },
+    renderNow: function () { views.forEach(draw); },
+    depth: function (f) { pushUndo(); moveDepth(f); changed(); },
+    ready: function () { return (!MEDIA[DATA.frame] || imgReady) && (MODE !== 'twocam' || sideReady); },
+    handles: function () {                         // 丸の場所：{key: {world, cam: [u, v], free: [u, v]（view3d だけ）, center, joint}}
+      const o = {};
+      if (MODE === 'joints2d') { EJ.forEach(e => { o[e.key] = { cam: S.points[e.key].slice() }; }); return o; }
+      const fv = views.find(q => q.kind === 'free');
+      if (fv) fv.cam = freeCam(S.orbit, fv.canvas.width, fv.canvas.height);
+      HANDLES.forEach(h => { const X = hpos(h, kinNow); o[h.key] = { world: X.slice(), cam: camReal.proj(X).slice(0, 2), side: camSide ? camSide.proj(X).slice(0, 2) : null, free: fv ? fv.cam.proj(X).slice(0, 2) : null, center: h.center === undefined ? null : h.center, joint: h.joint, kind: h.kind }; });
+      return o;
+    },
+    camera: function (view) {                      // 図のカメラ：{C, R（行ごとの 9 個）, t, K}
+      const c = camOf(view);
+      return { C: c.C.slice(), R: c.R.slice(), t: c.t.slice(), K: c.K };
+    },
+    orbit: function () { return { az: S.orbit.az, el: S.orbit.el, dist: S.orbit.dist, camAz: S.orbit.camAz, camEl: S.orbit.camEl, groundZ: groundZ }; },
+    timing: function (n) {                         // 計算と描画にかかる時間（ms，n 回の平均）
+      n = n || 20;
+      const t = {}, now = () => performance.now();
+      if (MODE === 'joints2d' || !rig) { const a = now(); for (let i = 0; i < n; i++) views.forEach(draw); t.draw = (now() - a) / n; return t; }
+      let a = now(); for (let i = 0; i < n; i++) refreshKin(); t.pose = (now() - a) / n;
+      views.forEach(v => { a = now(); for (let i = 0; i < n; i++) draw(v); t['draw_' + v.kind] = (now() - a) / n; });
+      return t;
+    },
+  };
+  L3.widgets[ID] = api;
+
+  // ───────── はじめる ─────────
+  if (MODE !== 'joints2d') {
+    refreshKin();
+    base2d = proj12(kinNow);
+    if (MODE === 'view3d') { initOrbit(); renderSaved(); }
+    if (CMP) { selectCompare(CMP.length - 1); setPreset('side2'); S.orbit.dist = 3.6; }
+    if (UI.dist) syncDepth();
+    if (UI.size) syncSize();
+    updateReadout();
+  }
+  requestRender();
+  if (window.ResizeObserver) new ResizeObserver(() => requestRender()).observe(rootEl);
+})();
+</script>

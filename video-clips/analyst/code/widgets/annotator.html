@@ -1,0 +1,1039 @@
+<div id="l3-__ID__" class="l3-ann">
+<style>
+#l3-__ID__ { box-sizing: border-box; font-family: Inter, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; font-size: 16px; line-height: 1.5; color: #1f2328; background: #FAF9F5; border: 1px solid #DDD9CE; border-radius: 8px; padding: 14px 16px 10px; max-width: 1180px; margin: 6px 0 12px; text-align: left; color-scheme: light; -webkit-font-smoothing: antialiased; }
+#l3-__ID__ *, #l3-__ID__ *::before, #l3-__ID__ *::after { box-sizing: border-box; }
+#l3-__ID__ .l3-q { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+#l3-__ID__ .l3-q:empty { display: none; }
+#l3-__ID__ .l3-main { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: flex-start; }
+#l3-__ID__ .l3-col { flex: 1 1 520px; min-width: 0; max-width: 960px; }
+#l3-__ID__ .l3-side { flex: 0 0 190px; padding-top: 2px; }
+#l3-__ID__ .l3-side:empty { display: none; }
+#l3-__ID__.l3-narrow .l3-side { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 30px; padding-top: 0; }
+#l3-__ID__.l3-narrow .l3-side .l3-k, #l3-__ID__.l3-narrow .l3-side .l3-hr { display: none; }
+#l3-__ID__.l3-narrow .l3-pair { display: flex; align-items: baseline; gap: 10px; }
+#l3-__ID__.l3-narrow .l3-num { margin-bottom: 4px; }
+#l3-__ID__ .l3-stage { position: relative; width: 100%; background: #101214; border-radius: 6px; overflow: hidden; outline: none; line-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+#l3-__ID__ .l3-stage:focus { box-shadow: 0 0 0 2px #1a73e8; }
+#l3-__ID__ canvas.l3-cv { display: block; width: 100%; height: auto; max-width: none; margin: 0; }
+#l3-__ID__ canvas.l3-loupe { position: absolute; display: none; pointer-events: none; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, .5); max-width: none; margin: 0; }
+#l3-__ID__ video.l3-v { position: absolute; left: 0; top: 0; width: 4px; height: 4px; opacity: 0.01; pointer-events: none; }
+#l3-__ID__ .l3-wait { position: absolute; left: 12px; top: 12px; font-size: 15px; line-height: 1.4; color: #fff; background: rgba(0, 0, 0, .55); padding: 3px 9px; border-radius: 4px; display: none; }
+#l3-__ID__ canvas.l3-tl { display: block; width: 100%; max-width: none; margin: 8px 0 0; cursor: pointer; touch-action: none; }
+#l3-__ID__ .l3-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
+#l3-__ID__ .l3-row:empty { display: none; }
+#l3-__ID__ button.l3-b { font: inherit; font-size: 15px; line-height: 1.3; padding: 6px 12px; margin: 0; border: 1px solid #B9B5AA; border-radius: 6px; background: #fff; color: #1f2328; cursor: pointer; white-space: nowrap; text-shadow: none; box-shadow: none; height: auto; }
+#l3-__ID__ button.l3-b:hover:not(:disabled) { background: #F0EEE8; }
+#l3-__ID__ button.l3-b:disabled { color: #9A968C; border-color: #DDD9CE; background: #F4F2EC; cursor: default; }
+#l3-__ID__ button.l3-b.l3-on, #l3-__ID__ button.l3-b.l3-on:hover:not(:disabled) { background: #1f2328; border-color: #1f2328; color: #fff; }
+#l3-__ID__ button.l3-b.l3-go, #l3-__ID__ button.l3-b.l3-go:hover:not(:disabled) { background: #17663a; border-color: #17663a; color: #fff; font-weight: 600; padding: 7px 16px; }
+#l3-__ID__ button.l3-b.l3-go:disabled { background: #a9c7b5; border-color: #a9c7b5; color: #fff; }
+#l3-__ID__ button.l3-b.l3-warn { border-color: #b3261e; color: #b3261e; font-weight: 600; }
+#l3-__ID__ button.l3-b.l3-warn:disabled { border-color: #DDD9CE; color: #9A968C; font-weight: 400; }
+#l3-__ID__ button.l3-b.l3-step { min-width: 44px; padding: 6px 10px; }
+#l3-__ID__ .l3-f { font-size: 16px; font-weight: 600; min-width: 13.5em; font-variant-numeric: tabular-nums; }
+#l3-__ID__ .l3-gap { flex: 1 1 8px; }
+#l3-__ID__ .l3-sep { width: 1px; align-self: stretch; background: #DDD9CE; margin: 0 4px; }
+#l3-__ID__ .l3-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; min-height: 24px; margin-top: 8px; color: #b3261e; }
+#l3-__ID__ .l3-note.l3-calm { color: #4d5560; }
+#l3-__ID__[data-l3-mode="tracks"] .l3-note { min-height: 36px; }
+#l3-__ID__ button.l3-b .l3-tick { margin-right: 6px; opacity: 0; }
+#l3-__ID__ button.l3-b.l3-on .l3-tick { opacity: 1; }
+#l3-__ID__ .l3-hint { font-size: 15px; color: #4d5560; }
+#l3-__ID__ .l3-st { font-size: 15px; min-height: 24px; margin-top: 8px; color: #5f6368; }
+#l3-__ID__ .l3-k { font-size: 15px; color: #4d5560; margin: 0 0 2px; }
+#l3-__ID__ .l3-num { font-size: 30px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; margin: 0 0 12px; }
+#l3-__ID__ .l3-num small { font-size: 16px; font-weight: 600; margin-left: 3px; }
+#l3-__ID__ .l3-sub { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+#l3-__ID__ .l3-hr { height: 1px; background: #DDD9CE; margin: 4px 0 12px; }
+</style>
+<div class="l3-q"></div>
+<div class="l3-main">
+  <div class="l3-col">
+    <div class="l3-stage" tabindex="0">
+      <canvas class="l3-cv"></canvas>
+      <canvas class="l3-loupe"></canvas>
+      <video class="l3-v" muted playsinline preload="auto"></video>
+      <div class="l3-wait">読みこみ中…</div>
+    </div>
+    <canvas class="l3-tl"></canvas>
+    <div class="l3-row l3-bar"></div>
+    <div class="l3-row l3-tools"></div>
+    <div class="l3-note"></div>
+  </div>
+  <div class="l3-side"></div>
+</div>
+<div class="l3-st"></div>
+</div>
+<script>/*__BRIDGE__*/</script>
+<script>
+(function () {
+  'use strict';
+  // L3 のフレームごとの部品．mode：tracks（選手の枠と ID）/ shuttle（シャトルの位置）/ hits（打った瞬間）/ pick（瞬間を 1 つ選ぶ）/ view（見るだけ）
+  const ID = '__ID__';
+  const DATA = __DATA__;
+  const MEDIA = __MEDIA__;
+  const L3 = window.L3 = window.L3 || {};
+  L3.widgets = L3.widgets || {};
+  // 出力がまだ文書に入っていないとき（JupyterLab など）は，入るまで少し待つ
+  let tries = 0;
+  (function boot() {
+    const root = document.getElementById('l3-' + ID);
+    if (root) main(root); else if (++tries < 100) setTimeout(boot, 50);
+  })();
+
+  function main(root) {
+    const $ = s => root.querySelector(s);
+
+    // ───────────── 基本の数 ─────────────
+    const mode = DATA.mode;
+    const W = DATA.size[0], H = DATA.size[1];
+    const fps = DATA.fps || 30;
+    const isImg = Array.isArray(DATA.frames);
+    const N = isImg ? DATA.frames.length : DATA.n_frames;
+    const step = mode === 'tracks' ? Math.max(1, DATA.step || 1) : 1;          // tracks だけ，編集するフレーム（step ごと）を行き来する
+    const lastF = Math.floor((N - 1) / step) * step;
+    const snap = f => Math.max(0, Math.min(lastF, Math.round(f / step) * step));
+    const BALL = DATA.ball || 'シャトル';
+    const SLOW = mode === 'view' ? 0.5 : 0.25;
+    const HIT_SHOW = Math.max(4, Math.round(fps * 0.3));                         // view：「打った！」を出しておくフレーム数
+    const RED = '#c62828', INK = '#1f2328', GREY = '#8b929b', GREEN = '#17663a', PAPER = '#FAF9F5', BAR = '#E6E3DA';
+    const FONT = 'Inter, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif';
+
+    const stage = $('.l3-stage'), cv = $('.l3-cv'), ctx = cv.getContext('2d');
+    const loupe = $('.l3-loupe'), lctx = loupe.getContext('2d');
+    const tl = $('.l3-tl'), tctx = tl.getContext('2d');
+    const v = $('.l3-v'), waitEl = $('.l3-wait');
+    const bar = $('.l3-bar'), tools = $('.l3-tools'), note = $('.l3-note'), side = $('.l3-side'), statusEl = $('.l3-st'), mainEl = $('.l3-main');
+    const noteText = document.createElement('span');
+    note.appendChild(noteText);
+    root.setAttribute('data-l3-mode', mode);
+    $('.l3-col').style.maxWidth = Math.round(Math.min(960, 540 * W / H)) + 'px';      // 絵の高さは 540 px まで
+    cv.width = W; cv.height = H; cv.style.aspectRatio = W + ' / ' + H;
+    $('.l3-q').textContent = DATA.question || DATA.title || '';
+
+    const frameCv = document.createElement('canvas');      // いま見せているフレームの写し（重ねがきの下にしく）
+    frameCv.width = W; frameCv.height = H;
+    const fctx = frameCv.getContext('2d');
+
+    let scale = 1, dpr = 1;            // 画面の 1 px = 映像の 1 / scale px
+    let want = snap(DATA.start || 0), shown = -1, playing = false, slow = false;
+    let readyResolve; const ready = new Promise(r => { readyResolve = r; });
+
+    function button(parent, text, cls, onclick, title) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'l3-b' + (cls ? ' ' + cls : ''); b.textContent = text;
+      if (title) { b.title = title; b.setAttribute('aria-label', title); }
+      b.onclick = onclick;
+      parent.appendChild(b);
+      return b;
+    }
+    function span(parent, cls, text) {
+      const s = document.createElement('span');
+      s.className = cls; s.textContent = text || '';
+      parent.appendChild(s);
+      return s;
+    }
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const r1 = x => Math.round(x * 10) / 10;
+
+    // ───────────── 状態（モードごと） ─────────────
+    const S = {};                       // 編集している内容
+    let undo = [];                      // 元に戻す用（文字列にした状態）
+    let selRole = null, selAI = null;   // tracks：選んでいる選手，選んでいる AI の枠（ID）
+    const roles = DATA.roles ? Object.keys(DATA.roles) : [];
+    const efs = [];
+    for (let f = 0; f < N; f += step) efs.push(f);
+    const layer = { roles: true, ai: true, ball: true };       // view：重ねて見せるもの
+
+    function loadState(o) {
+      o = o || {};
+      if (mode === 'tracks') {
+        S.boxes = {}; S.follow = {}; S.manual = {};
+        roles.forEach(r => {
+          S.boxes[r] = {}; S.follow[r] = {};
+          const bs = (o.boxes && o.boxes[r]) || {}, fl = (o.follow && o.follow[r]) || {};
+          efs.forEach(f => {
+            const b = bs[f];
+            S.boxes[r][f] = Array.isArray(b) && b.length >= 4 ? b.slice(0, 4).map(Number) : null;
+            S.follow[r][f] = S.boxes[r][f] && fl[f] != null ? fl[f] : null;
+          });
+          // manual（自分で決めたフレーム）がわたされないとき：ID なしの枠（手でかいた枠）があるフレームをそうみなす
+          S.manual[r] = new Set(o.manual ? (o.manual[r] || []).map(Number) : efs.filter(f => S.boxes[r][f] && S.follow[r][f] == null));
+        });
+      } else if (mode === 'shuttle') {
+        S.points = [];
+        for (let f = 0; f < N; f++) { const p = o.points && o.points[f]; S.points.push(Array.isArray(p) ? [Number(p[0]), Number(p[1])] : null); }
+        // hidden（「見えない」と確かめたフレーム）がわたされないとき：AI の位置があるのに空にしてあるフレームをそうみなす
+        const hid = o.hidden ? o.hidden.map(Number) : S.points.map((p, f) => (!p && DATA.ai && DATA.ai[f] ? f : -1));
+        S.hidden = new Set(hid.filter(f => f >= 0 && f < N && !S.points[f]));
+      } else if (mode === 'hits') {
+        S.hits = Array.from(new Set((o.hits || []).map(Number))).filter(f => f >= 0 && f < N).sort((a, b) => a - b);
+      } else if (mode === 'pick') {
+        const i = o.index != null ? o.index : o.picked;
+        S.index = i == null ? null : Math.max(0, Math.min(N - 1, Number(i)));
+      }
+      S.n = Number(o.n_edits) || 0;
+    }
+    function getState() {
+      if (mode === 'tracks') {
+        const boxes = {}, follow = {}, manual = {};
+        roles.forEach(r => {
+          boxes[r] = {}; follow[r] = {};
+          efs.forEach(f => { const b = S.boxes[r][f]; boxes[r][f] = b ? b.map(r1) : null; follow[r][f] = b ? S.follow[r][f] : null; });
+          manual[r] = Array.from(S.manual[r]).sort((a, b) => a - b);
+        });
+        return { boxes: boxes, follow: follow, manual: manual, n_edits: S.n };
+      }
+      if (mode === 'shuttle') return { points: S.points.map(p => p ? [r1(p[0]), r1(p[1])] : null), hidden: Array.from(S.hidden).sort((a, b) => a - b), n_edits: S.n };
+      if (mode === 'hits') return { hits: S.hits.slice() };
+      if (mode === 'pick') return { index: S.index };
+      return { frame: want };
+    }
+    loadState(mode === 'pick' ? { index: DATA.picked } : DATA);
+    if (mode === 'pick' && S.index != null) want = snap(S.index);
+
+    const canSave = mode !== 'view';
+    const saver = canSave ? L3.saver(DATA.save_key || mode, getState, statusEl) : { touch: function () {}, flush: function () { return Promise.resolve(null); } };
+    if (!canSave) statusEl.style.display = 'none';
+    function commit() { S.n += 1; afterEdit(); saver.touch(); }
+    function pushUndo() { undo.push(JSON.stringify(getState())); if (undo.length > 60) undo.shift(); }
+    function doUndo() {
+      if (!undo.length) return;
+      loadState(JSON.parse(undo.pop()));
+      selAI = null;
+      afterEdit(); saver.touch();
+    }
+
+    // ───────────── tracks：位置，速さ，距離 ─────────────
+    const Hm = DATA.court_h;
+    function toCourt(x, y) {
+      const w = Hm[2][0] * x + Hm[2][1] * y + Hm[2][2];
+      return [(Hm[0][0] * x + Hm[0][1] * y + Hm[0][2]) / w, (Hm[1][0] * x + Hm[1][1] * y + Hm[1][2]) / w];
+    }
+    const foot = b => toCourt((b[0] + b[2]) / 2, b[3]);       // 枠の下の辺のまん中 → コートの上の位置（m）
+    // 移動距離：編集するフレームの足元の位置 → 空のフレームは前後から線でうめる（はしは近い値）→ 5 点の移動平均（はしは同じ値でうめる）→ 折れ線の長さ
+    function distanceOf(r) {
+      const xs = [], ys = [], known = [];
+      efs.forEach((f, i) => { const b = S.boxes[r][f]; if (b) { const p = foot(b); xs.push(p[0]); ys.push(p[1]); known.push(i); } else { xs.push(null); ys.push(null); } });
+      if (!known.length) return null;
+      const fill = a => {
+        const out = a.slice();
+        let k = 0;
+        for (let i = 0; i < out.length; i++) {
+          if (out[i] != null) continue;
+          while (k < known.length && known[k] < i) k++;
+          const hi = k < known.length ? known[k] : -1, lo = k > 0 ? known[k - 1] : -1;
+          if (lo < 0) out[i] = a[hi]; else if (hi < 0) out[i] = a[lo]; else out[i] = a[lo] + (a[hi] - a[lo]) * (i - lo) / (hi - lo);
+        }
+        return out;
+      };
+      const smooth = a => a.map((_, i) => { let s = 0; for (let k = -2; k <= 2; k++) s += a[Math.max(0, Math.min(a.length - 1, i + k))]; return s / 5; });
+      const X = smooth(fill(xs)), Y = smooth(fill(ys));
+      let d = 0;
+      for (let i = 1; i < X.length; i++) d += Math.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]);
+      return d;
+    }
+
+    // ───────────── あやしいフレーム ─────────────
+    let flags = [];            // [{f, role?, why: 'empty' | 'fast' | 'jump', value}]
+    let flagSet = new Set();
+    function computeFlags() {
+      flags = [];
+      if (mode === 'tracks' && DATA.max_speed != null) {
+        roles.forEach(r => {
+          let lp = null, lf = -1;
+          efs.forEach(f => {
+            const b = S.boxes[r][f];
+            if (!b) { flags.push({ f: f, role: r, why: 'empty' }); return; }
+            const p = foot(b);
+            if (lp) { const sp = Math.hypot(p[0] - lp[0], p[1] - lp[1]) / ((f - lf) / fps); if (sp > DATA.max_speed) flags.push({ f: f, role: r, why: 'fast', value: sp }); }
+            lp = p; lf = f;
+          });
+        });
+      } else if (mode === 'shuttle') {
+        const J = DATA.jump_px == null ? 80 : DATA.jump_px;
+        for (let f = 0; f < N; f++) {
+          const p = S.points[f];
+          if (!p) { if (!S.hidden.has(f)) flags.push({ f: f, why: 'empty' }); continue; }
+          const q = f > 0 ? S.points[f - 1] : null;
+          if (q) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > J) flags.push({ f: f, why: 'jump', value: d }); }
+        }
+      }
+      flags.sort((a, b) => a.f - b.f);
+      flagSet = new Set(flags.map(x => x.f));
+    }
+    function nextFlag() {
+      if (!flags.length) return;
+      const fs = Array.from(flagSet).sort((a, b) => a - b);
+      const nx = fs.find(f => f > want);
+      const f = nx != null ? nx : fs[0];
+      const here = flags.filter(x => x.f === f);
+      if (mode === 'tracks' && here.length && !here.some(x => x.role === selRole)) selRole = here[0].role;
+      selAI = null;
+      go(f);
+      refreshUI();
+    }
+
+    // ───────────── 映像のフレームを取り出す ─────────────
+    let busy = false, target = -1, seekTimer = null, imgs = null, rafId = null, playTimer = null, vfcId = null, pendingPlay = false;
+    let useVFC = !isImg && typeof v.requestVideoFrameCallback === 'function' && !DATA.no_vfc;
+    function grab(src) { try { fctx.drawImage(src, 0, 0, W, H); } catch (e) { /* まだ読めない */ } }
+    function afterShow() {
+      waitEl.style.display = 'none';
+      if (readyResolve) { readyResolve(); readyResolve = null; }
+      draw(); drawTimeline(); refreshUI();
+    }
+    function pump() {
+      if (playing || busy || want === shown) return;
+      if (isImg) {
+        const im = imgs[want];
+        if (im && im.complete && im.naturalWidth) { grab(im); shown = want; afterShow(); }
+        return;
+      }
+      if (v.readyState < 1) return;
+      busy = true; target = want;
+      if (seekTimer) clearTimeout(seekTimer);
+      seekTimer = setTimeout(onSeeked, 3000);           // seeked が来ないときの保険
+      v.currentTime = (target + 0.5) / fps;
+    }
+    function onSeeked() {
+      if (!busy) return;
+      if (seekTimer) { clearTimeout(seekTimer); seekTimer = null; }
+      grab(v); shown = target; busy = false;
+      afterShow();
+      if (want !== shown) { pump(); return; }
+      if (pendingPlay) { pendingPlay = false; startPlay(); return; }
+      if (useVFC) {                                         // seeked の時点で絵がまだ古いブラウザのため：そのフレームが画面に出たら，もう一度取り直す
+        const t = shown;
+        try { v.requestVideoFrameCallback((now, meta) => { if (!playing && !busy && shown === t && Math.round(meta.mediaTime * fps) === t) { grab(v); draw(); } }); } catch (e) { /* なくてもよい */ }
+      }
+    }
+    function go(f) {
+      pendingPlay = false;
+      if (playing) stopPlay(true);
+      want = snap(f);
+      drawTimeline(); labelFrame();
+      pump();
+    }
+    function startPlay() {
+      if (playing) return;
+      if (isImg) { pump(); if (shown !== want) return; }
+      else if (shown < 0 || busy || shown !== want) { pendingPlay = true; pump(); return; }       // フレームを取り出している途中：終わってから始める
+      if (want >= lastF) {                                   // 最後まで来ていたら，最初から
+        want = 0; drawTimeline(); labelFrame();
+        if (!isImg) { pendingPlay = true; pump(); return; }
+      }
+      playing = true;
+      if (isImg) {
+        let f = want - 1;
+        const tick = () => {
+          if (!playing) return;
+          f = Math.min(N - 1, f + 1);
+          grab(imgs[f]); shown = want = f; afterShow();
+          if (f >= N - 1) { stopPlay(false); return; }
+          playTimer = setTimeout(tick, 1000 / fps / (slow ? SLOW : 1));
+        };
+        tick();
+      } else {
+        let lastDrawn = -1, lastVfc = 0, lastLoop = 0;
+        const show = f => {
+          f = Math.max(0, Math.min(N - 1, f));
+          if (f !== lastDrawn) { lastDrawn = f; grab(v); shown = want = f; afterShow(); }
+          return f;
+        };
+        const onVfc = (now, meta) => {                       // 新しいフレームが画面に出るたびに呼ばれる．meta.mediaTime = そのフレームの時刻
+          vfcId = null;
+          if (!playing || !useVFC) return;
+          lastVfc = performance.now();
+          if (show(Math.round(meta.mediaTime * fps)) >= N - 1) { stopPlay(false); return; }
+          vfcId = v.requestVideoFrameCallback(onVfc);
+        };
+        const loop = () => {
+          if (!playing) return;
+          const now = performance.now();
+          if (now - lastLoop > 200) lastVfc = now;             // タブが裏にあった後などは，数え直す
+          lastLoop = now;
+          if (useVFC && !v.paused && now - lastVfc > 500) useVFC = false;      // 呼ばれない所（映像が画面の外など）では，時刻から決める
+          if (!useVFC && v.readyState >= 2 && !v.seeking && show(Math.floor(v.currentTime * fps + 1e-3)) >= N - 1) { stopPlay(false); return; }
+          if (v.ended) { stopPlay(false); return; }
+          rafId = requestAnimationFrame(loop);
+        };
+        const begin = () => {
+          if (!playing) return;
+          v.playbackRate = slow ? SLOW : 1;
+          lastVfc = lastLoop = performance.now();
+          if (useVFC) vfcId = v.requestVideoFrameCallback(onVfc);
+          const p = v.play();
+          if (p && p.catch) p.catch(() => stopPlay(false));
+          rafId = requestAnimationFrame(loop);
+        };
+        const t0 = (want + 0.5) / fps;
+        if (Math.abs(v.currentTime - t0) > 0.6 / fps) {
+          const once = () => { v.removeEventListener('seeked', once); begin(); };
+          v.addEventListener('seeked', once);
+          v.currentTime = t0;
+        } else begin();
+      }
+      refreshUI();
+    }
+    function stopPlay(quiet) {
+      if (!playing) return;
+      playing = false;
+      if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+      if (rafId != null) { cancelAnimationFrame(rafId); rafId = null; }
+      if (vfcId != null) { try { v.cancelVideoFrameCallback(vfcId); } catch (e) {} vfcId = null; }
+      if (!isImg) { v.pause(); shown = -1; }           // 止めたところのフレームを，きちんと取り直す
+      want = snap(want);
+      refreshUI();
+      if (!quiet) pump();
+    }
+    let blobURL = null, observer = null;
+    function destroy() {                                    // セルを実行し直して，この部品が画面から消えたとき
+      try { pendingPlay = false; stopPlay(true); } catch (e) { /* そのまま */ }
+      if (seekTimer) clearTimeout(seekTimer);
+      if (!isImg) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* そのまま */ } }
+      if (blobURL) { URL.revokeObjectURL(blobURL); blobURL = null; }
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', fitSoon);
+    }
+    function dataURLToBlobURL(u) {
+      const i = u.indexOf(',');
+      const mime = u.slice(5, i).split(';')[0] || 'video/mp4';
+      const bin = atob(u.slice(i + 1)), n = bin.length, arr = new Uint8Array(n);
+      for (let k = 0; k < n; k++) arr[k] = bin.charCodeAt(k);
+      return URL.createObjectURL(new Blob([arr], { type: mime }));
+    }
+    function initSource() {
+      waitEl.style.display = 'block';
+      if (isImg) {
+        v.remove();
+        imgs = DATA.frames.map(name => { const im = new Image(); im.onload = () => { if (imgs) pump(); }; im.src = MEDIA[name] || name; return im; });      // 読みこみが後になった画像も，待っていたらすぐ出す
+        pump();
+        return;
+      }
+      const srcURL = MEDIA.video;
+      let triedBlob = false;
+      v.addEventListener('seeked', onSeeked);
+      v.addEventListener('loadeddata', () => pump());
+      v.addEventListener('ended', () => { if (playing) stopPlay(false); });
+      v.addEventListener('error', () => {
+        if (triedBlob) { triedBlob = false; v.src = srcURL; v.load(); }          // blob: が使えない所では data: のまま読む
+        else waitEl.textContent = '映像を読みこめませんでした';
+      });
+      if (/^data:/.test(srcURL)) { try { blobURL = dataURLToBlobURL(srcURL); v.src = blobURL; triedBlob = true; } catch (e) { v.src = srcURL; } }
+      else v.src = srcURL;
+      v.load();
+    }
+
+    // ───────────── 画面にかく ─────────────
+    const px = n => n / scale;                 // 画面の n px を映像の長さに直す
+    let fitW = 0, fitD = 0, fitRaf = null;
+    function fit() {
+      root.classList.toggle('l3-narrow', mainEl.clientWidth < 760);          // せまいとき：横の数字を下に横ならびで出す
+      const cssW = stage.clientWidth;
+      if (!cssW) return;
+      const d = Math.min(2, window.devicePixelRatio || 1);
+      if (cssW !== fitW || d !== fitD) {
+        fitW = cssW; fitD = dpr = d;
+        scale = cssW / W;
+        cv.width = Math.round(cssW * dpr); cv.height = Math.round(H * scale * dpr);
+      }
+      draw(); drawTimeline();
+    }
+    function fitSoon() { if (fitRaf == null) fitRaf = requestAnimationFrame(() => { fitRaf = null; fit(); }); }
+    let drawn = [];                            // いまの画面にかいた札（確認用）
+    function chipSize(text) { ctx.font = '600 ' + px(15) + 'px ' + FONT; return [ctx.measureText(text).width + px(10), px(22)]; }
+    function chip(text, lx, ly, w, h, bg, fg) {
+      drawn.push(text);
+      ctx.fillStyle = bg; ctx.fillRect(lx, ly, w, h);
+      ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ctx.fillText(text, lx + px(5), ly + h / 2 + px(0.5));
+    }
+    function label(text, x, y, bg, fg, alignRight) {       // (x, y) = 札の左下（alignRight のときは右下）
+      const s = chipSize(text);
+      let lx = alignRight ? x - s[0] : x, ly = y - s[1];
+      if (ly < 0) ly = y;
+      chip(text, Math.max(0, Math.min(W - s[0], lx)), ly, s[0], s[1], bg, fg);
+    }
+    const touches = (x, y, w, h, b, m) => x < b[2] + m && x + w > b[0] - m && y < b[3] + m && y + h > b[1] - m;
+    // 枠の札の場所：ほかの枠（ほかの人）やシャトルをかくさない所をえらぶ．items = [{box, text, bg, fg, low}]．
+    // 手前にいる人（low = 一番手前の選手，または枠の下の辺が画面の下のほうにある）は枠の下から，ほかは枠の上から順にためす
+    function boxLabels(items, ball) {
+      items.forEach(it => {
+        const b = it.box, s = chipSize(it.text), w = s[0], h = s[1], g = px(8);
+        const above = [b[0], b[1] - h], below = [b[0], b[3] + g], left = [b[0] - g - w, b[1]], right = [b[2] + g, b[1]];
+        const inFrame = c => c[0] >= 0 && c[1] >= 0 && c[0] + w <= W && c[1] + h <= H;
+        const free = c => inFrame(c) && !items.some(o => o !== it && touches(c[0], c[1], w, h, o.box, px(2))) &&
+          !(ball && touches(c[0], c[1], w, h, [ball[0], ball[1], ball[0], ball[1]], px(18)));
+        const order = it.low || b[3] > 0.55 * H ? [below, above, left, right] : [above, below, left, right];
+        const c = order.find(free) || order.find(inFrame) || [Math.max(0, Math.min(W - w, b[0])), Math.max(0, b[1] - h)];
+        chip(it.text, c[0], c[1], w, h, it.bg, it.fg);
+      });
+    }
+    const markLowest = list => { if (list.length) list.reduce((a, b) => (b.box[3] > a.box[3] ? b : a)).low = true; };
+    function ring(x, y, r, color, lw, alpha) {
+      ctx.globalAlpha = alpha == null ? 1 : alpha;
+      ctx.lineWidth = px(lw + 2); ctx.strokeStyle = 'rgba(0,0,0,.45)';
+      ctx.beginPath(); ctx.arc(x, y, px(r), 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = px(lw); ctx.strokeStyle = color;
+      ctx.beginPath(); ctx.arc(x, y, px(r), 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    function usedIds(f) { const s = new Set(); roles.forEach(r => { if (S.boxes[r][f] && S.follow[r][f] != null) s.add(S.follow[r][f]); }); return s; }
+    function aiAt(f) { return (DATA.ai && !Array.isArray(DATA.ai) && DATA.ai[f]) || []; }
+    function drawBall(f, points) {
+      for (let k = 8; k >= 1; k--) {                       // これからの 8 フレーム（白，うすい）
+        const p = points[f + k];
+        if (p) ring(p[0], p[1], 4.5, '#ffffff', 1.5, 0.55 * (1 - (k - 1) / 8));
+      }
+      for (let k = 8; k >= 1; k--) {                       // これまでの 8 フレーム（黄色，だんだんうすく）
+        const p = points[f - k];
+        if (p) ring(p[0], p[1], 5.5, '#ffd400', 2, 0.85 * (1 - (k - 1) / 8.5));
+      }
+      const p = points[f];
+      if (p) ring(p[0], p[1], 14, '#ffd400', 2.5, 1);      // いまのフレーム：中があいた大きな黄色の輪（シャトルをかくさない）
+    }
+    function strokeBox(b, color, lw, dash) {
+      ctx.lineWidth = px(lw); ctx.strokeStyle = color;
+      ctx.setLineDash(dash ? [px(7), px(5)] : []);
+      ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+      ctx.setLineDash([]);
+    }
+    function iou(a, b) {
+      const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+      if (w <= 0 || h <= 0) return 0;
+      return w * h / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - w * h);
+    }
+    // 再生中の tracks：編集するフレームのあいだは，前後の枠からまっすぐにうめて見せる
+    function boxAt(r, fr) {
+      const f0 = Math.floor(fr / step) * step, b0 = S.boxes[r][f0];
+      if (f0 === fr || !b0) return b0 || null;
+      const b1 = S.boxes[r][f0 + step];
+      if (!b1) return b0;
+      const t = (fr - f0) / step;
+      return b0.map((x, k) => x + (b1[k] - x) * t);
+    }
+    function draw() {
+      if (!cv.width) return;
+      drawn = [];
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(frameCv, 0, 0, cv.width, cv.height);
+      if (shown < 0) return;
+      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+      ctx.lineJoin = 'round';
+      const f = Math.floor(shown / step) * step;
+      if (mode === 'tracks') {
+        const used = usedIds(f), items = [], mine = [];
+        let sel = null;
+        aiAt(f).forEach(a => {                              // AI のほかの枠（灰色，ID つき）
+          if (used.has(a[0])) return;
+          const on = selAI === a[0], b = a.slice(1, 5);
+          strokeBox(b, on ? '#ffd400' : 'rgba(235,238,242,.85)', on ? 3 : 1.5, on);
+          items.push({ box: b, text: 'ID ' + a[0], bg: on ? '#ffd400' : 'rgba(20,22,25,.62)', fg: on ? INK : '#fff' });
+        });
+        roles.slice().sort((a, b) => (a === selRole) - (b === selRole)).forEach(r => {       // 選んでいる選手を上にかく
+          const isDraft = !!draft && draft.role === r;
+          const b = isDraft ? draft.box : boxAt(r, shown);
+          if (!b) return;
+          const col = DATA.roles[r].color, on = r === selRole, fid = S.follow[r][f];
+          strokeBox(b, col, on ? 3 : 2);
+          const it = { box: b, text: r + (isDraft ? '' : fid != null ? '  ID ' + fid : '  手直し'), bg: col, fg: '#fff' };
+          items.push(it); mine.push(it);
+          if (on && !playing) sel = { b: b, col: col };
+        });
+        markLowest(mine);
+        boxLabels(items, null);
+        if (sel) {                                           // 選んでいる選手：4 つの角のつまみと，足元の点
+          const b = sel.b;
+          [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].forEach(c => {
+            ctx.beginPath(); ctx.arc(c[0], c[1], px(6), 0, Math.PI * 2);
+            ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = sel.col; ctx.stroke();
+          });
+          ctx.beginPath(); ctx.arc((b[0] + b[2]) / 2, b[3], px(3.5), 0, Math.PI * 2); ctx.fillStyle = sel.col; ctx.fill();
+        }
+      } else if (mode === 'shuttle') {
+        drawBall(f, S.points);
+      } else if (mode === 'hits') {
+        if (DATA.points) drawBall(f, DATA.points);
+        if (S.hits.indexOf(f) >= 0) label('打った！', W - px(12), px(40), GREEN, '#fff', true);
+      } else if (mode === 'pick') {
+        if (S.index === f) label('選んだ瞬間', W - px(12), px(40), GREEN, '#fff', true);
+      } else if (mode === 'view') {
+        const mine = [];
+        roles.forEach(r => { const b = DATA.boxes && DATA.boxes[r] && DATA.boxes[r][f]; if (b) mine.push([r, b]); });
+        const ais = aiAt(f), named = {}, taken = new Set();
+        if (layer.ai && layer.roles) mine.forEach(x => {      // 選手の枠と大きく重なる AI の枠は，選手の色で 1 回だけかく（ID は選手の名前の横に出す）
+          let best = null, bi = 0;
+          ais.forEach(a => { const v = iou(x[1], a.slice(1, 5)); if (v > bi && !taken.has(a[0])) { bi = v; best = a; } });
+          if (best && bi >= 0.5) { named[x[0]] = best[0]; taken.add(best[0]); }
+        });
+        const items = [], mineItems = [];
+        if (layer.ai) ais.forEach(a => {
+          if (taken.has(a[0])) return;
+          strokeBox(a.slice(1, 5), 'rgba(235,238,242,.85)', 1.5);
+          items.push({ box: a.slice(1, 5), text: 'ID ' + a[0], bg: 'rgba(20,22,25,.62)', fg: '#fff' });
+        });
+        if (layer.roles) mine.forEach(x => {
+          const col = DATA.roles[x[0]].color;
+          strokeBox(x[1], col, 2.5);
+          const it = { box: x[1], text: x[0] + (named[x[0]] != null ? '  ID ' + named[x[0]] : ''), bg: col, fg: '#fff' };
+          items.push(it); mineItems.push(it);
+        });
+        markLowest(mineItems);
+        boxLabels(items, layer.ball && DATA.points ? DATA.points[f] : null);
+        if (layer.ball && DATA.points) drawBall(f, DATA.points);
+        const hit = (DATA.hits || []).filter(h => h <= f && f < h + HIT_SHOW).pop();
+        if (hit != null) {                                   // 打った瞬間：右上に札，打った所にひろがって消える輪（シャトルはかくさない）
+          const p = DATA.points && DATA.points[hit], t = (f - hit) / HIT_SHOW;
+          if (p && layer.ball) ring(p[0], p[1], 24 + 16 * t, '#6fe3a1', 3, 1 - 0.8 * t);
+          label('打った！', W - px(12), px(40), GREEN, '#fff', true);
+        }
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    // ───────────── 時間の軸 ─────────────
+    const TL = { pad: 14, rows: mode === 'tracks' ? Math.max(1, roles.length) : mode === 'hits' ? 2 : 1, rowH: 15, top: 8 };
+    TL.h = TL.top + TL.rows * TL.rowH + 26;
+    if (mode === 'tracks' || mode === 'hits') TL.pad = 44;
+    const fx = (f, w) => TL.pad + (N > 1 ? f / (N - 1) : 0) * (w - 2 * TL.pad);
+    function drawTimeline() {
+      const cssW = tl.clientWidth;
+      if (!cssW) return;
+      const d = Math.min(2, window.devicePixelRatio || 1);
+      if (tl.width !== Math.round(cssW * d) || tl.height !== Math.round(TL.h * d)) { tl.width = Math.round(cssW * d); tl.height = Math.round(TL.h * d); tl.style.height = TL.h + 'px'; }
+      const c = tctx;
+      c.setTransform(d, 0, 0, d, 0, 0);
+      c.clearRect(0, 0, cssW, TL.h);
+      const x0 = fx(0, cssW), x1 = fx(N - 1, cssW), wf = Math.max(2, (x1 - x0) / Math.max(1, N - 1) * step);
+      const rowY = r => TL.top + r * TL.rowH;
+      for (let r = 0; r < TL.rows; r++) { c.fillStyle = BAR; c.fillRect(x0 - 1, rowY(r) + 2, x1 - x0 + 2, TL.rowH - 4); }
+      c.font = '600 15px ' + FONT; c.textBaseline = 'middle'; c.textAlign = 'left';
+      const tick = (f, r, color, w) => { c.fillStyle = color; c.fillRect(fx(f, cssW) - w / 2, rowY(r) + 2, w, TL.rowH - 4); };
+      if (mode === 'tracks') {
+        roles.forEach((r, i) => {
+          c.fillStyle = DATA.roles[r].color; c.fillText(r, 8, rowY(i) + TL.rowH / 2 + 0.5);
+          flags.forEach(x => { if (x.role === r) tick(x.f, i, RED, wf); });
+        });
+      } else if (mode === 'shuttle') {
+        S.hidden.forEach(f => tick(f, 0, '#B9B5AA', wf));
+        flags.forEach(x => tick(x.f, 0, RED, wf));
+      } else if (mode === 'hits') {
+        c.fillStyle = INK; c.fillText('自分', 6, rowY(0) + TL.rowH / 2 + 0.5);
+        c.fillStyle = '#6b7380'; c.fillText('AI', 6, rowY(1) + TL.rowH / 2 + 0.5);
+        S.hits.forEach(f => tick(f, 0, GREEN, 4));
+        (DATA.ai_hits || []).forEach(f => tick(f, 1, GREY, 4));
+      } else if (mode === 'pick') {
+        if (N <= 80) for (let f = 0; f < N; f++) { c.fillStyle = PAPER; c.fillRect(fx(f, cssW) + wf / 2 - 0.5, rowY(0) + 2, 1, TL.rowH - 4); }      // フレームの区切り
+        if (S.index != null) tick(S.index, 0, GREEN, Math.max(4, wf - 1));
+      } else if (mode === 'view') {
+        (DATA.hits || []).forEach(f => tick(f, 0, GREEN, 4));
+      }
+      const yb = TL.top + TL.rows * TL.rowH;                 // 秒の目もり
+      c.fillStyle = '#6b7380'; c.font = '15px ' + FONT; c.textAlign = 'left'; c.textBaseline = 'top';
+      const mark = (f, text) => {
+        const x = fx(f, cssW), w = c.measureText(text).width;
+        c.fillRect(x - 0.5, yb, 1, 5);
+        c.fillText(text, Math.max(0, Math.min(cssW - w, x - w / 2)), yb + 7);
+      };
+      if (isImg) {                                            // 画像の列：フレーム番号
+        const every = N > 120 ? 20 : N > 60 ? 10 : 5;
+        for (let f = 0; f < N; f += every) mark(f, String(f));
+      } else {                                                // 映像：秒
+        const dur = (N - 1) / fps, every = dur > 20 ? 5 : dur > 8 ? 2 : dur > 1.5 ? 1 : 0.2;
+        for (let i = 0; i * every <= dur + 1e-6; i++) mark(i * every * fps, (every < 1 ? (i * every).toFixed(1) : String(Math.round(i * every))) + ' 秒');
+      }
+      const xp = fx(want, cssW);                              // いまの位置
+      c.fillStyle = INK; c.fillRect(xp - 1, TL.top - 3, 2, TL.rows * TL.rowH + 7);
+      c.beginPath(); c.arc(xp, TL.top - 2, 5, 0, Math.PI * 2); c.fill();
+    }
+    function tlFrame(e) {
+      const rect = tl.getBoundingClientRect();
+      const x = e.clientX - rect.left, w = rect.width;
+      let f = (x - TL.pad) / Math.max(1, w - 2 * TL.pad) * (N - 1);
+      f = Math.max(0, Math.min(N - 1, f));
+      const marks = mode === 'hits' ? S.hits : mode === 'view' ? (DATA.hits || []) : mode === 'pick' && S.index != null ? [S.index] : [];
+      let best = null;                                        // 印の近くをおしたら，印のフレームへ
+      marks.forEach(m => { const dx = Math.abs(fx(m, w) - x); if (dx <= 5 && (best == null || dx < best.dx)) best = { m: m, dx: dx }; });
+      return best ? best.m : snap(f);
+    }
+    let tlDrag = false;
+    tl.addEventListener('pointerdown', e => { tlDrag = true; try { tl.setPointerCapture(e.pointerId); } catch (err) {} selAI = null; go(tlFrame(e)); e.preventDefault(); });
+    tl.addEventListener('pointermove', e => { if (tlDrag) go(tlFrame(e)); });
+    const tlEnd = () => { tlDrag = false; };
+    tl.addEventListener('pointerup', tlEnd); tl.addEventListener('pointercancel', tlEnd);
+
+    // ───────────── ボタン ─────────────
+    const B = {};
+    B.prev = button(bar, '◀', 'l3-step', () => { selAI = null; go(want - step); }, '前のフレーム');
+    B.play = button(bar, '▶ 再生', '', () => { if (playing) stopPlay(false); else startPlay(); });
+    B.next = button(bar, '▶', 'l3-step', () => { selAI = null; go(want + step); }, '次のフレーム');
+    B.slow = button(bar, mode === 'view' ? '0.5 倍速' : 'ゆっくり', '', () => { slow = !slow; if (!isImg) v.playbackRate = slow ? SLOW : 1; refreshUI(); });
+    B.flabel = span(bar, 'l3-f');
+    if (mode === 'tracks' || mode === 'shuttle') {
+      span(bar, 'l3-gap');
+      B.flag = button(bar, '次のあやしい所へ', 'l3-warn', nextFlag);
+    }
+    function labelFrame() { B.flabel.textContent = 'フレーム ' + want + ' / ' + (N - 1) + '（' + (want / fps).toFixed(2) + ' 秒）'; }
+    const short = r => String(DATA.roles[r].label || r).split('（')[0];
+    if (mode === 'tracks') {
+      B.role = {}; B.assign = {};
+      roles.forEach(r => { B.role[r] = button(tools, DATA.roles[r].label || r, '', () => { selRole = r; selAI = null; refreshUI(); draw(); }); });
+      span(tools, 'l3-sep');
+      B.copy = button(tools, '前のフレームからコピー', '', copyPrev);
+      B.del = button(tools, 'この枠を消す', '', delBox);
+      B.undo = button(tools, '元に戻す', '', doUndo);
+      roles.forEach(r => { B.assign[r] = button(note, short(r) + ' にする', '', () => assign(r)); B.assign[r].style.display = 'none'; });
+      selRole = roles[0];
+    } else if (mode === 'shuttle') {
+      B.hide = button(tools, '見えない', '', hidePoint);
+      B.ai = button(tools, 'AI の位置に戻す', '', aiPoint);
+      B.undo = button(tools, '元に戻す', '', doUndo);
+      span(tools, 'l3-hint', '画面をクリック：' + BALL + 'の位置');
+    } else if (mode === 'hits') {
+      B.hit = button(tools, 'ここで打った！', 'l3-go', toggleHit);
+      B.undo = button(tools, '元に戻す', '', doUndo);
+    } else if (mode === 'pick') {
+      B.pick = button(tools, 'この瞬間！', 'l3-go', pickNow);
+    } else if (mode === 'view') {
+      B.layer = {};
+      const has = { roles: roles.some(r => DATA.boxes && DATA.boxes[r] && Object.keys(DATA.boxes[r]).length), ai: !!DATA.ai && Object.keys(DATA.ai).length > 0, ball: Array.isArray(DATA.points) && DATA.points.some(p => p) };
+      [['roles', '選手の枠'], ['ai', 'AI が見つけた全部の枠'], ['ball', BALL]].forEach(x => {
+        if (!has[x[0]]) { layer[x[0]] = false; return; }
+        const b = B.layer[x[0]] = button(tools, '', '', () => { layer[x[0]] = !layer[x[0]]; refreshUI(); draw(); });
+        const tick = span(b, 'l3-tick', '✓');                 // 出しているものに ✓（読み上げには aria-pressed を使う）
+        tick.setAttribute('aria-hidden', 'true');
+        b.appendChild(document.createTextNode(x[1]));
+      });
+    }
+
+    function sideNum(k, value, unit, color) {
+      const pair = document.createElement('div'); pair.className = 'l3-pair';
+      const a = document.createElement('div'); a.className = 'l3-sub'; a.textContent = k; if (color) a.style.color = color;
+      const b = document.createElement('div'); b.className = 'l3-num'; b.textContent = value;
+      if (unit) { const s = document.createElement('small'); s.textContent = unit; b.appendChild(s); }
+      pair.appendChild(a); pair.appendChild(b); side.appendChild(pair);
+    }
+    function sideHead(t) { const k = document.createElement('div'); k.className = 'l3-k'; k.textContent = t; side.appendChild(k); }
+    function sideRule() { const k = document.createElement('div'); k.className = 'l3-hr'; side.appendChild(k); }
+    let sideKey = '';
+    function refreshUI() {
+      labelFrame();
+      B.play.textContent = playing ? '❚❚ 止める' : '▶ 再生';
+      B.slow.classList.toggle('l3-on', slow);
+      B.prev.disabled = want <= 0; B.next.disabled = want >= lastF;
+      const nFlag = flagSet.size;
+      if (B.flag) {
+        B.flag.disabled = !nFlag;
+        B.flag.textContent = nFlag ? '次のあやしい所へ（あと ' + nFlag + '）' : 'あやしい所はありません';
+        B.flag.style.display = mode === 'tracks' && DATA.max_speed == null ? 'none' : '';
+      }
+      if (B.undo) B.undo.disabled = !undo.length;
+      const f = want, here = flags.filter(x => x.f === f);
+      let text = '', calm = true, sideRows = [];
+      if (mode === 'tracks') {
+        const owner = selAI == null ? null : roles.find(r => S.boxes[r][f] && S.follow[r][f] === selAI) || null;      // いまその ID を使っている選手
+        roles.forEach(r => {
+          const on = r === selRole;
+          B.role[r].classList.toggle('l3-on', on);
+          B.role[r].style.background = on ? DATA.roles[r].color : ''; B.role[r].style.borderColor = on ? DATA.roles[r].color : '';
+          B.assign[r].style.display = selAI == null || r === owner ? 'none' : '';
+        });
+        B.copy.disabled = !!S.boxes[selRole][f] || !nearestBox(selRole, f); B.del.disabled = !S.boxes[selRole][f];
+        if (here.length) { calm = false; text = here.map(x => short(x.role) + '：' + (x.why === 'empty' ? '枠がありません' : '動きが速すぎます（' + x.value.toFixed(1) + ' m/秒）')).join('　'); }
+        if (selAI != null) { calm = true; text = owner ? 'この枠（ID ' + selAI + '）は，今は ' + short(owner) + ' です' : 'ID ' + selAI + ' の枠は，どちらの選手？'; }
+        sideRows.push(['head', '移動距離']);
+        roles.forEach(r => { const d = distanceOf(r); sideRows.push(['num', DATA.roles[r].label || r, d == null ? '—' : d.toFixed(1), d == null ? '' : 'm', DATA.roles[r].color]); });
+        if (DATA.max_speed != null) { sideRows.push(['rule']); sideRows.push(['num', 'あやしい所', String(nFlag), 'フレーム']); }
+      } else if (mode === 'shuttle') {
+        B.hide.disabled = !S.points[f] && S.hidden.has(f);
+        B.ai.disabled = !(DATA.ai && DATA.ai[f]) || samePoint(S.points[f], DATA.ai[f]);
+        if (here.length) { calm = false; text = here[0].why === 'empty' ? 'このフレームには' + BALL + 'の位置がありません' : '前のフレームから ' + Math.round(here[0].value) + ' px も動いています'; }
+        else if (S.hidden.has(f)) text = '見えない（確かめた）';
+        sideRows.push(['num', 'あやしい所', String(nFlag), 'フレーム']);
+        sideRows.push(['num', '直した数', String(S.n), '回']);
+      } else if (mode === 'hits') {
+        const on = S.hits.indexOf(f) >= 0;
+        B.hit.textContent = on ? 'この印を消す' : 'ここで打った！';
+        B.hit.classList.toggle('l3-go', !on);
+        sideRows.push(['num', '自分の印', String(S.hits.length), '回']);
+        if (DATA.ai_hits) sideRows.push(['num', 'AI', String(DATA.ai_hits.length), '回', '#6b7380']);
+      } else if (mode === 'pick') {
+        if (S.index != null) text = '選んだフレーム：' + S.index + '（' + (S.index / fps).toFixed(2) + ' 秒）';
+      } else if (mode === 'view') {
+        Object.keys(B.layer).forEach(k => { B.layer[k].classList.toggle('l3-on', layer[k]); B.layer[k].setAttribute('aria-pressed', layer[k] ? 'true' : 'false'); });
+      }
+      if (pinned && pinned.f === f && selAI == null) { text = pinned.text; calm = true; } else if (!pinned || pinned.f !== f) pinned = null;
+      note.className = 'l3-note' + (calm ? ' l3-calm' : '');
+      if (noteText.textContent !== text) noteText.textContent = text;
+      const key = JSON.stringify(sideRows);                  // 中身が変わったときだけ作り直す
+      if (key !== sideKey) {
+        sideKey = key; side.textContent = '';
+        sideRows.forEach(x => { if (x[0] === 'head') sideHead(x[1]); else if (x[0] === 'rule') sideRule(); else sideNum(x[1], x[2], x[3], x[4]); });
+      }
+    }
+    let pinned = null;                   // そのフレームにいるあいだ出しておく知らせ
+    function afterEdit() { computeFlags(); draw(); drawTimeline(); refreshUI(); }
+    const samePoint = (a, b) => !!a && !!b && Math.abs(a[0] - b[0]) < 0.06 && Math.abs(a[1] - b[1]) < 0.06;
+
+    // ───────────── tracks：編集 ─────────────
+    let drag = null, draft = null;       // ドラッグ中の情報，かいている途中の枠
+    const editable = () => !playing && shown === want && shown >= 0;
+    function fixBox(b) {
+      let x1 = Math.min(b[0], b[2]), x2 = Math.max(b[0], b[2]), y1 = Math.min(b[1], b[3]), y2 = Math.max(b[1], b[3]);
+      x1 = Math.max(0, Math.min(W - 6, x1)); y1 = Math.max(0, Math.min(H - 6, y1));
+      x2 = Math.max(x1 + 6, Math.min(W, x2)); y2 = Math.max(y1 + 6, Math.min(H, y2));
+      return [x1, y1, x2, y2];
+    }
+    function setBox(r, f, b, id) { S.boxes[r][f] = b ? fixBox(b) : null; S.follow[r][f] = b && id != null ? id : null; }
+    // この選手は，このフレームから先，その ID を追う（ID が消えるか，自分で直したフレームに当たるまで）
+    function assign(r) {
+      if (selAI == null || !editable()) return;
+      const f0 = want, id = selAI;
+      if (!aiAt(f0).some(a => a[0] === id)) return;
+      pushUndo();
+      let last = f0;
+      for (let i = efs.indexOf(f0); i < efs.length; i++) {
+        const g = efs[i];
+        if (g > f0 && S.manual[r].has(g)) break;
+        const a = aiAt(g).find(a => a[0] === id);
+        if (!a) break;
+        setBox(r, g, a.slice(1, 5), id);
+        roles.forEach(o => { if (o !== r && S.boxes[o][g] && S.follow[o][g] === id) setBox(o, g, null); });     // 同じ ID を 2 人が使わない
+        last = g;
+      }
+      S.manual[r].add(f0);
+      selRole = r; selAI = null;
+      pinned = { f: f0, text: short(r) + ' は，フレーム ' + f0 + ' から ' + last + ' まで ID ' + id + ' を追います' };
+      commit();
+    }
+    function nearestBox(r, f) {
+      const i = efs.indexOf(f);
+      for (let k = i - 1; k >= 0; k--) if (S.boxes[r][efs[k]]) return S.boxes[r][efs[k]];
+      for (let k = i + 1; k < efs.length; k++) if (S.boxes[r][efs[k]]) return S.boxes[r][efs[k]];
+      return null;
+    }
+    function copyPrev() {
+      if (!editable() || S.boxes[selRole][want]) return;
+      const b = nearestBox(selRole, want);
+      if (!b) return;
+      pushUndo(); setBox(selRole, want, b.slice(), null); S.manual[selRole].add(want); commit();
+    }
+    function delBox() {
+      if (!editable() || !S.boxes[selRole][want]) return;
+      pushUndo(); setBox(selRole, want, null); S.manual[selRole].add(want); commit();
+    }
+    function toVideo(e) { const rect = cv.getBoundingClientRect(); return [(e.clientX - rect.left) / rect.width * W, (e.clientY - rect.top) / rect.height * H]; }
+    const inside = (b, p, m) => p[0] >= b[0] - m && p[0] <= b[2] + m && p[1] >= b[1] - m && p[1] <= b[3] + m;
+    function hitTracks(p) {
+      const f = want, m = px(10);
+      const sb = S.boxes[selRole][f];
+      if (sb) {
+        const cs = [[sb[0], sb[1]], [sb[2], sb[1]], [sb[2], sb[3]], [sb[0], sb[3]]];
+        for (let i = 0; i < 4; i++) if (Math.hypot(p[0] - cs[i][0], p[1] - cs[i][1]) <= m) return { type: 'corner', role: selRole, corner: i };
+      }
+      const used = usedIds(f);
+      const cands = [];
+      roles.forEach(r => { const b = S.boxes[r][f]; if (b && inside(b, p, 0)) cands.push({ type: 'move', role: r, area: (b[2] - b[0]) * (b[3] - b[1]) - (r === selRole ? 0.5 : 0) }); });
+      aiAt(f).forEach(a => { if (!used.has(a[0]) && inside(a.slice(1, 5), p, px(2))) cands.push({ type: 'ai', id: a[0], area: (a[3] - a[1]) * (a[4] - a[2]) }); });
+      if (cands.length) { cands.sort((a, b) => a.area - b.area); return cands[0]; }       // 重なっているときは小さい枠
+      return { type: sb ? 'none' : 'new' };
+    }
+
+    // ───────────── shuttle / hits / pick：編集 ─────────────
+    function hidePoint() {
+      if (!editable()) return;
+      const f = want;
+      if (!S.points[f] && S.hidden.has(f)) return;
+      pushUndo(); S.points[f] = null; S.hidden.add(f); commit();
+    }
+    function aiPoint() {
+      if (!editable()) return;
+      const f = want, a = DATA.ai && DATA.ai[f];
+      if (!a) return;
+      pushUndo(); S.points[f] = [Number(a[0]), Number(a[1])]; S.hidden.delete(f); commit();
+    }
+    function toggleHit() {
+      if (playing) stopPlay(false);
+      const f = want, i = S.hits.indexOf(f);
+      pushUndo();
+      if (i >= 0) S.hits.splice(i, 1); else { S.hits.push(f); S.hits.sort((a, b) => a - b); }
+      commit();
+    }
+    function pickNow() {
+      if (playing) stopPlay(false);
+      S.index = want; commit();
+    }
+
+    // ───────────── 画面の上のマウス，指 ─────────────
+    function drawLoupe(e, p) {
+      const size = 168, d = Math.min(2, window.devicePixelRatio || 1);
+      if (loupe.width !== size * d) { loupe.width = size * d; loupe.height = size * d; loupe.style.width = size + 'px'; loupe.style.height = size + 'px'; }
+      const rect = stage.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let lx = mx + 26, ly = my - size - 26;
+      if (lx + size > rect.width - 4) lx = mx - size - 26;
+      if (ly < 4) ly = my + 26;
+      if (ly + size > rect.height - 4) ly = Math.max(4, rect.height - size - 4);
+      loupe.style.left = lx + 'px'; loupe.style.top = ly + 'px'; loupe.style.display = 'block';
+      const sw = size / (4 * scale);                          // 画面の 4 倍に見える広さ
+      lctx.setTransform(1, 0, 0, 1, 0, 0);
+      lctx.fillStyle = '#101214'; lctx.fillRect(0, 0, loupe.width, loupe.height);
+      lctx.drawImage(frameCv, p[0] - sw / 2, p[1] - sw / 2, sw, sw, 0, 0, loupe.width, loupe.height);
+      lctx.setTransform(d, 0, 0, d, 0, 0);
+      const c = size / 2, k = size / sw, q = S.points[want];
+      if (q) {                                                // いまの位置の輪
+        lctx.lineWidth = 2; lctx.strokeStyle = '#ffd400';
+        lctx.beginPath(); lctx.arc(c + (q[0] - p[0]) * k, c + (q[1] - p[1]) * k, 24, 0, Math.PI * 2); lctx.stroke();
+      }
+      lctx.strokeStyle = 'rgba(255,255,255,.9)'; lctx.lineWidth = 1;      // 十字（まん中はあけておく）
+      lctx.beginPath();
+      lctx.moveTo(c - 40, c); lctx.lineTo(c - 10, c); lctx.moveTo(c + 10, c); lctx.lineTo(c + 40, c);
+      lctx.moveTo(c, c - 40); lctx.lineTo(c, c - 10); lctx.moveTo(c, c + 10); lctx.lineTo(c, c + 40);
+      lctx.stroke();
+    }
+    const cornerCursor = ['nwse-resize', 'nesw-resize', 'nwse-resize', 'nesw-resize'];
+    cv.addEventListener('pointerdown', e => {
+      stage.focus({ preventScroll: true });
+      if (e.button != null && e.button !== 0) return;
+      if (mode === 'view') { if (playing) stopPlay(false); else startPlay(); e.preventDefault(); return; }
+      if (!editable()) return;
+      const p = toVideo(e);
+      if (mode === 'tracks') {
+        const h = hitTracks(p);
+        if (h.type === 'ai') { selAI = h.id; draw(); refreshUI(); e.preventDefault(); return; }
+        selAI = null;
+        if (h.type === 'corner' || h.type === 'move') {
+          selRole = h.role;
+          if (h.type === 'move' && S.follow[h.role][want] != null) selAI = S.follow[h.role][want];      // AI の枠のままなら，もう 1 人の選手に付けかえることもできる
+          drag = { type: h.type, role: h.role, corner: h.corner, start: p, box: S.boxes[h.role][want].slice(), moved: false, snapshot: JSON.stringify(getState()) };
+        } else if (h.type === 'new') {
+          drag = { type: 'new', role: selRole, start: p, moved: false, snapshot: JSON.stringify(getState()) };
+        }
+        if (drag) { try { cv.setPointerCapture(e.pointerId); } catch (err) {} }
+        draw(); refreshUI();
+      } else if (mode === 'shuttle') {
+        const q = S.points[want];
+        const near = q && Math.hypot(q[0] - p[0], q[1] - p[1]) <= px(16);
+        drag = { type: 'ball', off: near ? [q[0] - p[0], q[1] - p[1]] : [0, 0], snapshot: JSON.stringify(getState()) };
+        S.points[want] = [Math.max(0, Math.min(W, p[0] + drag.off[0])), Math.max(0, Math.min(H, p[1] + drag.off[1]))];
+        S.hidden.delete(want);
+        try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+        draw(); drawLoupe(e, S.points[want]);
+      }
+      e.preventDefault();
+    });
+    cv.addEventListener('pointermove', e => {
+      const p = toVideo(e);
+      if (!drag) {
+        if (mode === 'tracks' && editable()) {
+          const h = hitTracks(p);
+          cv.style.cursor = h.type === 'corner' ? cornerCursor[h.corner] : h.type === 'move' ? 'move' : h.type === 'ai' ? 'pointer' : h.type === 'new' ? 'crosshair' : 'default';
+        } else if (mode === 'shuttle' && editable()) { cv.style.cursor = 'crosshair'; drawLoupe(e, p); }
+        else cv.style.cursor = mode === 'view' ? 'pointer' : 'default';
+        return;
+      }
+      if (drag.type === 'ball') {
+        S.points[want] = [Math.max(0, Math.min(W, p[0] + drag.off[0])), Math.max(0, Math.min(H, p[1] + drag.off[1]))];
+        draw(); drawLoupe(e, S.points[want]);
+        return;
+      }
+      const dx = p[0] - drag.start[0], dy = p[1] - drag.start[1];
+      if (!drag.moved && Math.hypot(dx, dy) < px(3)) return;
+      drag.moved = true;
+      if (selAI != null) { selAI = null; refreshUI(); }        // 動かした枠は，もう AI の枠ではない
+      if (drag.type === 'move') {
+        const b = drag.box, w = b[2] - b[0], h = b[3] - b[1];
+        const x1 = Math.max(0, Math.min(W - w, b[0] + dx)), y1 = Math.max(0, Math.min(H - h, b[1] + dy));
+        setBox(drag.role, want, [x1, y1, x1 + w, y1 + h], null);
+      } else if (drag.type === 'corner') {
+        const b = drag.box.slice(), c = drag.corner;
+        if (c === 0 || c === 3) b[0] = Math.min(p[0], b[2] - 6); else b[2] = Math.max(p[0], b[0] + 6);
+        if (c === 0 || c === 1) b[1] = Math.min(p[1], b[3] - 6); else b[3] = Math.max(p[1], b[1] + 6);
+        setBox(drag.role, want, b, null);
+      } else if (drag.type === 'new') {
+        draft = { role: drag.role, box: fixBox([drag.start[0], drag.start[1], p[0], p[1]]) };
+      }
+      draw();
+    });
+    function endDrag(e, cancel) {
+      if (!drag) return;
+      const d = drag; drag = null;
+      try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (d.type === 'ball') {
+        loupe.style.display = 'none';
+        if (cancel) { loadState(JSON.parse(d.snapshot)); afterEdit(); return; }
+        undo.push(d.snapshot); if (undo.length > 60) undo.shift();
+        commit();
+        return;
+      }
+      const dr = draft; draft = null;
+      if (cancel || !d.moved) { if (d.moved) loadState(JSON.parse(d.snapshot)); afterEdit(); return; }
+      if (d.type === 'new') {
+        if (!dr || dr.box[2] - dr.box[0] < 8 || dr.box[3] - dr.box[1] < 8) { afterEdit(); return; }
+        setBox(d.role, want, dr.box, null);
+      }
+      S.manual[d.role].add(want);
+      undo.push(d.snapshot); if (undo.length > 60) undo.shift();
+      commit();
+    }
+    cv.addEventListener('pointerup', e => endDrag(e, false));
+    cv.addEventListener('pointercancel', e => endDrag(e, true));
+    cv.addEventListener('pointerleave', () => { if (!drag) loupe.style.display = 'none'; });
+
+    // キーボード：← → でフレームを送る（先に画面をクリック）．ノートブックのショートカットに取られないように，ここで止める
+    root.addEventListener('keydown', e => {
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      e.stopPropagation();
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { selAI = null; go(want + (e.key === 'ArrowLeft' ? -step : step)); e.preventDefault(); }
+      else if (e.key === ' ' && e.target === stage) { if (playing) stopPlay(false); else startPlay(); e.preventDefault(); }
+    });
+    root.addEventListener('keyup', e => e.stopPropagation());
+    root.addEventListener('keypress', e => e.stopPropagation());
+
+    // ───────────── はじめる ─────────────
+    computeFlags();
+    refreshUI();
+    if (window.ResizeObserver) { observer = new ResizeObserver(fitSoon); observer.observe(root); }
+    window.addEventListener('resize', fitSoon);
+    fit();
+    initSource();
+
+    const settle = () => new Promise(res => { const t = () => (shown === want && !busy && !playing ? res(shown) : setTimeout(t, 15)); t(); });
+    Object.keys(L3.widgets).forEach(k => {                  // 画面から消えた前の部品（同じセルの実行し直し）を片づける
+      const w = L3.widgets[k];
+      if (w && w.kind === 'annotator' && w.el && !document.documentElement.contains(w.el)) { try { w.destroy(); } catch (e) { /* そのまま */ } delete L3.widgets[k]; }
+    });
+    L3.widgets[ID] = {
+      kind: 'annotator',
+      mode: mode,
+      el: root,
+      destroy: destroy,
+      ready: ready,
+      getState: getState,
+      setState: function (o) {
+        if (mode === 'view') { if (o && o.frame != null) go(Number(o.frame)); return; }
+        loadState(o); undo = []; selAI = null; pinned = null;
+        if (mode === 'pick' && S.index != null) go(S.index);
+        afterEdit(); saver.touch();
+      },
+      flush: function () { return saver.flush(); },
+      // 以下はテストと確認のためのもの
+      goto: function (f) { go(f); return settle(); },
+      frame: function () { return shown; },
+      playing: function () { return playing; },
+      play: function () { startPlay(); },
+      stop: function () { stopPlay(false); return settle(); },
+      flags: function () { return clone(flags); },
+      distance: function () { const d = {}; if (mode === 'tracks') roles.forEach(r => { d[r] = distanceOf(r); }); return d; },
+      select: function (role) { if (mode === 'tracks' && roles.indexOf(role) >= 0) { selRole = role; selAI = null; refreshUI(); draw(); } },
+      layers: function (o) { if (o) { Object.keys(o).forEach(k => { if (k in layer) layer[k] = !!o[k]; }); refreshUI(); draw(); } return clone(layer); },
+      frameImage: function (w) { const c = document.createElement('canvas'); c.width = w || 320; c.height = Math.round(c.width * H / W); c.getContext('2d').drawImage(frameCv, 0, 0, c.width, c.height); return c.toDataURL('image/png'); },
+      viewScale: function () { return scale; },
+      labels: function () { return drawn.slice(); },
+      selected: function () { return { role: selRole, ai: selAI }; },
+      usesFrameCallback: function () { return useVFC; },
+    };
+  }
+})();
+</script>
