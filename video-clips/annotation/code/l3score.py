@@ -3,16 +3,16 @@ M1 選手：IoU 0.5 以上で正解の枠と 1 対 1 に対応づけ（IoU の�
   検出 = F1（見つけた数と余分の少なさ），位置 = 対応した枠の IoU の平均，チーム = 対応した枠でチームが合っている割合．
   囲み方が 2 通りある人（足をふくめるかどうかなど）は，正解の枠も 2 つ以上あり，いちばんよく重なる枠とくらべる．
   正解にない枠でも，「かいてもかかなくてもよい人」と IoU 0.3 以上，または「かいてもかかなくてもよい範囲」に中心がある枠は数えない．
-M2 球：位置 = 球が見える ◆ で「見える」にして 25 px 以内，見える/見えない = 合っている割合，持っている人 = 合っている割合．
-M3 動作（A 見せた動作・B 実際に行った動作・R 相手の反応）：時間の重なり（tIoU）0.5 以上を「見つけた」とする（M1 の枠と同じ「半分以上」）．
-  正解の始まりと終わりには幅がある（s0〜s1，e0〜e1）．答えにいちばん近い区間とくらべるので，幅の中なら満点．
-  対応づけは 1 対 1 で，tIoU の大きい順．まず同じ種類どうし，残ったものは種類がちがってもよい．
-  種類 = 正解の動作のうち，種類と「だれ」がどちらも合っている割合，時間 = 正解の動作ごとの tIoU の平均（見つけていないものは 0），
-  見落とし・余分のなさ = F1．「採点しない間」（ignore）に真ん中の時刻がある動作は，余分に数えない．"""
+M2 シャトル：1 フレームずつ，丸が正しいか．シャトルの像（線分）から 12 px 以内，画面の外のフレームは丸がなければ正しい．
+  シャトルの位置 = 正しいフレームの割合，つながった軌跡 = 打球（打ってから，次に打つまで）のうち，全部のフレームが正しいものの割合．
+M3 テニス（1 つの Round が 100 点）：Hit 30 点と Bounce 30 点 = それぞれ，前後 3 フレームまでを同じとみなして 1 対 1 に対応づけた F1 × 30，
+  最後の落下地点 20 点 = 正解から 15 px 以内（30 px 以内なら 10 点），得点者 20 点 = 合っていれば．採点した Round の平均が，Mission の点数．"""
 
 import math
 
-POS_R = 25
+R_M2 = 12                                   # M2：正解の像（線分）から何ピクセルまでを正しいとするか
+TOL_M3, LAND_IN, LAND_OUT = 3, 15, 30       # M3：時間（フレーム）と，落下地点（ピクセル）の許す幅
+FULL = {"hit": 30, "bounce": 30, "land": 20, "win": 20}
 
 
 def _r1(x):
@@ -110,92 +110,56 @@ def score_m1(gt, ans):
     }
 
 
-def _d2(dx, dy):
-    return dx * dx + dy * dy
+def seg_ok(g, a):
+    """点 a が，線分 g = [x1, y1, x2, y2] から R_M2 以内か"""
+    dx, dy = g[2] - g[0], g[3] - g[1]
+    n = dx * dx + dy * dy
+    t = max(0, min(1, ((a[0] - g[0]) * dx + (a[1] - g[1]) * dy) / n)) if n > 0 else 0
+    ex, ey = a[0] - g[0] - t * dx, a[1] - g[1] - t * dy
+    return ex * ex + ey * ey <= R_M2 * R_M2
 
 
-def own_ok(g, a):
-    """M2 の持っている人．a = "none" / "unknown" / [x, y] / None"""
-    for o in g["own"]:
-        if isinstance(o, str):
-            if a == o:
-                return True
-        elif isinstance(a, (list, tuple)) and len(a) == 2:
-            x, y = a
-            if not (o[0] <= x <= o[2] and o[1] <= y <= o[3]):
-                continue
-            d0 = _d2((o[0] + o[2]) / 2 - x, (o[1] + o[3]) / 2 - y)
-            if all(not (b[0] <= x <= b[2] and b[1] <= y <= b[3]) or _d2((b[0] + b[2]) / 2 - x, (b[1] + b[3]) / 2 - y) >= d0
-                   for b in g["distract"]):
-                return True
-    return False
+def ok_m2(gt, xy):
+    """フレームごとに True（正しい）/ False / None（採点しない）"""
+    out = []
+    for i, g in enumerate(gt["seg"]):
+        a = (xy[i] if i < len(xy) else None) or None
+        out.append(None if g == "ign" else a is None if g is None else a is not None and seg_ok(g, a))
+    return out
 
 
-def score_m2(gt, ans):
-    """gt = [{"f","vis","xy","own","distract"}]，ans = {"15": {"vis": True, "xy": [x, y], "own": ...}, ...}"""
-    pn = pd = vn = vd = on = od = 0
-    for g in gt:
-        a = ans.get(str(g["f"])) or {}
-        if g["vis"] is not None:
-            vd += 1
-            vn += a.get("vis") is g["vis"]
-        if g["vis"] is True:
-            pd += 1
-            xy = a.get("xy")
-            if a.get("vis") is True and xy and (xy[0] - g["xy"][0]) * (xy[0] - g["xy"][0]) + (xy[1] - g["xy"][1]) * (xy[1] - g["xy"][1]) <= POS_R * POS_R:
-                pn += 1
-        od += 1
-        on += own_ok(g, a.get("own"))
-    return {"pos": _pct(pn, pd), "vis": _pct(vn, vd), "own": _pct(on, od),
-            "n": {"pos": [pn, pd], "vis": [vn, vd], "own": [on, od]}}
+def score_m2(gt, xy):
+    """gt = {"seg": [[x1,y1,x2,y2] / None / "ign", ...], "shots": [[始まり, 終わり], ...]}，xy = [[x, y] / None, ...]（全部のフレーム）"""
+    ok = ok_m2(gt, xy)
+    used = [o for o in ok if o is not None]
+    good = [all(o is not False for o in ok[a:b + 1]) for a, b in gt["shots"]]
+    return {"pos": _pct(sum(used), len(used)), "shots": _pct(sum(good), len(good)), "n": {"pos": [sum(used), len(used)], "shots": [sum(good), len(good)]}}
 
 
-def tiou(a, b):
-    i = max(0.0, min(a[1], b[1]) - max(a[0], b[0]))
-    u = max(a[1], b[1]) - min(a[0], b[0])
-    return i / u if u > 0 else 0.0
+def _ev(G, A, c, full):
+    g, a = [e for e in G if e["c"] == c], [e for e in A if e.get("c") == c]
+    pairs = [(-abs(x["f"] - y["f"]), i, j) for i, x in enumerate(g) for j, y in enumerate(a) if abs(x["f"] - y["f"]) <= TOL_M3]
+    n = len(g) + len(a)
+    return _r1(full * 2 * len(_greedy(pairs)) / n) if n else 0.0
 
 
-TIOU_M3 = 0.5
-
-
-def near(g, a):
-    """正解の幅の中で，答えにいちばん近い区間"""
-    return min(max(a["s"], g["s0"]), g["s1"]), min(max(a["e"], g["e0"]), g["e1"])
-
-
-def match_m3(all_g, A):
-    """1 つの映像 → (正解の動作, 対応 [(gi, ai, tIoU)], 余分の数)"""
-    G = [g for g in all_g if not g.get("ignore")]
-    ign = [g for g in all_g if g.get("ignore")]
-    pairs = []
-    for gi, g in enumerate(G):
-        for ai, a in enumerate(A):
-            v = tiou(near(g, a), (a["s"], a["e"]))
-            if v >= TIOU_M3:
-                pairs.append((v, gi, ai))
-    m = _greedy([p for p in pairs if A[p[2]].get("c") == G[p[1]]["c"]])                 # まず，同じ種類どうし
-    ug, ua = {x[0] for x in m}, {x[1] for x in m}
-    m += _greedy([p for p in pairs if p[1] not in ug and p[2] not in ua])                # 残りは，種類がちがってもよい
-    used = {x[1] for x in m}
-    fp = 0
-    for ai, a in enumerate(A):
-        mid = (a["s"] + a["e"]) / 2
-        if ai not in used and not any(g["s"] <= mid <= g["e"] for g in ign):
-            fp += 1
-    return G, m, fp
+def score_round(g, a):
+    """1 つの Round．{"ev": [{"f", "c"}], "land": {"f", "xy"} / None, "win": "near" / "far" / "unk" / None}"""
+    ev = [e for e in a.get("ev") or [] if e["f"] <= g["land"]["f"] + TOL_M3]      # 最後の落下地点のあとの印は，数えない（ポイントのあとも，ボールははずむので）
+    out = {"hit": _ev(g["ev"], ev, "H", FULL["hit"]), "bounce": _ev(g["ev"], ev, "B", FULL["bounce"]), "land": 0, "win": FULL["win"] if a.get("win") == g["win"] else 0}
+    land = a.get("land")
+    if land and land.get("xy"):
+        dx, dy = land["xy"][0] - g["land"]["xy"][0], land["xy"][1] - g["land"]["xy"][1]
+        q = dx * dx + dy * dy
+        out["land"] = FULL["land"] if q <= LAND_IN * LAND_IN else FULL["land"] / 2 if q <= LAND_OUT * LAND_OUT else 0
+    out["total"] = _r1(out["hit"] + out["bounce"] + out["land"] + out["win"])
+    return out
 
 
 def score_m3(gt, ans):
-    """gt = {"clip": [{"s","s0","s1","e","e0","e1","p","c"} または {"s","e","ignore": True}]}，ans = {"clip": [{"s","e","p","c", ...}]}"""
-    tp = fp = n = cls_ok = 0
-    ts = []
-    for clip, all_g in gt.items():
-        A = ans.get(clip) or []
-        G, m, f = match_m3(all_g, A)
-        for gi, ai, v in m:
-            tp += 1; ts.append(v)
-            cls_ok += A[ai].get("c") == G[gi]["c"] and str(A[ai].get("p") or "").strip() == G[gi]["p"]
-        n += len(G); fp += f
-    return {"cls": _pct(cls_ok, n), "time": _r1(100.0 * _sum(ts) / n) if n else 0.0,
-            "det": _pct(2 * tp, tp + fp + n), "n": {"tp": tp, "fp": fp, "fn": n - tp}}
+    """gt = {"r1": {...}, ...}，ans = 採点する Round だけを入れた {"r1": {...}}"""
+    rounds = {k: score_round(gt[k], ans[k]) for k in gt if ans.get(k)}
+    out = {"rounds": rounds}
+    for m in ("hit", "bounce", "land", "win", "total"):
+        out[m] = mean(r[m] for r in rounds.values())
+    return out

@@ -2,11 +2,11 @@
 """L3「スポーツ AI アノテーション：AI の分析結果をもっと正確にできる？」（先生が用意したコード）．
 
 - Mission 1 選手（ラグビー）：AI = YOLO11n（人を見つける）＋ 胴の色でチーム分け．生徒は，選手全員の枠とチームの色を直す（ID は使わない）．
-- Mission 2 球（ラグビー）：AI = YOLO11x の「sports ball」（球を見つける）＋「球にいちばん近い人が持っている」（見えないときは 1 秒まで前の人）．
-- Mission 3 動作（サッカー・バスケットボール・バドミントンのフェイント）：AI = Qwen3-VL-8B（映像を見て文章で答える AI）に，
-  A 見せた動作・B 実際に行った動作・R 相手の反応の，時間と「だれ」を答えさせたもの（1 秒に 4 フレームの画像をわたした）．
+- Mission 2 ボール（バドミントン）：AI = TrackNet（シャトルを追う AI．L2 と同じもの）．生徒は，まちがったフレームでシャトルをクリックして，全部のフレームがつながった軌跡を完成させる．
+- Mission 3 動作（テニス，3 つの Round）：AI = WASB（ボールを追う AI）の軌跡に，かんたんなルール（向きが急に変わったところ）を使って出した Hit（打つ）と Bounce（地面につく）．
+  得点者は Qwen3-VL-8B（映像を見て文章で答える AI）の答え．生徒は，時間と種類を直し，最後の落下地点と得点者をつけて，マンガの効果がついた映像を完成させる．
 - AI の結果はどれも本物（この素材で実際に動かした結果）で，まちがいも本物．
-- 正解データ（採点に使う）：AI アシスタント（Claude）が映像を 1 フレームずつ見て作ったもの．
+- 正解データ（採点に使う）：AI アシスタント（Claude）が映像を 1 フレームずつ見て作ったもの．Mission 3 の Hit と Bounce は，研究用のデータセット（E2E-Spot）で人がつけた時間を，映像で確かめて直したもの．
 - 生徒が直した結果は，編集画面（widgets/annotate.html）から Python に届き，Google ドライブの JSON に自動で保存する（マイドライブ/sports-analytics-intro/L3_annotation.json）．
   次にノートブックを開いて setup() を実行すると，その JSON を読みこみ，前回のつづきから直せる．
 - 点数は編集画面の「採点する」を押したときだけ新しくなる（計算は l3score.py．編集画面の JavaScript も同じ計算）．"""
@@ -24,7 +24,8 @@ from IPython.display import HTML, display
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 RUGBY = os.path.join(ROOT, "rugby")
-FEINT = os.path.join(ROOT, "feint")
+BADMINTON = os.path.join(ROOT, "badminton")
+TENNIS = os.path.join(ROOT, "tennis")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import l3score as SC  # noqa: E402
@@ -35,25 +36,19 @@ DRIVE_DIR = DRIVE_ROOT + "/MyDrive/sports-analytics-intro"
 SAVE_NAME = "L3_annotation.json"
 SAVE = {"path": None, "drive": False, "error": None}
 
-META_R, GT1, GT2, AI1, AI2, GT3, AI3 = {}, {}, [], {}, {}, {}, {}
+META_R, GT1, AI1 = {}, {}, {}                                  # Mission 1（ラグビー）
+META_B, GT2, AI2 = {}, {}, {}                                  # Mission 2（バドミントン）
+META_T, GT3, AI3, FX3 = {}, {}, {}, {}                         # Mission 3（テニス）．FX3 = マンガの効果の場所（ボール，2 人の選手，カメラの動き）
 WORK = {}                         # 生徒が直した結果（m1，m2，m3）
 
 GREEN, RED, GREY = "#1B7F4B", "#B3261E", "#5F6368"
 FONT = "font-family:Inter,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic UI','Yu Gothic',Meiryo,system-ui,sans-serif"
 PAPER = "background:#fff; color:#202124; border-radius:10px; padding:8px 16px; margin:6px 0; box-sizing:border-box"
 
-CLASSES = [                       # Mission 3 の種類．L1 の授業スライド（フェイント：A を見せて，B を行う）と同じ言葉
-    {"key": "A", "ja": "見せた動作（ふり）", "color": "#B5540B", "react": False,
-     "how": "相手をだますために見せた動き．", "from": "ふりを始めたとき", "to": "ふりをやめて，ちがう動きに変わるとき"},
-    {"key": "B", "ja": "実際に行った動作", "color": "#137333", "react": False,
-     "how": "ふりのあとに，本当にした動き．", "from": "本当の動きを始めたとき", "to": "その動きが終わったとき"},
-    {"key": "R", "ja": "相手の反応", "color": "#1A5FB4", "react": True,
-     "how": "だまされた相手の動き．", "from": "つられて動きはじめたとき", "to": "止まる・たおれる・追いかけ直すとき"},
-]
 NAMES = {
     "m1": ("Mission 1　選手", [("det", "選手を見つけた"), ("pos", "枠の位置"), ("team", "チームの色")]),
-    "m2": ("Mission 2　球", [("pos", "球の位置"), ("vis", "見える・見えない"), ("own", "持っている人")]),
-    "m3": ("Mission 3　動作", [("cls", "種類と，だれ"), ("time", "時間"), ("det", "見のがし・余分なし")]),
+    "m2": ("Mission 2　ボール", [("pos", "シャトルの位置"), ("shots", "つながった軌跡")]),
+    "m3": ("Mission 3　動作", [("hit", "Hit（30 点）"), ("bounce", "Bounce（30 点）"), ("land", "最後の落下地点（20 点）"), ("win", "得点者（20 点）")]),
 }
 
 
@@ -226,7 +221,7 @@ def _receive(s):
     return {"ok": True, "safe": bool(ok and SAVE["drive"]), "msg": msg}     # safe = Google ドライブに入った（False なら，編集画面が「⬇ 保存」を出す）
 
 
-MEDIA_FILES = ("rugby/rugby.mp4", "feint/soccer.mp4", "feint/basket1.mp4", "feint/basket2.mp4", "feint/badminton.mp4")
+MEDIA_FILES = ("rugby/rugby.mp4", "badminton/rally.mp4", "tennis/r1.mp4", "tennis/r2.mp4", "tennis/r3.mp4")
 CHUNK = 3 * 2 ** 18                                    # 768 KB ずつ（3 の倍数なので，base64 の区切りがきれい）
 
 
@@ -294,6 +289,41 @@ def reset(key=None):
     _say("info", "AI の結果にもどしました．Mission のセルをもう一度実行しよう．")
 
 
+def _rescore():
+    """前に「採点する」を押したときの点を，今の正解データで計算し直す（正解データや採点のしかたを直したあとに，前の点が残らないように）"""
+    for k in NAMES:
+        if not isinstance(WORK.get(k), dict):                       # まだない，または，こわれている
+            WORK.pop(k, None)
+            continue
+        sc = WORK[k].get("scored")
+        if not sc:
+            continue
+        try:
+            if k == "m1":
+                sc["state"] = {**ai_answer(k), **sc["state"]}      # 前の結果にないフレームは，AI の答えのまま（編集画面と同じ）
+            sc["score"] = score(k, sc["state"])
+        except Exception:                                           # 読めない結果は，まだ採点していないことにする
+            del WORK[k]["scored"]
+
+
+OLD = {"m2": "ball", "m3": "events"}                   # 前の版（ラグビーの球，フェイント）の結果にある項目
+
+
+def _set_aside_old():
+    """前の版の Mission 2・3 の結果は，いまの課題には使えない．消さずに別のファイルに移してから，はじめからにする"""
+    old = {k: WORK[k] for k, key in OLD.items() if isinstance(WORK.get(k), dict) and key in WORK[k]}
+    if not old:
+        return
+    name = "L3_annotation_old_" + time.strftime("%Y%m%d_%H%M%S") + ".json"
+    try:
+        with open(os.path.join(os.path.dirname(SAVE["path"]), name), "w", encoding="utf-8") as f:
+            json.dump(old, f, ensure_ascii=False)
+    except Exception as e:                              # 残せなかったときは，そのまま（次の保存で .bak に残る）
+        SAVE["error"] = str(e)
+    for k in old:
+        del WORK[k]
+
+
 # ───────────────────────────── 準備 ─────────────────────────────
 def _load(path):
     return json.load(open(path, encoding="utf-8"))
@@ -304,13 +334,10 @@ def setup(base=None, drive=True, quiet=False):
     base：課程のリポジトリの URL（.../video-clips/annotation）．Colab では，編集画面は映像をそこから読む（ノートブックが重くならないように）．
     環境変数 L3_LOCAL があるとき（先生の手元）は，映像を編集画面に埋めこむ"""
     MEDIA["base"] = None if (not base or os.environ.get("L3_LOCAL")) else _raw(base)
-    META_R.clear(); META_R.update(_load(os.path.join(RUGBY, "meta.json")))
-    GT1.clear(); GT1.update(_load(os.path.join(RUGBY, "gt_m1.json")))
-    GT2[:] = _load(os.path.join(RUGBY, "gt_m2.json"))
-    AI1.clear(); AI1.update(_load(os.path.join(RUGBY, "ai_m1.json")))
-    AI2.clear(); AI2.update(_load(os.path.join(RUGBY, "ai_m2.json")))
-    GT3.clear(); GT3.update(_load(os.path.join(FEINT, "gt_m3.json")))
-    AI3.clear(); AI3.update(_load(os.path.join(FEINT, "ai_m3.json")))
+    for box, *path in ((META_R, RUGBY, "meta.json"), (GT1, RUGBY, "gt_m1.json"), (AI1, RUGBY, "ai_m1.json"),
+                       (META_B, BADMINTON, "meta.json"), (GT2, BADMINTON, "gt_m2.json"), (AI2, BADMINTON, "ai_m2.json"),
+                       (META_T, TENNIS, "meta.json"), (GT3, TENNIS, "gt_m3.json"), (AI3, TENNIS, "ai_m3.json"), (FX3, TENNIS, "fx_m3.json")):
+        box.clear(); box.update(_load(os.path.join(*path)))
     unsaved = {k: v for k, v in WORK.items() if k in NAMES} if SAVE["error"] and SAVE["path"] else {}      # ファイルに書けなかった結果は，メモリにしかない
     SAVE["error"] = None
     p = _connect_drive(mount=drive)
@@ -332,6 +359,8 @@ def setup(base=None, drive=True, quiet=False):
     _register()
     _font()
     _sync()
+    _set_aside_old()
+    _rescore()
     if quiet:
         return
     if SAVE["drive"]:
@@ -371,8 +400,7 @@ def _widget(data, media):
     for key, value in (("__ID__", uuid.uuid4().hex[:8]), ("__MEDIA__", json.dumps(media)),
                        ("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))):
         html = html.replace(key, value)
-    display(HTML(html))
-    return html
+    display(HTML(html))                                 # 何も返さない（返すと，セルの下に HTML の文字がそのまま出てしまう）
 
 
 def _need_setup():
@@ -389,37 +417,36 @@ def mission1_data():
 
 def mission2_data():
     _need_setup()
-    return dict(mode="ball", title="Mission 2　球の場所と，持っている人を直そう", size=META_R["size"], fps=META_R["fps"],
-                n_frames=META_R["n_frames"], keys=META_R["keys_m2"], ai={"ball": AI2["frames"], "players": AI1["frames"]}, gt=GT2,
-                state=WORK.get("m2"), save_key="m2", where=_where())
+    return dict(mode="track", title="Mission 2　シャトルを追って，軌跡を完成させよう", size=META_B["size"], fps=META_B["fps"],
+                n_frames=META_B["n_frames"], ai={"xy": AI2["xy"]}, gt=GT2, state=WORK.get("m2"), save_key="m2", where=_where())
 
 
 def mission3_data():
     _need_setup()
-    return dict(mode="actions", title="Mission 3　フェイントが，いつ起きたかをつけよう", size=GT3["size"], clips=GT3["clips"],
-                ai={"clips": AI3["clips"]}, gt=GT3["gt"], classes=CLASSES, state=WORK.get("m3"), save_key="m3", where=_where())
+    return dict(mode="manga", title="Mission 3　テニスの試合をマンガにしよう！", size=META_T["size"], clips=META_T["clips"], ai=AI3["rounds"],
+                gt=GT3["rounds"], fx=FX3["rounds"], state=WORK.get("m3"), save_key="m3", where=_where())
 
 
 def mission1():
     """Mission 1：選手の枠とチームの色を直す画面"""
     _sync()
     names = {"video": "rugby/rugby.mp4"}
-    return _widget(dict(mission1_data(), media_names=names), _media(names))
+    _widget(dict(mission1_data(), media_names=names), _media(names))
 
 
 def mission2():
-    """Mission 2：球の位置・見える/見えない・持っている人を直す画面"""
+    """Mission 2：シャトルの位置を 1 フレームずつ直して，軌跡を完成させる画面"""
     _sync()
-    names = {"video": "rugby/rugby.mp4"}
-    return _widget(dict(mission2_data(), media_names=names), _media(names))
+    names = {"video": "badminton/rally.mp4"}
+    _widget(dict(mission2_data(), media_names=names), _media(names))
 
 
 def mission3():
-    """Mission 3：フェイントの時間軸（A・B・R）を直す画面"""
+    """Mission 3：テニスの Hit・Bounce・落下地点・得点者を直して，マンガの効果をつける画面"""
     _sync()
     d = mission3_data()
-    names = {c["key"]: "feint/" + c["key"] + ".mp4" for c in d["clips"]}
-    return _widget(dict(d, media_names=names), _media(names))
+    names = {c["key"]: "tennis/" + c["key"] + ".mp4" for c in d["clips"]}
+    _widget(dict(d, media_names=names), _media(names))
 
 
 # ───────────────────────────── 採点（Python） ─────────────────────────────
@@ -429,18 +456,8 @@ def ai_answer(key):
     if key == "m1":
         return {str(k): [[b[0], b[1], b[2], b[3], str(b[4]), b[5]] for b in AI1["frames"][k]] for k in META_R["keys_m1"]}
     if key == "m2":
-        out = {}
-        for f in META_R["keys_m2"]:
-            o = AI2["frames"][f]
-            own = o.get("own")
-            if own is None:
-                own = "unknown"
-            elif own not in ("none", "unknown"):
-                p = next((b for b in AI1["frames"][f] if str(b[4]) == str(own)), None)
-                own = [(p[0] + p[2]) / 2, (p[1] + p[3]) / 2] if p else "unknown"
-            out[str(f)] = {"vis": o.get("b") is not None, "xy": [o["b"][0], o["b"][1]] if o.get("b") else None, "own": own}
-        return out
-    return {c: [dict(e) for e in evs] for c, evs in AI3["clips"].items()}
+        return [list(p) if p else None for p in AI2["xy"]]
+    return {k: {"ev": [dict(e) for e in r["ev"]], "land": r["land"], "win": r["win"]} for k, r in AI3["rounds"].items()}
 
 
 def score(key, ans):
@@ -449,11 +466,48 @@ def score(key, ans):
         return SC.score_m1(GT1, ans)
     if key == "m2":
         return SC.score_m2(GT2, ans)
-    return SC.score_m3(GT3["gt"], ans)
+    return SC.score_m3(GT3["rounds"], ans)
 
 
 def _mean(sc, key):
-    return SC.mean(sc[k] for k, _ in NAMES[key][1])
+    """Mission の点数（Mission 3 は，採点した Round の平均）"""
+    return sc["total"] if key == "m3" else SC.mean(sc[k] for k, _ in NAMES[key][1])
+
+
+def _lines(xy):
+    """丸がないフレームで切った，線のかたまり"""
+    out = [[]]
+    for p in xy:
+        if p:
+            out[-1].append(p)
+        elif out[-1]:
+            out.append([])
+    return [q for q in out if q]
+
+
+def _show_track(mine):
+    """Mission 2 の軌跡を，AI（直す前）と あなた（直した後）で並べて見せる"""
+    import cv2
+    import matplotlib.pyplot as plt
+    cap = cv2.VideoCapture(os.path.join(BADMINTON, "rally.mp4"))
+    ok, im = cap.read()
+    cap.release()
+    if not ok:
+        return
+    fig, axs = plt.subplots(1, 2, figsize=(13, 3.95))
+    for ax, xy, name, col in ((axs[0], ai_answer("m2"), "AI（直す前）", "#FFD400"), (axs[1], mine, "あなた（直した後）", "#00E676")):
+        ax.imshow((im[:, :, ::-1] * 0.5).astype("uint8"))
+        for q in _lines(xy):
+            ax.plot([p[0] for p in q], [p[1] for p in q], color=col, lw=1.8, solid_joinstyle="round")
+        ax.set_xlim(0, META_B["size"][0]); ax.set_ylim(META_B["size"][1], 0); ax.axis("off"); ax.set_title(name, fontsize=15)
+    fig.subplots_adjust(left=0, right=1, top=0.9, bottom=0, wspace=0.03)
+    _show(f'<img src="{_png(fig)}" style="max-width:100%">')
+
+
+def _late(key, w, sc):
+    """採点のあとに，答えが変わったか"""
+    now = {"m1": w.get("boxes"), "m2": w.get("xy"), "m3": {k: v for k, v in (w.get("rounds") or {}).items() if k in sc["state"]}}[key]
+    return now != sc["state"]
 
 
 def report():
@@ -463,12 +517,18 @@ def report():
     rows, detail, bars, notes, odd = [], [], [], [], []
     for key in ("m1", "m2", "m3"):
         title, metrics = NAMES[key]
-        ai = score(key, ai_answer(key))
         w = WORK.get(key) or {}
         sc = w.get("scored")
+        full = ai_answer(key)
+        if key == "m3" and sc and sc.get("state"):                  # 採点した Round だけをくらべる
+            done = [k for k in full if k in sc["state"]]
+            if len(done) < len(full):
+                notes.append(f"{title}：" + "，".join(f"Round {list(full).index(k) + 1}" for k in done) + " だけの点数です")
+            full = {k: full[k] for k in done}
+        ai = score(key, full)
         mine = score(key, sc["state"]) if sc and sc.get("state") is not None else None
         if mine and sc.get("score"):
-            if any(abs(float(sc["score"].get(k, -1)) - mine[k]) > 0.05 for k, _ in metrics):
+            if any(abs(float(sc["score"].get(k, -1)) - mine[k]) > 0.05 for k, _ in metrics):          # 編集画面（JavaScript）の点と同じはず
                 odd.append(title)
         a_m = _mean(ai, key)
         if mine is None:
@@ -478,7 +538,7 @@ def report():
             d = SC._r1(m_m - a_m)
             col = GREEN if d > 0 else RED if d < 0 else GREY
             rows.append([title, f"{a_m:.1f}", f"<b>{m_m:.1f}</b>", f'<b style="color:{col}">{"+" if d > 0 else ""}{d:.1f}</b>'])
-            if w.get("n_edits", 0) > sc.get("at", 0):
+            if w.get("n_edits", 0) > sc.get("at", 0) and _late(key, w, sc):
                 notes.append(f"{title}：採点のあとに直したところは，入っていません")
         bars.append((title.replace("　", "\n"), a_m, None if mine is None else _mean(mine, key)))
         for k, name in metrics:
@@ -503,4 +563,10 @@ def report():
         _show(f'<img src="{_png(fig)}" style="max-width:100%">')
     except Exception:
         pass
+    w = (WORK.get("m2") or {}).get("scored")
+    if w and w.get("state"):
+        try:
+            _show_track(w["state"])
+        except Exception:
+            pass
     _show(_table(["", "項目", "AI", "あなた", "差"], detail))

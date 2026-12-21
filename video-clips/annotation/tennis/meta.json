@@ -1,0 +1,42 @@
+{
+ "title": "US Open 2015 Men's Final: Roger Federer vs Novak Djokovic",
+ "url": "https://www.youtube.com/watch?v=634UMLDrVzc",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30,
+ "source_fps": 29.97,
+ "clips": [
+  {
+   "key": "r1",
+   "title": "Round 1　★",
+   "n_frames": 272,
+   "fps": 30,
+   "seconds": [
+    6830.7,
+    6839.8
+   ]
+  },
+  {
+   "key": "r2",
+   "title": "Round 2　★★",
+   "n_frames": 272,
+   "fps": 30,
+   "seconds": [
+    127.2,
+    136.3
+   ]
+  },
+  {
+   "key": "r3",
+   "title": "Round 3　★★★",
+   "n_frames": 318,
+   "fps": 30,
+   "seconds": [
+    5146.2,
+    5156.8
+   ]
+  }
+ ]
+}
