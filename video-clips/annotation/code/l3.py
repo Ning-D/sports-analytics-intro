@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """L3「スポーツ AI アノテーション：AI の分析結果をもっと正確にできる？」（先生が用意したコード）．
 
-- Mission 1 選手（ラグビー）：AI = YOLO11n（人を見つける）＋ ByteTrack（フレームをまたいで同じ人に同じ番号）＋ 胴の色でチーム分け．
+- Mission 1 選手（ラグビー）：AI = YOLO11n（人を見つける）＋ 胴の色でチーム分け．生徒は，選手全員の枠とチームの色を直す（ID は使わない）．
 - Mission 2 球（ラグビー）：AI = YOLO11x の「sports ball」（球を見つける）＋「球にいちばん近い人が持っている」（見えないときは 1 秒まで前の人）．
 - Mission 3 動作（サッカー・バスケットボール・バドミントンのフェイント）：AI = Qwen3-VL-8B（映像を見て文章で答える AI）に，
   A 見せた動作・B 実際に行った動作・R 相手の反応の，時間と「だれ」を答えさせたもの（1 秒に 4 フレームの画像をわたした）．
@@ -51,9 +51,9 @@ CLASSES = [                       # Mission 3 の種類．L1 の授業スライ�
      "how": "だまされた相手の動き．", "from": "つられて動きはじめたとき", "to": "止まる・たおれる・追いかけ直すとき"},
 ]
 NAMES = {
-    "m1": ("Mission 1　選手", [("det", "選手の検出"), ("pos", "位置の正確さ"), ("id", "ID の正確さ"), ("team", "チームの正確さ")]),
+    "m1": ("Mission 1　選手", [("det", "選手を見つけた"), ("pos", "枠の位置"), ("team", "チームの色")]),
     "m2": ("Mission 2　球", [("pos", "球の位置"), ("vis", "見える・見えない"), ("own", "持っている人")]),
-    "m3": ("Mission 3　動作", [("cls", "動作の種類と，だれ"), ("time", "動作の時間"), ("det", "見落とし・余分のなさ")]),
+    "m3": ("Mission 3　動作", [("cls", "種類と，だれ"), ("time", "時間"), ("det", "見のがし・余分なし")]),
 }
 
 
@@ -188,16 +188,16 @@ def _merge_runtime(local):
             if b > 0:
                 left[k] = WORK[k]
             WORK[k] = d[k]
-            msgs.append(f"{NAMES[k][0]}：ドライブにつなぐ前に直した結果（{a} 回）を，Google ドライブに入れました")
+            msgs.append(f"{NAMES[k][0]}：つなぐ前に直した結果も，Google ドライブに入れました")
         elif a > 0:
             left[k] = d[k]
-            msgs.append(f"{NAMES[k][0]}：Google ドライブにあった結果（{b} 回）を使います")
+            msgs.append(f"{NAMES[k][0]}：Google ドライブにあった結果を使います")
     if left:
         name = "L3_annotation_" + time.strftime("%Y%m%d_%H%M%S") + ".json"
         try:
             with open(os.path.join(os.path.dirname(SAVE["path"]), name), "w", encoding="utf-8") as f:
                 json.dump(left, f, ensure_ascii=False)
-            msgs.append(f"使わなかった方の結果は，同じフォルダの {name} に残しました")
+            msgs.append(f"使わなかった結果は，{name} に残しました")
         except Exception as e:
             SAVE["error"] = str(e)
             return msgs                                 # 残せなかったときは，ランタイムの中のファイルもそのまま置いておく
@@ -208,9 +208,8 @@ def _merge_runtime(local):
 
 def _where():
     if SAVE["drive"]:
-        return "保存先：Google ドライブ（マイドライブ/sports-analytics-intro/" + SAVE_NAME + "）．直すたびに自動で保存します．次に開いたときも，ここから読みこみます．"
-    return ("保存先：このランタイムの中（" + SAVE_NAME + "）だけです．Google ドライブにつないでいないので，ランタイムが切れると消えます．"
-            "つなぐには，準備のセルをもう一度実行して「許可」してください（ここまでに直した結果も，いっしょに Google ドライブに入ります）．")
+        return "Google ドライブに自動で保存します．"
+    return "Google ドライブにつないでいません．接続が切れると，直した結果は消えます．"
 
 
 def _receive(s):
@@ -221,9 +220,9 @@ def _receive(s):
     if ok and SAVE["drive"]:
         msg = f"Google ドライブに保存しました（{t}）"
     elif ok:
-        msg = f"このランタイムの中にだけ保存しました（{t}）．接続が切れると消えます．「⬇ 保存」でファイルにも残しておこう．"
+        msg = "Google ドライブに入っていません．「⬇ 保存」でファイルに残そう．"
     else:
-        msg = f"ファイルに書けませんでした（{SAVE['error']}）．「⬇ 保存」でファイルに残しておこう．"
+        msg = f"保存できませんでした（{SAVE['error']}）．「⬇ 保存」でファイルに残そう．"
     return {"ok": True, "safe": bool(ok and SAVE["drive"]), "msg": msg}     # safe = Google ドライブに入った（False なら，編集画面が「⬇ 保存」を出す）
 
 
@@ -284,7 +283,7 @@ def _sync():
 def load_file():
     """編集画面の「⬇ 保存」で保存したファイル（l3_m1.json など）を，今すぐ読みこむ"""
     if not _sync():
-        _say("ng", "新しい l3_m….json が見つかりません．編集画面の「⬇ 保存」で保存したファイルを，左のファイル一覧（📁）に入れてから実行しよう．")
+        _say("ng", "新しい l3_m….json が見つかりません．左のファイル一覧（📁）に入れてから実行しよう．")
 
 
 def reset(key=None):
@@ -336,17 +335,13 @@ def setup(base=None, drive=True, quiet=False):
     if quiet:
         return
     if SAVE["drive"]:
-        _say("ok", "Google ドライブにつなぎました．直した結果は <b>マイドライブ/sports-analytics-intro/" + SAVE_NAME + "</b> に自動で保存されます．")
+        _say("ok", "準備ができました．直した結果は，Google ドライブ（<b>マイドライブ/sports-analytics-intro</b>）に自動で保存されます．"
+             + ("<br>前回のつづきから始まります．" if got and any(k in WORK for k in NAMES) else ""))
     else:
-        _say("ng", "Google ドライブにつないでいません．直した結果はこのランタイムの中にだけ保存され，ランタイムが切れると消えます．"
+        _say("ng", "Google ドライブにつないでいません．もう一度このセルを実行して，「許可」しよう．<br>つながないと，接続が切れたときに，直した結果が消えます．"
              + ("（" + SAVE["error"] + "）" if SAVE["error"] else ""))
     if moved:
-        _say("ok", "．<br>".join(moved) + "．")
-    if got or moved:
-        done = [NAMES[k][0] for k in ("m1", "m2", "m3") if k in WORK]
-        _say("info", f"前回のつづきを読みこみました（{WORK.get('updated', '')} に保存）："
-             + ("，".join(done) if done else "まだ直したところはありません") + "．編集画面はそのつづきから始まります．")
-    print(f"準備ができました（ラグビー {META_R['n_frames'] / META_R['fps']:.0f} 秒，フェイント {len(GT3['clips'])} クリップ）")
+        _say("info", "．<br>".join(moved) + "．")
 
 
 # ───────────────────────────── 編集画面 ─────────────────────────────
@@ -387,26 +382,26 @@ def _need_setup():
 
 def mission1_data():
     _need_setup()
-    return dict(mode="players", title="Mission 1　選手：混戦のあとでも，同じ人を見つけられる？", size=META_R["size"], fps=META_R["fps"],
+    return dict(mode="players", title="Mission 1　選手全員を，チームの色の枠でかこもう", size=META_R["size"], fps=META_R["fps"],
                 n_frames=META_R["n_frames"], keys=META_R["keys_m1"], ai={"frames": AI1["frames"]}, gt=GT1, state=WORK.get("m1"),
                 save_key="m1", where=_where())
 
 
 def mission2_data():
     _need_setup()
-    return dict(mode="ball", title="Mission 2　球：球が消えたあとも，どこにあるかわかる？", size=META_R["size"], fps=META_R["fps"],
+    return dict(mode="ball", title="Mission 2　球の場所と，持っている人を直そう", size=META_R["size"], fps=META_R["fps"],
                 n_frames=META_R["n_frames"], keys=META_R["keys_m2"], ai={"ball": AI2["frames"], "players": AI1["frames"]}, gt=GT2,
                 state=WORK.get("m2"), save_key="m2", where=_where())
 
 
 def mission3_data():
     _need_setup()
-    return dict(mode="actions", title="Mission 3　動作：AI はフェイントを見やぶれる？", size=GT3["size"], clips=GT3["clips"],
+    return dict(mode="actions", title="Mission 3　フェイントが，いつ起きたかをつけよう", size=GT3["size"], clips=GT3["clips"],
                 ai={"clips": AI3["clips"]}, gt=GT3["gt"], classes=CLASSES, state=WORK.get("m3"), save_key="m3", where=_where())
 
 
 def mission1():
-    """Mission 1：選手の枠・ID・チームを直す画面"""
+    """Mission 1：選手の枠とチームの色を直す画面"""
     _sync()
     names = {"video": "rugby/rugby.mp4"}
     return _widget(dict(mission1_data(), media_names=names), _media(names))
@@ -484,15 +479,13 @@ def report():
             col = GREEN if d > 0 else RED if d < 0 else GREY
             rows.append([title, f"{a_m:.1f}", f"<b>{m_m:.1f}</b>", f'<b style="color:{col}">{"+" if d > 0 else ""}{d:.1f}</b>'])
             if w.get("n_edits", 0) > sc.get("at", 0):
-                notes.append(f"{title}：採点のあとに直したところは入っていません（編集画面の「採点する」をもう一度押すと入ります）")
+                notes.append(f"{title}：採点のあとに直したところは，入っていません")
         bars.append((title.replace("　", "\n"), a_m, None if mine is None else _mean(mine, key)))
         for k, name in metrics:
             detail.append([title if k == metrics[0][0] else "", name, f"{ai[k]:.1f}", "—" if mine is None else f"{mine[k]:.1f}",
                            "" if mine is None else f'{"+" if mine[k] - ai[k] > 0 else ""}{SC._r1(mine[k] - ai[k]):.1f}'])
     _show(_table(["", "AI（直す前）", "あなた（直した後）", "差"], rows,
-                 "数字は 100 点満点．Mission の点数は，その Mission の項目の平均です．"
-                 + ("<br>" + "<br>".join(notes) if notes else "")
-                 + ("<br>（確認：" + "，".join(odd) + " は編集画面と Python の計算がちがいました．先生に知らせてください）" if odd else "")))
+                 "<br>".join(["100 点満点"] + notes + ([f"（{'，'.join(odd)}：編集画面と Python の計算がちがいます．先生に知らせてください）"] if odd else []))))
     try:
         import matplotlib.pyplot as plt
         fig, ax = plt.subplots(figsize=(7.2, 3.4))

@@ -1,9 +1,8 @@
 """L3 アノテーション：採点（ウィジェットの JavaScript と同じ計算．数字は 0〜100）．
-M1 選手：IoU 0.5 以上で正解の枠と 1 対 1 に対応づけ（IoU の大きい順）．
-  検出 = F1（見つけた数と余分の少なさ），位置 = 対応した枠の IoU の平均，チーム = 対応した枠でチームが合っている割合，
-  ID = 同じ選手を続く 2 つの ◆ フレームで同じ ID にできている割合（その ID がそのフレームで 1 つだけのとき）．
-  ID は，全角と半角，大文字と小文字のちがいを区別しない（「２４」と「24」は同じ）．
-  正解にない枠でも，「採点しない枠」と IoU 0.3 以上，または「採点しない範囲」に中心がある枠は数えない．
+M1 選手：IoU 0.5 以上で正解の枠と 1 対 1 に対応づけ（IoU の大きい順．まず同じチームどうし，残ったものはチームがちがってもよい）．
+  検出 = F1（見つけた数と余分の少なさ），位置 = 対応した枠の IoU の平均，チーム = 対応した枠でチームが合っている割合．
+  囲み方が 2 通りある人（足をふくめるかどうかなど）は，正解の枠も 2 つ以上あり，いちばんよく重なる枠とくらべる．
+  正解にない枠でも，「かいてもかかなくてもよい人」と IoU 0.3 以上，または「かいてもかかなくてもよい範囲」に中心がある枠は数えない．
 M2 球：位置 = 球が見える ◆ で「見える」にして 25 px 以内，見える/見えない = 合っている割合，持っている人 = 合っている割合．
 M3 動作（A 見せた動作・B 実際に行った動作・R 相手の反応）：時間の重なり（tIoU）0.5 以上を「見つけた」とする（M1 の枠と同じ「半分以上」）．
   正解の始まりと終わりには幅がある（s0〜s1，e0〜e1）．答えにいちばん近い区間とくらべるので，幅の中なら満点．
@@ -12,7 +11,6 @@ M3 動作（A 見せた動作・B 実際に行った動作・R 相手の反応�
   見落とし・余分のなさ = F1．「採点しない間」（ignore）に真ん中の時刻がある動作は，余分に数えない．"""
 
 import math
-import unicodedata
 
 POS_R = 25
 
@@ -47,11 +45,6 @@ def mean(xs):
     return _r1(_sum(xs) / len(xs)) if xs else 0.0
 
 
-def norm_id(x):
-    """ID の書き方をそろえる（全角 → 半角，小文字 → 大文字，前後の空白をとる）"""
-    return unicodedata.normalize("NFKC", "" if x is None else str(x)).strip().upper()
-
-
 def _greedy(pairs):
     """pairs: [(score, i, j)] → [(i, j, score)]（score の大きい順，同点は i, j の小さい順）"""
     pairs = sorted(pairs, key=lambda p: (-p[0], p[1], p[2]))
@@ -63,17 +56,27 @@ def _greedy(pairs):
     return out
 
 
+def best_iou(gb, sb):
+    """正解の人の枠（gb[6] = もう 1 つの囲み方）と，答えの枠の IoU（いちばん大きいもの）"""
+    v = iou(gb, sb)
+    for q in (gb[6] if len(gb) > 6 else []):
+        v = max(v, iou(q, sb))
+    return v
+
+
 def match_m1(g, boxes):
-    """1 フレーム．g = {"boxes": [[x1,y1,x2,y2,name,team]], "ign": [...], "regions": [...]}，boxes = [[x1,y1,x2,y2,id,team]]
+    """1 フレーム．g = {"boxes": [[x1,y1,x2,y2,name,team,[もう 1 つの囲み方…]]], "ign": [...], "regions": [...]}，boxes = [[x1,y1,x2,y2,(使わない),team]]
     → (対応 [(gi, si, iou)], 余分の数, 見落としの数)"""
     G = g["boxes"]
     pairs = []
     for gi, gb in enumerate(G):
         for si, sb in enumerate(boxes):
-            v = iou(gb, sb)
+            v = best_iou(gb, sb)
             if v >= 0.5:
                 pairs.append((v, gi, si))
-    m = _greedy(pairs)
+    m = _greedy([p for p in pairs if G[p[1]][5] == boxes[p[2]][5]])        # まず，同じチームどうし（両チームの人が重なっているとき，となりの人の枠と取りちがえないように）
+    ug, us = {gi for gi, _, _ in m}, {si for _, si, _ in m}
+    m += _greedy([p for p in pairs if p[1] not in ug and p[2] not in us])     # 残りは，チームがちがってもよい（「見つけた」が，色はまちがい）
     used = {si for _, si, _ in m}
     fp = 0
     for si, sb in enumerate(boxes):
@@ -89,41 +92,21 @@ def match_m1(g, boxes):
 
 
 def score_m1(gt, ans):
-    """gt = {"60": {...}, ...}，ans = {"60": [[x1,y1,x2,y2,id,team], ...], ...}"""
-    keys = sorted(gt, key=int)
-    tp = fp = fn = 0
-    ious, team_ok, owner = [], 0, {}
-    for k in keys:
+    """gt = {"120": {...}, ...}，ans = {"120": [[x1,y1,x2,y2,(使わない),team], ...], ...}"""
+    tp = fp = fn = team_ok = 0
+    ious = []
+    for k in sorted(gt, key=int):
         boxes = ans.get(k) or []
         m, f, n = match_m1(gt[k], boxes)
         tp += len(m); fp += f; fn += n
-        ids = [norm_id(b[4]) for b in boxes]
         for gi, si, v in m:
             ious.append(v)
-            gb, sb = gt[k]["boxes"][gi], boxes[si]
-            if gb[5] == sb[5]:
-                team_ok += 1
-            sid = ids[si]
-            uniq = sid != "" and ids.count(sid) == 1
-            owner.setdefault(gb[4], {})[k] = (sid, uniq)
-    # ID：同じ人の続く 2 つの出番
-    seq = {}
-    for k in keys:
-        for gb in gt[k]["boxes"]:
-            seq.setdefault(gb[4], []).append(k)
-    trans = ok = 0
-    for name, ks in seq.items():
-        for a, b in zip(ks, ks[1:]):
-            trans += 1
-            ra, rb = owner.get(name, {}).get(a), owner.get(name, {}).get(b)
-            if ra and rb and ra[1] and rb[1] and ra[0] == rb[0]:
-                ok += 1
+            team_ok += gt[k]["boxes"][gi][5] == boxes[si][5]
     return {
         "det": _pct(2 * tp, 2 * tp + fp + fn),
         "pos": _r1(100.0 * _sum(ious) / len(ious)) if ious else 0.0,
-        "id": _pct(ok, trans),
         "team": _pct(team_ok, tp),
-        "n": {"tp": tp, "fp": fp, "fn": fn, "trans": trans, "id_ok": ok},
+        "n": {"tp": tp, "fp": fp, "fn": fn, "team_ok": team_ok},
     }
 
 

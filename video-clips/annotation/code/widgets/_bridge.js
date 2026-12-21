@@ -77,7 +77,7 @@
       last = L3.send(key, getValue()).then(r => {
         if (mine !== seq) return r;
         if (r.ok) show(r.result && r.result.safe === false ? 'ng' : 'ok', (r.result && r.result.msg) || '保存しました');
-        else show('ng', 'Python に届いていません．「⬇ 保存」でファイルに保存し，左のファイル一覧（📁）に入れてから，次のセルを実行してください．');
+        else show('ng', '保存できませんでした．「⬇ 保存」でファイルに残そう．');
         if (opts.onResult) opts.onResult(r);
         return r;
       });

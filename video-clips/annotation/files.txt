@@ -9,6 +9,8 @@ feint/basket2.mp4
 feint/gt_m3.json
 feint/soccer.mp4
 hook.jpg
+m1_example.jpg
+m2_example.jpg
 m3_example.jpg
 m3_stills.jpg
 rugby/ai_m1.json
