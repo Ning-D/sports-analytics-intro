@@ -50,17 +50,19 @@ M2 = [  # Mission 2 の Round（ノートブックでは，この順にセルが
 ]
 META_T = {}                                                    # テニスの映像の情報（Mission 2 の Round 2 と Mission 3 の Round 1）
 META3, GT3, AI3, FX3 = {}, {}, {}, {}                         # Mission 3：{Round の key: …}．FX3 = マンガの効果の場所（ボール，選手，カメラの動き）
-# Mission 3 の競技：できごとの種類（c = 印の名前，key = 点数の名前，mark = タイムラインの字，what = 説明，color，fx = マンガの効果，snd = 音，full = 満点），tol = ずれてよいフレーム数
+# Mission 3 の競技：できごとの種類（c = 印の名前，key = 点数の名前，mark = タイムラインの字，seg = 区間（はじめ〜おわり．ないものは瞬間），what = 定義（編集画面の右に出る），
+# color，fx = マンガの効果，snd = 音，full = 満点．c に J，R は使わない：Mission 1 のチームのボタンの色になる），tol = 瞬間の印がずれてよいフレーム数（区間は，正解のはしの前後 2 フレームを数えない．l3score.py）
+# 2026-12-22 丁「这个和最后round3的内容标注的应该是时间段，而不是一个时间点…有些你觉得是时间点的也可以是时间点，就是在旁边写清楚定义」
 SOCCER = {"kinds": [
-    {"c": "P", "key": "pass", "name": "パス", "mark": "パ", "what": "味方へボールをける", "color": "#1A73E8", "fx": "pass", "snd": "hit", "full": 30},
-    {"c": "D", "key": "drib", "name": "ドリブル", "mark": "ド", "what": "自分でボールにさわって運ぶ（さわるたびに 1 つ）", "color": "#188038", "fx": "drib", "snd": "bounce", "full": 40},
-    {"c": "S", "key": "shot", "name": "シュート", "mark": "シ", "what": "ゴールへボールをける", "color": "#D93025", "fx": "shot", "snd": "hit", "full": 30}],
-    "tol": 5, "hints": ["ずれは，5 フレームまで OK", "ボールにさわったときだけ，印をつける"]}
+    {"c": "D", "key": "drib", "name": "ドリブル", "mark": "ド", "seg": True, "what": "選手が，足でボールを運んでいる間", "color": "#188038", "fx": "drib", "snd": "bounce", "full": 40},
+    {"c": "P", "key": "pass", "name": "パス", "mark": "パ", "seg": True, "what": "けってから，味方がボールにさわるまで", "color": "#1A73E8", "fx": "pass", "snd": "hit", "full": 30},
+    {"c": "S", "key": "shot", "name": "シュート", "mark": "シ", "seg": True, "what": "けってから，ボールがゴールに入るまで", "color": "#D93025", "fx": "shot", "snd": "hit", "full": 30}],
+    "hints": ["区間のはしは，2 フレームまでずれても OK", "パスを受けてから，シュートまでの短い時間は，採点しない"]}
 DIVING = {"kinds": [
-    {"c": "T", "key": "takeoff", "name": "踏み切り", "mark": "踏", "what": "足が台をはなれる", "color": "#E37400", "fx": "jump", "snd": "hit", "full": 30},
-    {"c": "R", "key": "open", "name": "のびる", "mark": "の", "what": "たたんでいた体を，のばす", "color": "#8430CE", "fx": "straight", "snd": "bounce", "full": 40},
+    {"c": "T", "key": "takeoff", "name": "踏み切り", "mark": "踏", "what": "足が台からはなれる", "color": "#E37400", "fx": "jump", "snd": "hit", "full": 30},
+    {"c": "K", "key": "rot", "name": "回転", "mark": "回", "seg": True, "what": "手で足をかかえて，体をたたんでいる間", "color": "#8430CE", "fx": "spin", "snd": "spin", "full": 40},
     {"c": "E", "key": "entry", "name": "入水", "mark": "入", "what": "手が水につく", "color": "#1A73E8", "fx": "splash", "snd": "splash", "full": 30}],
-    "tol": 4, "hints": ["ずれは，4 フレームまで OK", "印は 3 つ．1 つずつ"]}
+    "tol": 4, "hints": ["瞬間の印は，4 フレームまでずれても OK", "区間のはしは，2 フレームまでずれても OK"]}
 M3 = [  # Mission 3 の Round（ノートブックでは，この順にセルがならぶ）．clip = 映像の名前（dir/clip.mp4），sport = None ならテニス（Hit・Bounce・落下地点・得点者）
     dict(key="m3_tennis", title="Round 1　テニス", dir="tennis", clip="r2", sport=None),
     dict(key="m3_soccer", title="Round 2　サッカー", dir="soccer", clip="rally", sport=SOCCER),
@@ -351,12 +353,30 @@ def _migrate(work):
     work[M2[0]["key"]] = work.pop("m2")
 
 
+def _old_marks(key, w):
+    """区間にする前（2026-12-22 の昼まで）のサッカーと飛び込みの結果か：区間の種類なのに e（おわり）がない，瞬間の種類なのに e がある，ない種類がある"""
+    sp = next((q["sport"] for q in M3 if q["key"] == key), None)
+    if not sp or not isinstance(w, dict):
+        return False
+    seg = {x["c"]: bool(x.get("seg")) for x in sp["kinds"]}
+    sc = w.get("scored")
+    for rounds in (w.get("rounds"), sc.get("state") if isinstance(sc, dict) else None):
+        if not isinstance(rounds, dict):
+            continue
+        for r in rounds.values():
+            for e in (r.get("ev") or []) if isinstance(r, dict) else []:
+                if not isinstance(e, dict) or e.get("c") not in seg or seg[e["c"]] != ("e" in e):
+                    return True
+    return False
+
+
 def _set_aside_old():
-    """前の版の結果で，いまの課題には使えないもの（Round がなかった Mission 2 の残り，テニスだけだった Mission 3，ラグビーの球，フェイント）は，
-    消さずに別のファイルに移してから，はじめからにする"""
+    """前の版の結果で，いまの課題には使えないもの（Round がなかった Mission 2 の残り，テニスだけだった Mission 3，ラグビーの球，フェイント，
+    区間にする前のサッカーと飛び込み）は，消さずに別のファイルに移してから，はじめからにする"""
     if "m2" in WORK and not isinstance(WORK["m2"], dict):     # こわれていて読めない前の版の Mission 2
         del WORK["m2"]
     old = {k: WORK[k] for k in ("m2", "m3") if isinstance(WORK.get(k), dict)}      # "m3" = 2026-12-22 より前の Mission 3（テニス 3 つ）
+    old.update({q["key"]: WORK[q["key"]] for q in M3 if _old_marks(q["key"], WORK.get(q["key"]))})
     if not old:
         return
     name = "L3_annotation_old_" + time.strftime("%Y%m%d_%H%M%S") + ".json"
@@ -553,7 +573,7 @@ def ai_answer(key):
     if key in AI2:
         return [list(p) if isinstance(p, list) else -1 for p in AI2[key]["xy"]]
     r, q = AI3[key], _round3(key)[1]
-    return {q["clip"]: {"ev": [{"f": e["f"], "c": e["c"]} for e in r["ev"]], "land": r.get("land"), "win": r.get("win")}}
+    return {q["clip"]: {"ev": [{k: e[k] for k in ("f", "e", "c") if k in e} for e in r["ev"]], "land": r.get("land"), "win": r.get("win")}}      # 区間は e（おわり）も
 
 
 def score(key, ans):

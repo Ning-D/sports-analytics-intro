@@ -7,12 +7,16 @@ M2 ボール（Round 1 バドミントン，Round 2 テニス，Round 3 ピッ�
   ボールの位置 = 正しいフレームの割合，つながった軌跡 = 打球（打ってから，次に打つまで）のうち，全部のフレームが正しいものの割合．
   Round の点 = この 2 つの平均．採点した Round の平均が，Mission の点数（l3.py）．答えの「見えない」は -1（前の版の None も同じ）．
 M3 テニス（1 つの Round が 100 点）：Hit 30 点と Bounce 30 点 = それぞれ，前後 3 フレームまでを同じとみなして 1 対 1 に対応づけた F1 × 30，
-  最後の落下地点 20 点 = 正解から 15 px 以内（30 px 以内なら 10 点），得点者 20 点 = 合っていれば．採点した Round の平均が，Mission の点数．"""
+  最後の落下地点 20 点 = 正解から 15 px 以内（30 px 以内なら 10 点），得点者 20 点 = 合っていれば．採点した Round の平均が，Mission の点数．
+  サッカーと飛び込み：印には「瞬間」（{"f", "c"}．テニスと同じ F1）と「区間」（{"f": はじめ, "e": おわり, "c"}）がある（競技の kinds の seg）．
+  区間 = 種類ごとに，正解の区間と答えの区間にふくまれるフレームの IoU × 満点．正解の区間のはしの前後 2 フレーム（映像のはじまりはのぞく）と，
+  採点しない時間（ign）のフレームは数えない．"""
 
 import math
 
 R_M2 = 12                                   # M2：正解の像（線分）から何ピクセルまでを正しいとするか
 TOL_M3, LAND_IN, LAND_OUT = 3, 15, 30       # M3：時間（フレーム）と，落下地点（ピクセル）の許す幅
+SEG_PAD = 2                                 # M3 の区間：正解の区間のはしの前後 2 フレームは数えない（はしは，1 フレームまでは決めにくいので）
 FULL = {"hit": 30, "bounce": 30, "land": 20, "win": 20}
 TENNIS = {"kinds": [{"c": "H", "key": "hit", "full": 30}, {"c": "B", "key": "bounce", "full": 30}], "land": 20, "win": 20, "tol": 3}      # 競技（sport）を書かなければテニス
 
@@ -147,14 +151,47 @@ def _ev(G, A, c, full, tol=TOL_M3):
     return _r1(full * 2 * len(_greedy(pairs)) / n) if n else 0.0
 
 
+def _frames(L, c):
+    """種類 c の区間（{"f": はじめ, "e": おわり}）にふくまれるフレーム"""
+    out = set()
+    for e in L:
+        if e.get("c") == c and e.get("e") is not None:
+            out.update(range(e["f"], e["e"] + 1))
+    return out
+
+
+def seg_skip(g):
+    """区間の採点で数えないフレーム：正解の区間のはしの前後 SEG_PAD フレーム（映像のはじまり（0）は，はしではない）と，採点しない時間（ign）"""
+    out = set()
+    for e in g["ev"]:
+        if e.get("e") is None:
+            continue
+        if e["f"] > 0:
+            out.update(range(e["f"] - SEG_PAD, e["f"] + SEG_PAD))              # はじまりの境目（f − 0.5）から 2 フレーム以内
+        out.update(range(e["e"] - SEG_PAD + 1, e["e"] + SEG_PAD + 1))           # おわりの境目（e + 0.5）から 2 フレーム以内
+    for r in g.get("ign", []):
+        out.update(range(r[0], r[1] + 1))
+    return out
+
+
+def _seg(G, A, c, full, skip):
+    """区間：数えるフレームのうち，正解と答えの両方にふくまれる割合（IoU）× 満点"""
+    g, a = _frames(G, c), _frames(A, c)
+    u = [f for f in g | a if f not in skip]
+    n = sum(1 for f in u if f in g and f in a)
+    return _r1(full * n / len(u)) if u else 0.0
+
+
 def score_round(g, a, sp=None):
-    """1 つの Round．{"ev": [{"f", "c"}], "land": {"f", "xy"} / None, "win": "near" / "far" / "unk" / None}．sp = 競技（できごとの種類と満点など．なければテニス）"""
+    """1 つの Round．{"ev": [{"f", "c"} か {"f", "e", "c"}（区間）], "land": {"f", "xy"} / None, "win": "near" / "far" / "unk" / None}．sp = 競技（できごとの種類と満点など．なければテニス）"""
     sp = sp or TENNIS; tol = sp.get("tol", TOL_M3)
-    ev = a.get("ev") or []
+    whole = a.get("ev") or []
+    ev = [e for e in whole if e.get("e") is None]                              # 瞬間の印
     if g.get("land"):
         ev = [e for e in ev if e["f"] <= g["land"]["f"] + tol]      # 最後の落下地点のあとの印は，数えない（ポイントのあとも，ボールははずむので）
     ev = [e for e in ev if not any(r[0] <= e["f"] <= r[1] for r in g.get("ign", []))]      # 採点しない時間（映像で，だれがさわったかわからないところ）
-    out = {k["key"]: _ev(g["ev"], ev, k["c"], k["full"], tol) for k in sp["kinds"]}
+    skip = seg_skip(g)
+    out = {k["key"]: _seg(g["ev"], whole, k["c"], k["full"], skip) if k.get("seg") else _ev(g["ev"], ev, k["c"], k["full"], tol) for k in sp["kinds"]}
     if sp.get("land"):
         out["land"] = 0
         land = a.get("land")
