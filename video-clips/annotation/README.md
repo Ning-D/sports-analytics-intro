@@ -40,7 +40,7 @@
 - **`gt_m1.json`，`gt_m2.json`，`gt_m3.json` の落下地点と得点者**は，AI アシスタント（Claude）が映像を 1 フレームずつ見て作ったものです．人の専門家の注釈ではありません．得点者は，そのあとの得点の表示でも確かめました．
 - **`gt_m3.json` の Hit と Bounce**は，[E2E-Spot](https://github.com/jhong93/spot/tree/main/data/tennis) のテニスの注釈（もとは [Vid2Player](https://cs.stanford.edu/~haotianz/vid2player/)，MIT License）をもとに，映像を 1 フレームずつ見て確かめ，時間を直したものです．
 - **`soccer/gt_m3.json` と `diving/gt_m3.json`** は，研究用のデータセット（[SoccerNet](https://www.soccer-net.org/) のボールアクション，[FineDiving](https://github.com/xujinglin/FineDiving)）の種類を参考に，この授業で決めた定義（`code/l3.py` の `SOCCER`，`DIVING`）で，Claude が映像を 1 フレームずつ見てつけたものです．
-- Mission 1，2 とテニスの正解データは，別の Claude が答えを見ないで同じ作業をした結果とくらべて，ちがったところは映像で確かめ直しました．サッカーと飛び込みの正解データは，12 月 22 日に区間の形で作り直したもので，いま同じ見直しをしています．
+- どの正解データも，別の Claude が答えを見ないで同じ作業をした結果とくらべて，ちがったところは映像を拡大して確かめ直しました（サッカーと飛び込みは，区間の形にした 12 月 22 日に，もう一度くらべて直しました）．
 
 ## 出典
 
