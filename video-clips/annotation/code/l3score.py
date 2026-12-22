@@ -14,6 +14,7 @@ import math
 R_M2 = 12                                   # M2：正解の像（線分）から何ピクセルまでを正しいとするか
 TOL_M3, LAND_IN, LAND_OUT = 3, 15, 30       # M3：時間（フレーム）と，落下地点（ピクセル）の許す幅
 FULL = {"hit": 30, "bounce": 30, "land": 20, "win": 20}
+TENNIS = {"kinds": [{"c": "H", "key": "hit", "full": 30}, {"c": "B", "key": "bounce", "full": 30}], "land": 20, "win": 20, "tol": 3}      # 競技（sport）を書かなければテニス
 
 
 def _r1(x):
@@ -139,30 +140,46 @@ def score_m2(gt, xy):
     return {"pos": _pct(sum(used), len(used)), "shots": _pct(sum(good), len(good)), "n": {"pos": [sum(used), len(used)], "shots": [sum(good), len(good)]}}
 
 
-def _ev(G, A, c, full):
+def _ev(G, A, c, full, tol=TOL_M3):
     g, a = [e for e in G if e["c"] == c], [e for e in A if e.get("c") == c]
-    pairs = [(-abs(x["f"] - y["f"]), i, j) for i, x in enumerate(g) for j, y in enumerate(a) if abs(x["f"] - y["f"]) <= TOL_M3]
+    pairs = [(-abs(x["f"] - y["f"]), i, j) for i, x in enumerate(g) for j, y in enumerate(a) if abs(x["f"] - y["f"]) <= tol]
     n = len(g) + len(a)
     return _r1(full * 2 * len(_greedy(pairs)) / n) if n else 0.0
 
 
-def score_round(g, a):
-    """1 つの Round．{"ev": [{"f", "c"}], "land": {"f", "xy"} / None, "win": "near" / "far" / "unk" / None}"""
-    ev = [e for e in a.get("ev") or [] if e["f"] <= g["land"]["f"] + TOL_M3]      # 最後の落下地点のあとの印は，数えない（ポイントのあとも，ボールははずむので）
-    out = {"hit": _ev(g["ev"], ev, "H", FULL["hit"]), "bounce": _ev(g["ev"], ev, "B", FULL["bounce"]), "land": 0, "win": FULL["win"] if a.get("win") == g["win"] else 0}
-    land = a.get("land")
-    if land and land.get("xy"):
-        dx, dy = land["xy"][0] - g["land"]["xy"][0], land["xy"][1] - g["land"]["xy"][1]
-        q = dx * dx + dy * dy
-        out["land"] = FULL["land"] if q <= LAND_IN * LAND_IN else FULL["land"] / 2 if q <= LAND_OUT * LAND_OUT else 0
-    out["total"] = _r1(out["hit"] + out["bounce"] + out["land"] + out["win"])
+def score_round(g, a, sp=None):
+    """1 つの Round．{"ev": [{"f", "c"}], "land": {"f", "xy"} / None, "win": "near" / "far" / "unk" / None}．sp = 競技（できごとの種類と満点など．なければテニス）"""
+    sp = sp or TENNIS; tol = sp.get("tol", TOL_M3)
+    ev = a.get("ev") or []
+    if g.get("land"):
+        ev = [e for e in ev if e["f"] <= g["land"]["f"] + tol]      # 最後の落下地点のあとの印は，数えない（ポイントのあとも，ボールははずむので）
+    ev = [e for e in ev if not any(r[0] <= e["f"] <= r[1] for r in g.get("ign", []))]      # 採点しない時間（映像で，だれがさわったかわからないところ）
+    out = {k["key"]: _ev(g["ev"], ev, k["c"], k["full"], tol) for k in sp["kinds"]}
+    if sp.get("land"):
+        out["land"] = 0
+        land = a.get("land")
+        if land and land.get("xy"):
+            dx, dy = land["xy"][0] - g["land"]["xy"][0], land["xy"][1] - g["land"]["xy"][1]
+            q = dx * dx + dy * dy
+            out["land"] = sp["land"] if q <= LAND_IN * LAND_IN else sp["land"] / 2 if q <= LAND_OUT * LAND_OUT else 0
+    if sp.get("win"):
+        out["win"] = sp["win"] if a.get("win") == g["win"] else 0
+    t = 0
+    for v in out.values():
+        t += v
+    out["total"] = _r1(t)
     return out
 
 
-def score_m3(gt, ans):
-    """gt = {"r1": {...}, ...}，ans = 採点する Round だけを入れた {"r1": {...}}"""
-    rounds = {k: score_round(gt[k], ans[k]) for k in gt if ans.get(k)}
+def m3keys(sp=None):
+    sp = sp or TENNIS
+    return [k["key"] for k in sp["kinds"]] + (["land"] if sp.get("land") else []) + (["win"] if sp.get("win") else [])
+
+
+def score_m3(gt, ans, sp=None):
+    """gt = {"r2": {...}}，ans = 採点する Round だけを入れた {"r2": {...}}，sp = 競技"""
+    rounds = {k: score_round(gt[k], ans[k], sp) for k in gt if ans.get(k)}
     out = {"rounds": rounds}
-    for m in ("hit", "bounce", "land", "win", "total"):
+    for m in m3keys(sp) + ["total"]:
         out[m] = mean(r[m] for r in rounds.values())
     return out

@@ -48,7 +48,24 @@ M2 = [  # Mission 2 の Round（ノートブックでは，この順にセルが
     dict(key="m2_tennis", title="Round 2　テニス", video="tennis/m2.mp4", ball="ボール", axis="y"),
     dict(key="m2_pickleball", title="Round 3　ピックルボール", video="pickleball/rally.mp4", ball="ボール", axis="y"),
 ]
-META_T, GT3, AI3, FX3 = {}, {}, {}, {}                         # Mission 3（テニス）．FX3 = マンガの効果の場所（ボール，2 人の選手，カメラの動き）
+META_T = {}                                                    # テニスの映像の情報（Mission 2 の Round 2 と Mission 3 の Round 1）
+META3, GT3, AI3, FX3 = {}, {}, {}, {}                         # Mission 3：{Round の key: …}．FX3 = マンガの効果の場所（ボール，選手，カメラの動き）
+# Mission 3 の競技：できごとの種類（c = 印の名前，key = 点数の名前，mark = タイムラインの字，what = 説明，color，fx = マンガの効果，snd = 音，full = 満点），tol = ずれてよいフレーム数
+SOCCER = {"kinds": [
+    {"c": "P", "key": "pass", "name": "パス", "mark": "パ", "what": "味方へボールをける", "color": "#1A73E8", "fx": "pass", "snd": "hit", "full": 30},
+    {"c": "D", "key": "drib", "name": "ドリブル", "mark": "ド", "what": "自分でボールにさわって運ぶ（さわるたびに 1 つ）", "color": "#188038", "fx": "drib", "snd": "bounce", "full": 40},
+    {"c": "S", "key": "shot", "name": "シュート", "mark": "シ", "what": "ゴールへボールをける", "color": "#D93025", "fx": "shot", "snd": "hit", "full": 30}],
+    "tol": 5, "hints": ["ずれは，5 フレームまで OK", "ボールにさわったときだけ，印をつける"]}
+DIVING = {"kinds": [
+    {"c": "T", "key": "takeoff", "name": "踏み切り", "mark": "踏", "what": "足が台をはなれる", "color": "#E37400", "fx": "jump", "snd": "hit", "full": 30},
+    {"c": "R", "key": "open", "name": "のびる", "mark": "の", "what": "たたんでいた体を，のばす", "color": "#8430CE", "fx": "straight", "snd": "bounce", "full": 40},
+    {"c": "E", "key": "entry", "name": "入水", "mark": "入", "what": "手が水につく", "color": "#1A73E8", "fx": "splash", "snd": "splash", "full": 30}],
+    "tol": 4, "hints": ["ずれは，4 フレームまで OK", "印は 3 つ．1 つずつ"]}
+M3 = [  # Mission 3 の Round（ノートブックでは，この順にセルがならぶ）．clip = 映像の名前（dir/clip.mp4），sport = None ならテニス（Hit・Bounce・落下地点・得点者）
+    dict(key="m3_tennis", title="Round 1　テニス", dir="tennis", clip="r2", sport=None),
+    dict(key="m3_soccer", title="Round 2　サッカー", dir="soccer", clip="rally", sport=SOCCER),
+    dict(key="m3_diving", title="Round 3　飛び込み", dir="diving", clip="dive", sport=DIVING),
+]
 WORK = {}                         # 生徒が直した結果（m1，m2_badminton，m2_tennis，m2_pickleball，m3）
 
 GREEN, RED, GREY = "#1B7F4B", "#B3261E", "#5F6368"
@@ -58,7 +75,8 @@ PAPER = "background:#fff; color:#202124; border-radius:10px; padding:8px 16px; m
 NAMES = {
     "m1": ("Mission 1　選手", [("det", "選手を見つけた"), ("team", "チームの色")]),
     **{r["key"]: ("Mission 2　" + r["title"], [("pos", r["ball"] + "の位置"), ("shots", "つながった軌跡")]) for r in M2},
-    "m3": ("Mission 3　動作", [("hit", "Hit（30 点）"), ("bounce", "Bounce（30 点）"), ("land", "最後の落下地点（20 点）"), ("win", "得点者（20 点）")]),
+    **{r["key"]: ("Mission 3　" + r["title"], [(k["key"], f'{k["name"]}（{k["full"]} 点）') for k in r["sport"]["kinds"]] if r["sport"] else
+                  [("hit", "Hit（30 点）"), ("bounce", "Bounce（30 点）"), ("land", "最後の落下地点（20 点）"), ("win", "得点者（20 点）")]) for r in M3},
 }
 
 
@@ -233,7 +251,7 @@ def _receive(s):
     return {"ok": True, "safe": bool(ok and SAVE["drive"]), "msg": msg}     # safe = Google ドライブに入った（False なら，編集画面が「⬇ 保存」を出す）
 
 
-MEDIA_FILES = ("rugby/rugby.mp4", "badminton/rally.mp4", "tennis/m2.mp4", "pickleball/rally.mp4", "tennis/r1.mp4", "tennis/r2.mp4", "tennis/r3.mp4")
+MEDIA_FILES = ("rugby/rugby.mp4", "badminton/rally.mp4", "tennis/m2.mp4", "pickleball/rally.mp4") + tuple(f"{q['dir']}/{q['clip']}.mp4" for q in M3)
 CHUNK = 3 * 2 ** 18                                    # 768 KB ずつ（3 の倍数なので，base64 の区切りがきれい）
 
 
@@ -295,7 +313,7 @@ def load_file():
 
 
 def reset(key=None):
-    """直した結果を消して，AI の結果にもどす（key = "m1" / "m2" / "m3"，Round だけなら "m2_tennis" など．書かなければ全部）"""
+    """直した結果を消して，AI の結果にもどす（key = "m1" / "m2" / "m3"，Round だけなら "m2_tennis"，"m3_soccer" など．書かなければ全部）"""
     for k in (list(NAMES) if key is None else [k for k in NAMES if k == key or k.startswith(key + "_")]):
         WORK.pop(k, None)
     _save_work()
@@ -334,11 +352,11 @@ def _migrate(work):
 
 
 def _set_aside_old():
-    """前の版の結果で，いまの課題には使えないもの（Round がなかった Mission 2 の残り，ラグビーの球，フェイント）は，
+    """前の版の結果で，いまの課題には使えないもの（Round がなかった Mission 2 の残り，テニスだけだった Mission 3，ラグビーの球，フェイント）は，
     消さずに別のファイルに移してから，はじめからにする"""
     if "m2" in WORK and not isinstance(WORK["m2"], dict):     # こわれていて読めない前の版の Mission 2
         del WORK["m2"]
-    old = {k: WORK[k] for k in ("m2", "m3") if isinstance(WORK.get(k), dict) and (k == "m2" or "events" in WORK[k])}
+    old = {k: WORK[k] for k in ("m2", "m3") if isinstance(WORK.get(k), dict)}      # "m3" = 2026-12-22 より前の Mission 3（テニス 3 つ）
     if not old:
         return
     name = "L3_annotation_old_" + time.strftime("%Y%m%d_%H%M%S") + ".json"
@@ -362,8 +380,18 @@ def setup(base=None, drive=True, quiet=False):
     環境変数 L3_LOCAL があるとき（先生の手元）は，映像を編集画面に埋めこむ"""
     MEDIA["base"] = None if (not base or os.environ.get("L3_LOCAL")) else _raw(base)
     for box, *path in ((META_R, RUGBY, "meta.json"), (GT1, RUGBY, "gt_m1.json"), (AI1, RUGBY, "ai_m1.json"), (META_B, BADMINTON, "meta.json"), (META_P, PICKLE, "meta.json"),
-                       (META_T, TENNIS, "meta.json"), (GT3, TENNIS, "gt_m3.json"), (AI3, TENNIS, "ai_m3.json"), (FX3, TENNIS, "fx_m3.json")):
+                       (META_T, TENNIS, "meta.json")):
         box.clear(); box.update(_load(os.path.join(*path)))
+    for box in (META3, GT3, AI3, FX3):
+        box.clear()
+    for q in M3:
+        d, k, c = os.path.join(ROOT, q["dir"]), q["key"], q["clip"]
+        g, a, x = (_load(os.path.join(d, n)) for n in ("gt_m3.json", "ai_m3.json", "fx_m3.json"))
+        if "rounds" in g:                                      # テニス：1 つのファイルに，いくつかの映像の分
+            g, a, x = g["rounds"][c], a["rounds"][c], x["rounds"][c]
+        m = META_T if q["dir"] == "tennis" else _load(os.path.join(d, "meta.json"))
+        one = next((dict(v) for v in m.get("clips") or [] if v["key"] == c), None) or {"n_frames": m["n_frames"], "fps": m["fps"]}
+        GT3[k], AI3[k], FX3[k], META3[k] = g, a, x, dict(one, key=c, title=q["title"], size=m["size"])
     GT2.clear(); AI2.clear()
     for q in M2:
         d = os.path.join(ROOT, os.path.dirname(q["video"]))
@@ -474,10 +502,24 @@ def mission2_data(n=1):
                 ai={"xy": AI2[k]["xy"]}, gt=GT2[k], state=WORK.get(k), save_key=k, where=_where())
 
 
-def mission3_data():
+def _round3(n):
+    """mission3(1) / mission3("m3_soccer") / mission3("soccer") → M3 の 1 つ"""
+    for i, q in enumerate(M3):
+        if n in (i + 1, str(i + 1), q["key"], q["key"][3:]):
+            return i, q
+    raise ValueError(f"Round は 1〜{len(M3)} です")
+
+
+def mission3_data(n=1):
     _need_setup()
-    return dict(mode="manga", title="Mission 3　テニスの試合をマンガにしよう！", size=META_T["size"], clips=META_T["clips"], ai=AI3["rounds"],
-                gt=GT3["rounds"], fx=FX3["rounds"], state=WORK.get("m3"), save_key="m3", where=_where())
+    i, q = _round3(n)
+    k, c, m = q["key"], q["clip"], META3[q["key"]]
+    clip = {a: b for a, b in m.items() if a != "size"}
+    d = dict(mode="manga", title=f"Mission 3　{q['title']}：マンガにしよう！", size=m["size"], clips=[clip], ai={c: AI3[k]}, gt={c: GT3[k]}, fx={c: FX3[k]},
+             next=M3[i + 1]["title"] if i + 1 < len(M3) else "最後に：AI と，くらべよう", state=WORK.get(k), save_key=k, where=_where())
+    if q["sport"]:
+        d["sport"] = q["sport"]
+    return d
 
 
 def mission1():
@@ -494,12 +536,12 @@ def mission2(n=1):
     _widget(dict(mission2_data(n), media_names=names), _media(names))
 
 
-def mission3():
-    """Mission 3：テニスの Hit・Bounce・落下地点・得点者を直して，マンガの効果をつける画面"""
+def mission3(n=1):
+    """Mission 3 の Round n（1 = テニス，2 = サッカー，3 = 飛び込み）：AI の印（できごとの種類とタイミング）を直して，マンガの効果をつける画面"""
     _sync()
-    d = mission3_data()
-    names = {c["key"]: "tennis/" + c["key"] + ".mp4" for c in d["clips"]}
-    _widget(dict(d, media_names=names), _media(names))
+    q = _round3(n)[1]
+    names = {q["clip"]: f"{q['dir']}/{q['clip']}.mp4"}
+    _widget(dict(mission3_data(n), media_names=names), _media(names))
 
 
 # ───────────────────────────── 採点（Python） ─────────────────────────────
@@ -510,7 +552,8 @@ def ai_answer(key):
         return {str(k): [[b[0], b[1], b[2], b[3], str(b[4]), b[5]] for b in AI1["frames"][k]] for k in META_R["keys_m1"]}
     if key in AI2:
         return [list(p) if isinstance(p, list) else -1 for p in AI2[key]["xy"]]
-    return {k: {"ev": [dict(e) for e in r["ev"]], "land": r["land"], "win": r["win"]} for k, r in AI3["rounds"].items()}
+    r, q = AI3[key], _round3(key)[1]
+    return {q["clip"]: {"ev": [{"f": e["f"], "c": e["c"]} for e in r["ev"]], "land": r.get("land"), "win": r.get("win")}}
 
 
 def score(key, ans):
@@ -519,12 +562,13 @@ def score(key, ans):
         return SC.score_m1(GT1, ans)
     if key in GT2:
         return SC.score_m2(GT2[key], ans)
-    return SC.score_m3(GT3["rounds"], ans)
+    q = _round3(key)[1]
+    return SC.score_m3({q["clip"]: GT3[key]}, ans, q["sport"])
 
 
 def _mean(sc, key):
     """編集画面 1 つの点数（Mission 1 と Mission 2 の Round は項目の平均，Mission 3 は採点した Round の平均）"""
-    return sc["total"] if key == "m3" else SC.mean(sc[k] for k, _ in NAMES[key][1])
+    return sc["total"] if key in GT3 else SC.mean(sc[k] for k, _ in NAMES[key][1])
 
 
 def _lines(xy):
@@ -571,11 +615,6 @@ def _unit(key):
     w = WORK.get(key) or {}
     sc = w.get("scored")
     full, notes = ai_answer(key), []
-    if key == "m3" and sc and sc.get("state"):                  # 採点した Round だけをくらべる
-        done = [k for k in full if k in sc["state"]]
-        if len(done) < len(full):
-            notes.append(f"{title}：" + "，".join(f"Round {list(full).index(k) + 1}" for k in done) + " だけの点数です")
-        full = {k: full[k] for k in done}
     ai = score(key, full)
     mine = score(key, sc["state"]) if sc and sc.get("state") is not None else None
     odd = bool(mine and sc.get("score") and any(abs(float(sc["score"].get(k, -1)) - mine[k]) > 0.05 for k, _ in metrics))      # 編集画面（JavaScript）の点と同じはず
@@ -585,7 +624,7 @@ def _unit(key):
 
 
 def report():
-    """AI と あなた（最後に「採点する」を押したときの結果）をくらべる．Mission 2 は，採点した Round の平均"""
+    """AI と あなた（最後に「採点する」を押したときの結果）をくらべる．Mission 2 と Mission 3 は，採点した Round の平均"""
     _need_setup()
     _sync()
     rows, detail, bars, notes, odd = [], [], [], [], []
@@ -601,8 +640,8 @@ def report():
         bars.append((title.replace("　", "\n"), a_m, m_m))
 
     for mission in ("m1", "m2", "m3"):
-        if mission == "m2":
-            title, us = "Mission 2　ボール", [(q["key"], _unit(q["key"])) for q in M2]
+        if mission in ("m2", "m3"):
+            title, us = ("Mission 2　ボール", [(q["key"], _unit(q["key"])) for q in M2]) if mission == "m2" else ("Mission 3　動作", [(q["key"], _unit(q["key"])) for q in M3])
             for k, u in us:
                 notes += u[2]
                 odd += [NAMES[k][0]] if u[3] else []

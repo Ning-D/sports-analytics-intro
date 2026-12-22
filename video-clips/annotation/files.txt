@@ -6,6 +6,11 @@ code/l3.py
 code/l3score.py
 code/widgets/_bridge.js
 code/widgets/annotate.html
+diving/ai_m3.json
+diving/dive.mp4
+diving/fx_m3.json
+diving/gt_m3.json
+diving/meta.json
 hook.jpg
 m1_example.jpg
 m2_example.jpg
@@ -18,6 +23,11 @@ rugby/ai_m1.json
 rugby/gt_m1.json
 rugby/meta.json
 rugby/rugby.mp4
+soccer/ai_m3.json
+soccer/fx_m3.json
+soccer/gt_m3.json
+soccer/meta.json
+soccer/rally.mp4
 tennis/ai_m2.json
 tennis/ai_m3.json
 tennis/fx_m3.json
@@ -25,6 +35,4 @@ tennis/gt_m2.json
 tennis/gt_m3.json
 tennis/m2.mp4
 tennis/meta.json
-tennis/r1.mp4
 tennis/r2.mp4
-tennis/r3.mp4
