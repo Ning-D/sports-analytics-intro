@@ -38,5 +38,17 @@
     5156.8
    ]
   }
- ]
+ ],
+ "m2": {
+  "title": "Australian Open 2026 男子シングルス決勝 Alcaraz vs Djokovic（ラリー C）",
+  "source": "YouTube「Carlos Alcaraz v Novak Djokovic Condensed Match | Australian Open 2026 Final」（Australian Open 公式チャンネル）の 905.9 秒目から 7 秒間",
+  "url": "https://www.youtube.com/watch?v=0Ya7tAgqqKM",
+  "library": "video-clips/library/tennis/tennis_04",
+  "size": [
+   1280,
+   720
+  ],
+  "fps": 25,
+  "n_frames": 175
+ }
 }

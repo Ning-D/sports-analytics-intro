@@ -1,10 +1,11 @@
 """L3 アノテーション：採点（ウィジェットの JavaScript と同じ計算．数字は 0〜100）．
 M1 選手：IoU 0.5 以上で正解の枠と 1 対 1 に対応づけ（IoU の大きい順．まず同じチームどうし，残ったものはチームがちがってもよい）．
-  検出 = F1（見つけた数と余分の少なさ），位置 = 対応した枠の IoU の平均，チーム = 対応した枠でチームが合っている割合．
+  検出 = F1（見つけた数と余分の少なさ），チーム = 対応した枠でチームが合っている割合（枠の位置そのものは採点しない）．
   囲み方が 2 通りある人（足をふくめるかどうかなど）は，正解の枠も 2 つ以上あり，いちばんよく重なる枠とくらべる．
   正解にない枠でも，「かいてもかかなくてもよい人」と IoU 0.3 以上，または「かいてもかかなくてもよい範囲」に中心がある枠は数えない．
-M2 シャトル：1 フレームずつ，丸が正しいか．シャトルの像（線分）から 12 px 以内，画面の外のフレームは丸がなければ正しい．
-  シャトルの位置 = 正しいフレームの割合，つながった軌跡 = 打球（打ってから，次に打つまで）のうち，全部のフレームが正しいものの割合．
+M2 ボール（Round 1 バドミントン，Round 2 テニス，Round 3 ピックルボール．Round ごとに別の画面）：1 フレームずつ，丸が正しいか．ボールの像（線分）から 12 px 以内，見えないフレーム（-1）は丸がなければ正しい．
+  ボールの位置 = 正しいフレームの割合，つながった軌跡 = 打球（打ってから，次に打つまで）のうち，全部のフレームが正しいものの割合．
+  Round の点 = この 2 つの平均．採点した Round の平均が，Mission の点数（l3.py）．答えの「見えない」は -1（前の版の None も同じ）．
 M3 テニス（1 つの Round が 100 点）：Hit 30 点と Bounce 30 点 = それぞれ，前後 3 フレームまでを同じとみなして 1 対 1 に対応づけた F1 × 30，
   最後の落下地点 20 点 = 正解から 15 px 以内（30 px 以内なら 10 点），得点者 20 点 = 合っていれば．採点した Round の平均が，Mission の点数．"""
 
@@ -94,17 +95,14 @@ def match_m1(g, boxes):
 def score_m1(gt, ans):
     """gt = {"120": {...}, ...}，ans = {"120": [[x1,y1,x2,y2,(使わない),team], ...], ...}"""
     tp = fp = fn = team_ok = 0
-    ious = []
     for k in sorted(gt, key=int):
         boxes = ans.get(k) or []
         m, f, n = match_m1(gt[k], boxes)
         tp += len(m); fp += f; fn += n
-        for gi, si, v in m:
-            ious.append(v)
+        for gi, si, _ in m:
             team_ok += gt[k]["boxes"][gi][5] == boxes[si][5]
-    return {
+    return {                                                    # 枠の位置（IoU の平均）は採点しない（2026-12-22）．IoU は「見つけた」かどうかだけに使う
         "det": _pct(2 * tp, 2 * tp + fp + fn),
-        "pos": _r1(100.0 * _sum(ious) / len(ious)) if ious else 0.0,
         "team": _pct(team_ok, tp),
         "n": {"tp": tp, "fp": fp, "fn": fn, "team_ok": team_ok},
     }
@@ -119,12 +117,17 @@ def seg_ok(g, a):
     return ex * ex + ey * ey <= R_M2 * R_M2
 
 
+def _pt(p):
+    """[x, y] なら，そのまま．-1（見えない）や None は None"""
+    return p if isinstance(p, (list, tuple)) and len(p) >= 2 else None
+
+
 def ok_m2(gt, xy):
-    """フレームごとに True（正しい）/ False / None（採点しない）"""
+    """フレームごとに True（正しい）/ False / None（採点しない）．正解の seg = [x1, y1, x2, y2] / -1（見えない）/ "ign"（採点しない）"""
     out = []
     for i, g in enumerate(gt["seg"]):
-        a = (xy[i] if i < len(xy) else None) or None
-        out.append(None if g == "ign" else a is None if g is None else a is not None and seg_ok(g, a))
+        a = _pt(xy[i]) if i < len(xy) else None
+        out.append(None if g == "ign" else (a is None) if not isinstance(g, list) else (a is not None and seg_ok(g, a)))
     return out
 
 

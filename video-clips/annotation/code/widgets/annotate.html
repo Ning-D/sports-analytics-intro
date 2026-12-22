@@ -30,6 +30,7 @@
 #l3-__ID__ button.l3-b.l3-go, #l3-__ID__ button.l3-b.l3-go:hover:not(:disabled) { background: #17663a; border-color: #17663a; color: #fff; font-weight: 600; padding: 8px 18px; font-size: 16px; }
 #l3-__ID__ button.l3-b.l3-act, #l3-__ID__ button.l3-b.l3-act:hover:not(:disabled) { background: #E8F0FE; border-color: #1a73e8; color: #174EA6; font-weight: 600; }
 #l3-__ID__ button.l3-b.l3-del { border-color: #b3261e; color: #b3261e; }
+#l3-__ID__ button.l3-b.l3-unseen.l3-on:disabled { opacity: 1; }
 #l3-__ID__ button.l3-b.l3-step { min-width: 42px; padding: 6px 9px; }
 #l3-__ID__ button.l3-b.l3-add-J, #l3-__ID__ button.l3-b.l3-add-J:hover:not(:disabled) { background: #C5221F; border-color: #C5221F; color: #fff; font-weight: 600; }
 #l3-__ID__ button.l3-b.l3-add-R, #l3-__ID__ button.l3-b.l3-add-R:hover:not(:disabled) { background: #0B7A3B; border-color: #0B7A3B; color: #fff; font-weight: 600; }
@@ -107,7 +108,7 @@
 <script>
 (function () {
   'use strict';
-  // L3 アノテーションの編集画面．mode：players（M1 選手の枠とチーム）/ track（M2 シャトルの軌跡）/ manga（M3 テニスの Hit・Bounce・落下地点・得点者を直して，マンガの効果をつける）
+  // L3 アノテーションの編集画面．mode：players（M1 選手の枠とチーム）/ track（M2 ボールの軌跡．1 つの画面に 1 つの競技．ノートブックでは Round 1〜3 を順にならべる）/ manga（M3 テニスの Hit・Bounce・落下地点・得点者を直して，マンガの効果をつける）
   // players で直せるのは ◆ のフレームだけ．track は全部のフレーム．直したところはそのフレームだけが変わる（ほかのフレームに広げない）．
   // 点数は「採点する」を押したときだけ新しくなる．採点のしかたは l3score.py と同じ（同じ順番で同じ計算をする）．
   const ID = '__ID__';
@@ -153,16 +154,14 @@
     const mean = xs => { let t = 0; xs.forEach(v => { t += v; }); return xs.length ? r1(t / xs.length) : 0; };      // Mission の点数 = 項目の平均（l3score.py の mean と同じ）
     function m1(gt, ans) {
       let tp = 0, fp = 0, fn = 0, teamOk = 0;
-      const ious = [];
       Object.keys(gt).sort((a, b) => a - b).forEach(k => {
         const boxes = ans[k] || [], r = matchM1(gt[k], boxes);
         tp += r[0].length; fp += r[1]; fn += r[2];
-        r[0].forEach(([gi, si, v]) => { ious.push(v); if (gt[k].boxes[gi][5] === boxes[si][5]) teamOk += 1; });
+        r[0].forEach(([gi, si]) => { if (gt[k].boxes[gi][5] === boxes[si][5]) teamOk += 1; });
       });
-      const sum = ious.reduce((s, v) => s + v, 0);
-      return { det: pct(2 * tp, 2 * tp + fp + fn), pos: ious.length ? r1(100 * sum / ious.length) : 0, team: pct(teamOk, tp), n: { tp: tp, fp: fp, fn: fn, team_ok: teamOk } };
+      return { det: pct(2 * tp, 2 * tp + fp + fn), team: pct(teamOk, tp), n: { tp: tp, fp: fp, fn: fn, team_ok: teamOk } };      // 枠の位置は採点しない（l3score.py と同じ）
     }
-    // ── Mission 2：シャトルの軌跡．xy = フレームごとの [x, y] か null（丸なし）
+    // ── Mission 2：ボールの軌跡．xy = フレームごとの [x, y] か -1（見えない．前の版の null も同じ）．正解の seg = [x1, y1, x2, y2]（像の線分）/ -1（見えない）/ 'ign'（採点しない）
     const R_M2 = 12;                                   // 正解の像（線分）から何ピクセルまでを正しいとするか
     function segOk(g, a) {
       const dx = g[2] - g[0], dy = g[3] - g[1], n = dx * dx + dy * dy;
@@ -170,8 +169,9 @@
       const ex = a[0] - g[0] - t * dx, ey = a[1] - g[1] - t * dy;
       return ex * ex + ey * ey <= R_M2 * R_M2;
     }
+    const isPt = p => Array.isArray(p) && p.length >= 2;
     function m2(gt, xy) {
-      const ok = gt.seg.map((g, i) => { const a = xy[i] || null; return g === 'ign' ? null : g === null ? a === null : a !== null && segOk(g, a); });
+      const ok = gt.seg.map((g, i) => { const a = isPt(xy[i]) ? xy[i] : null; return g === 'ign' ? null : !Array.isArray(g) ? a === null : a !== null && segOk(g, a); });
       let n = 0, d = 0, sn = 0;
       ok.forEach(o => { if (o === null) return; d += 1; if (o) n += 1; });
       gt.shots.forEach(s => { let good = true; for (let i = s[0]; i <= s[1]; i++) if (ok[i] === false) good = false; if (good) sn += 1; });
@@ -210,7 +210,7 @@
     const $ = s => root.querySelector(s);
     const mode = DATA.mode, multi = mode === 'manga';      // multi：映像が 3 つある（Round 1〜3）
     const W = DATA.size[0], H = DATA.size[1];
-    const clips = multi ? DATA.clips : [{ key: 'video', n_frames: DATA.n_frames, fps: DATA.fps }];
+    const clips = multi ? DATA.clips : [{ key: 'video', n_frames: DATA.n_frames, fps: DATA.fps, ball: DATA.ball, axis: DATA.axis, jump: DATA.jump }];      // track：ball = 'シャトル' か 'ボール'，axis = グラフのたての向き（x = 左右，y = 上下），jump = グラフで「ジャンプ」とみなす px
     let ci = 0, clipKey = clips[0].key, fps = clips[0].fps, N = clips[0].n_frames;
     const keys = (DATA.keys || []).map(Number);
     const keySet = new Set(keys);
@@ -293,7 +293,7 @@
     const roundOf = q => ({ ev: q.ev.map(e => ({ f: e.f, c: e.c })), land: q.land ? { f: q.land.f, xy: [r1(q.land.xy[0]), r1(q.land.xy[1])] } : null, win: q.win });
     function answer() {
       if (mode === 'players') { const a = {}; keys.forEach(k => { a[k] = S.boxes[k].map(b => [r1(b[0]), r1(b[1]), r1(b[2]), r1(b[3]), b[4], b[5]]); }); return a; }
-      if (mode === 'track') return S.xy.map(p => (p ? [r1(p[0]), r1(p[1])] : null));
+      if (mode === 'track') return S.xy.map(p => (p ? [r1(p[0]), r1(p[1])] : -1));      // 見えないフレームは -1
       const a = {}; clips.forEach(c => { a[c.key] = roundOf(S.r[c.key]); }); return a;
     }
     const asState = a => (mode === 'players' ? { boxes: a } : mode === 'track' ? { xy: a } : { rounds: a });
@@ -542,9 +542,11 @@
 
     // ───────────── かく ─────────────
     function chipSize(text, size) { ctx.font = '600 ' + px(size || 15) + 'px ' + FONT; return [ctx.measureText(text).width + px(10), px((size || 15) + 7)]; }
+    let CHIPS = [];                                    // いまの絵にかいた文字の札（テストで見る）
     function chip(text, x, y, bg, fg, size, line) {
       const s = chipSize(text, size);
       x = clamp(x, zx, zx + W / zoom - s[0]); y = clamp(y, zy, zy + H / zoom - s[1]);
+      CHIPS.push([text, Math.round(x), Math.round(y)]);
       ctx.fillStyle = bg; ctx.fillRect(x, y, s[0], s[1]);
       if (line) { ctx.lineWidth = px(2); ctx.strokeStyle = line; ctx.strokeRect(x + px(1), y + px(1), s[0] - px(2), s[1] - px(2)); }
       ctx.fillStyle = fg || '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
@@ -570,7 +572,7 @@
     let nDraw = 0, nFit = 0;            // 何回かいたか（テストで，かきつづけていないかを見る）
     function draw() {
       if (!cv.width) return;
-      nDraw += 1;
+      nDraw += 1; CHIPS = [];
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
       const k = scale * dpr * zoom;
@@ -632,11 +634,13 @@
     }
     const corners = b => [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]];
 
-    // track：いまのフレームの丸（中は空けておく）と，前の 7 フレームの小さい丸．「軌跡」のときは，全部のフレームを線でつなぐ
-    let traj = false, trajBtn = null, nextT = null, asPlay = false;      // asPlay：止まっていても，再生中と同じ見え方にする（スライド用の録画だけ）
+    // track：いまのフレームの小さい丸（中は空けておく）だけ．再生中は「再生中の残像」がオンなら，前の 7 フレームの丸も（2026-12-22，大きい丸をやめた）．「軌跡」のときは，全部のフレームを線でつなぐ
+    let traj = false, trajBtn = null, nextT = null, asPlay = false, tail = true, tailBtn = null;      // asPlay：止まっていても，再生中と同じ見え方にする（スライド用の録画だけ）
+    const BALL = () => clips[ci].ball || 'ボール';      // 'シャトル'（バドミントン）か 'ボール'
     const listXY = () => (view === 'ai' ? AI_ANS : S.xy);
     const moved = f => { const a = S.xy[f], b = AI_ANS[f]; return !a !== !b || (!!a && Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.6); };      // AI の答えから変えたか
     const colorAt = f => (view === 'mine' && moved(f) ? GRN : YEL);
+    function setTail(on) { tail = !!on; if (tailBtn) tailBtn.classList.toggle('l3-on', tail); draw(); }
     function setTraj(on) { traj = on; if (on && zoom > 1) setZoom(1); if (trajBtn) trajBtn.classList.toggle('l3-on', on); draw(); refreshNote(); refreshSide(); }
     function drawTrack() {
       const f = cur(), L = listXY();
@@ -653,14 +657,18 @@
         if (from > 0) path(0, from, [[px(2), col]], 0.38);
         path(from, end, [[px(run ? 7 : 5.5), 'rgba(0,0,0,.5)'], [px(run ? 4 : 2.8), col]], 1);
         ctx.restore();
-      } else {
+      } else if (tail && (playing || asPlay)) {          // 残像：再生しているときだけ
         for (let k = Math.max(0, f - 7); k < f; k++) if (L[k]) ring(L[k][0], L[k][1], px(4.5), colorAt(k), px(1.8), false, 0.25 + 0.6 * (k - (f - 8)) / 8);
       }
-      if (L[f]) ring(L[f][0], L[f][1], px(14), colorAt(f), px(3.2));
+      if (L[f]) ring(L[f][0], L[f][1], px(6.5), colorAt(f), px(2.4));
+      else if (!traj) { const t = BALL() + 'が見えない', s = chipSize(t, 16); chip(t, zx + W / zoom - s[0] - px(10), zy + px(10), 'rgba(179,38,30,.92)', '#fff', 16); }      // 右上：このフレームは「見えない」
+      const lab = 'フレーム ' + f + '／' + (N - 1), ls = chipSize(lab, 16), p = L[f];        // 左上：フレームの番号（どこまで見たかがわかるように）．ボールが近いときは左下に
+      const low = !!p && p[0] < zx + ls[0] + px(30) && p[1] < zy + ls[1] + px(30);
+      chip(lab, zx + px(10), low ? zy + H / zoom - ls[1] - px(10) : zy + px(10), 'rgba(32,33,36,.78)', '#fff', 16);
     }
     function stopNext() { if (nextT) { clearTimeout(nextT); nextT = null; } }
     function nextSoon(f) { stopNext(); if (f < N - 1) nextT = setTimeout(() => { nextT = null; if (!playing && want === f && view === 'mine') go(f + 1); }, 260); }      // 丸をつけたら，少し待って次のフレームへ
-    function removeMark() {
+    function markUnseen() {                            // 「見えない」：このフレームでは，ボールが見えない（画面の外，かげにかくれている）
       const f = cur();
       if (traj) return;                                 // 「軌跡を全部見る」のときは，見るだけ
       if (!editableFrame(f)) { say(CANT(), true); return; }
@@ -872,15 +880,16 @@
     }
 
     // ───────────── 時間軸 ─────────────
-    const TL = { gut: 58, pad: 10 };
+    const TL = { gut: mode === 'track' ? 72 : 58, pad: 10 };
     function tlX(t, w) { return TL.gut + (t / (N / fps)) * (w - TL.gut - TL.pad); }
     function tlT(x, w) { return clamp((x - TL.gut) / (w - TL.gut - TL.pad), 0, 1) * (N / fps); }
     const tlF = (x, w) => clamp(Math.floor(tlT(x, w) * fps), 0, N - 1);
     const fx_ = (f, w) => tlX((f + 0.5) / fps, w);       // フレーム f の真ん中
-    const GR = { top: 8, h: 82, none: 100 };             // track のグラフ：左右の位置（上 = 右）と，丸がないフレームの行
-    const GX = mode === 'track' ? (() => { const xs = AI_ANS.filter(Boolean).map(p => p[0]); return [Math.min.apply(null, xs) - 25, Math.max.apply(null, xs) + 25]; })() : [0, W];
-    const gy = x => GR.top + (1 - clamp((x - GX[0]) / (GX[1] - GX[0]), 0, 1)) * GR.h;
-    const JUMP = 140;                                    // 1 フレームでこれより動いたら「ジャンプ」（この映像の本当のシャトルは，いちばん速くて 125 px）
+    const GR = { top: 8, h: 82, none: 100 };             // track のグラフ：左右（上 = 右）か上下（上 = 画面の上）の位置と，丸がないフレームの行
+    const GA = clips[0].axis === 'y' ? 1 : 0;           // グラフのたてに使う座標（0 = x，1 = y）
+    const GX = mode !== 'track' || GA ? [0, GA ? H : W] : (() => { const vs = AI_ANS.filter(Boolean).map(p => p[0]); return vs.length ? [Math.min.apply(null, vs) - 25, Math.max.apply(null, vs) + 25] : [0, W]; })();      // 上下：画面の高さ全部（高く上がったボールも，上でつぶれない）．左右：AI の点の範囲
+    const gy = p => { const t = clamp((p[GA] - GX[0]) / (GX[1] - GX[0]), 0, 1); return GR.top + (GA ? t : 1 - t) * GR.h; };
+    const JUMP = clips[0].jump || 140;                   // 1 フレームでこれより動いたら「ジャンプ」（本当のボールのいちばん速い動きより少し大きく．Python で正解データから計算）
     function runStart(f, w) {                            // グラフで，線がジャンプ・とぎれているところをおしたら，そのはじめのフレームへ（いまの自分の線だけを見て決める）
       const L = listXY(), brk = k => !L[k] !== !L[k - 1] || (!!L[k] && Math.hypot(L[k][0] - L[k - 1][0], L[k][1] - L[k - 1][1]) > JUMP), r = Math.round(8 * N / (w - TL.gut - TL.pad));      // 8 px まで近くも見る
       const odd = k => {                                // k をふくむひとつづきが 20 フレームまでで，まだ直していないなら，そのはじめ
@@ -919,13 +928,13 @@
       if (mode === 'track') {
         const xr = w - TL.pad;
         tctx.fillStyle = '#fff'; tctx.fillRect(TL.gut, GR.top - 4, xr - TL.gut, GR.h + 8); tctx.strokeStyle = '#D8D4C9'; tctx.lineWidth = 1; tctx.strokeRect(TL.gut + 0.5, GR.top - 3.5, xr - TL.gut - 1, GR.h + 7);
-        tctx.fillStyle = '#5f6368'; tctx.textAlign = 'right'; tctx.fillText('右', TL.gut - 8, GR.top + 5); tctx.fillText('左', TL.gut - 8, GR.top + GR.h - 5); tctx.fillText('丸なし', TL.gut - 6, GR.none + 10);
+        tctx.fillStyle = '#5f6368'; tctx.textAlign = 'right'; const AXL = GA ? ['上', '下'] : ['右', '左']; tctx.fillText(AXL[0], TL.gut - 8, GR.top + 5); tctx.fillText(AXL[1], TL.gut - 8, GR.top + GR.h - 5); tctx.fillText('見えない', TL.gut - 6, GR.none + 10);
         const line = (L, col, lw, only) => {                // only：直したところだけ（前後の線もふくむ）
           tctx.beginPath(); tctx.lineWidth = lw; tctx.strokeStyle = col; tctx.lineJoin = 'round';
-          for (let k = 1; k < N; k++) if (L[k] && L[k - 1] && (!only || moved(k) || moved(k - 1))) { tctx.moveTo(fx_(k - 1, w), gy(L[k - 1][0])); tctx.lineTo(fx_(k, w), gy(L[k][0])); }
+          for (let k = 1; k < N; k++) if (L[k] && L[k - 1] && (!only || moved(k) || moved(k - 1))) { tctx.moveTo(fx_(k - 1, w), gy(L[k - 1])); tctx.lineTo(fx_(k, w), gy(L[k])); }
           tctx.stroke();
           tctx.fillStyle = col;
-          for (let k = 0; k < N; k++) if (L[k] && (only ? moved(k) : !L[k - 1] && !L[k + 1])) { tctx.beginPath(); tctx.arc(fx_(k, w), gy(L[k][0]), only ? 2.6 : 2, 0, Math.PI * 2); tctx.fill(); }
+          for (let k = 0; k < N; k++) if (L[k] && (only ? moved(k) : !L[k - 1] && !L[k + 1])) { tctx.beginPath(); tctx.arc(fx_(k, w), gy(L[k]), only ? 2.6 : 2, 0, Math.PI * 2); tctx.fill(); }
         };
         const L = listXY(), y0 = GR.none + 3;
         if (view === 'mine') { line(AI_ANS, '#E4D9AE', 1.5); line(S.xy, '#A37E00', 1.8); line(S.xy, '#0B7A3B', 2.4, true); } else line(AI_ANS, '#A37E00', 1.8);
@@ -1006,8 +1015,9 @@
       [[1, '1×'], [0.5, '0.5×'], [0.25, '0.25×']].forEach(([s, t]) => {
         speedBtns.push([s, button(bar, t, s === speed ? 'l3-on' : '', () => { speed = s; if (playing) v.playbackRate = s; refreshBar(); }, '速さ ' + t)]);
       });
+      if (mode === 'track') { el('span', 'l3-sep', null, bar); tailBtn = button(bar, '再生中の残像', tail ? 'l3-on' : '', () => setTail(!tail), '再生しているとき，前の 7 フレームの丸も出す'); }
       el('span', 'l3-gap', null, bar);
-      frameLabel = el('span', 'l3-f', '', bar);
+      frameLabel = mode === 'track' ? null : el('span', 'l3-f', '', bar);      // track：フレームの番号は，映像の左上にかく
       viewRow.textContent = '';
       viewBtns.ai = button(viewRow, '直す前（AI）', '', () => setView('ai'));
       viewBtns.mine = button(viewRow, '直した後', '', () => setView('mine'));
@@ -1095,15 +1105,16 @@
     function sideTrack(f) {
       const ok = editableFrame(f);
       if (traj) {
-        card(ed, '軌跡'); ed.appendChild(lp); el('div', 'l3-t', '再生すると，シャトルが通った順に線が出ます', ed).style.marginTop = '8px';
+        card(ed, '軌跡'); ed.appendChild(lp); el('div', 'l3-t', '再生すると，' + BALL() + 'が通った順に線が出ます', ed).style.marginTop = '8px';
         card(help); ringTag(help, view === 'ai' ? '#D9B400' : '#00B85C', view === 'ai' ? '直す前（AI）の軌跡' : '直した後の軌跡');
         return;
       }
-      card(ed, zoomPick ? '大きく見たいところをクリック' : view === 'ai' ? 'AI の結果' : 'シャトルをクリック');
+      card(ed, zoomPick ? '大きく見たいところをクリック' : view === 'ai' ? 'AI の結果' : BALL() + 'をクリック');
       ed.appendChild(lp);
-      const b = button(ed, '🗑 丸を消す', 'l3-del', removeMark, 'このフレームの丸を消す（Delete）');
-      b.style.marginTop = '8px'; b.disabled = !ok || !S.xy[f];
-      el('div', 'l3-t', 'シャトルが画面の外に出たとき', ed).style.marginTop = '4px';
+      const none = !(view === 'ai' ? AI_ANS[f] : S.xy[f]);           // このフレームは「見えない」
+      const b = button(ed, '見えない', 'l3-unseen' + (none ? ' l3-on' : ''), markUnseen, 'このフレームでは，' + BALL() + 'が見えない（Delete キー）');
+      b.style.marginTop = '8px'; b.disabled = !ok || none;
+      el('div', 'l3-t', '画面の外や，かくれて見えないとき（Delete キーでも）', ed).style.marginTop = '4px';
       card(help); ringTag(help, '#D9B400', 'AI の丸'); ringTag(help, '#00B85C', 'あなたの丸');
       if (view === 'mine') el('div', 'l3-t', '見えにくいときは，前後のフレームを見て，だいたいの場所をクリック', help).style.marginTop = '6px';
     }
@@ -1120,9 +1131,10 @@
         const e = R.ev[selEv];
         card(ed); ed.appendChild(lp);
         el('div', 'l3-h l3-top', e ? 'えらんだ印：' + EVN[e.c] + '（フレーム ' + e.f + '）' : '「あなた」の印をクリック', ed);
+        const w0 = el('div', 'l3-wrap', null, ed);          // 種類を変える（いまの種類のボタンは，黒くなる）
+        ['H', 'B'].forEach(c => { button(w0, EVN[c] + ' にする', e && e.c === c ? 'l3-on' : '', () => setEvKind(c), 'えらんだ印を ' + EVN[c] + ' にする').disabled = !ok || !e || e.c === c; });
         const w1 = el('div', 'l3-wrap', null, ed);
         button(w1, 'ここに動かす', '', moveHere, 'えらんだ印を，いまのフレームに動かす').disabled = !ok || !e || e.f === f;
-        button(w1, 'Hit ⇄ Bounce', '', flipEv, 'えらんだ印の種類を変える').disabled = !ok || !e;
         button(w1, '🗑 消す', 'l3-del', deleteEv, 'えらんだ印を消す（Delete）').disabled = !ok || !e;
         el('div', 'l3-h l3-sec', 'いまのフレームにたす', ed);
         const w2 = el('div', 'l3-wrap', null, ed);
@@ -1166,7 +1178,7 @@
       const sn = snapshot(), e = { f: f, c: c }; L.push(e); sortEv(e); pushUndo(sn, f); commit();
     }
     function moveHere() { const e = rd().ev[selEv]; if (!e || playing) return; const sn = snapshot(); e.f = cur(); sortEv(e); pushUndo(sn); commit(); }
-    function flipEv() { const e = rd().ev[selEv]; if (!e || playing) return; const sn = snapshot(); e.c = e.c === 'H' ? 'B' : 'H'; pushUndo(sn); commit(); }
+    function setEvKind(c) { const e = rd().ev[selEv]; if (!e || playing || e.c === c) return; const sn = snapshot(); e.c = c; pushUndo(sn); commit(); }
     function deleteEv() { if (!multi || step !== 2 || playing || !rd().ev[selEv]) return; const sn = snapshot(); rd().ev.splice(selEv, 1); selEv = -1; pushUndo(sn); commit(); }
     function deleteLand() { if (!multi || step !== 3 || playing || !rd().land) return; const sn = snapshot(); rd().land = null; pushUndo(sn); commit(); refreshSteps(); }
     function unselect() { sel = -1; selEv = -1; draw(); drawTimeline(); refreshSide(); }
@@ -1290,7 +1302,7 @@
       else if (e.key === ' ') { e.preventDefault(); playing ? stopPlay(false) : play(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); if (e.shiftKey) jump(-1); else go(want - 1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); if (e.shiftKey) jump(1); else go(want + 1); }
-      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (mode === 'players') deleteSel(); else if (mode === 'track') removeMark(); else if (step === 2) deleteEv(); else deleteLand(); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (mode === 'players') deleteSel(); else if (mode === 'track') markUnseen(); else if (step === 2) deleteEv(); else deleteLand(); }
       else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); doUndo(); }
     });
 
@@ -1342,8 +1354,8 @@
 
     // ───────────── 採点 ─────────────
     const ROWS = {
-      players: [['det', '選手を見つけた'], ['pos', '枠の位置'], ['team', 'チームの色']],
-      track: [['pos', 'シャトルの位置', ' フレーム'], ['shots', 'つながった軌跡', ' 本']],
+      players: [['det', '選手を見つけた'], ['team', 'チームの色']],
+      track: [['pos', (DATA.ball || 'ボール') + 'の位置', ' フレーム'], ['shots', 'つながった軌跡', ' 本']],
       manga: [['hit', 'Hit（30 点）'], ['bounce', 'Bounce（30 点）'], ['land', '最後の落下地点（20 点）'], ['win', '得点者（20 点）']],
     }[mode];
     function table(head) { const tab = el('table', 'l3-tab', null, scoreOut), hr = el('tr', null, null, tab); head.forEach(h => el('th', null, h, hr)); return tab; }
@@ -1373,7 +1385,8 @@
       else {
         const tab = table(['100 点満点', 'AI', 'あなた', '差']), ks = ROWS.map(r => r[0]);
         ROWS.forEach(([k, name, unit]) => scoreRow(tab, name, AI_SCORE[k], sc[k], null, unit, (AI_SCORE.n || {})[k], (sc.n || {})[k]));
-        scoreRow(tab, '平均', SC.mean(ks.map(k => AI_SCORE[k])), SC.mean(ks.map(k => sc[k])), 'l3-mean');      // Final でくらべる，この Mission の点数
+        scoreRow(tab, '平均', SC.mean(ks.map(k => AI_SCORE[k])), SC.mean(ks.map(k => sc[k])), 'l3-mean');      // Final でくらべる，この Mission（Round）の点数
+        if (DATA.next) { const nx = el('div', 'l3-t l3-next', 'つぎは，下の「' + DATA.next + '」へ ↓', scoreOut); nx.style.marginTop = '6px'; nx.style.fontWeight = '600'; }      // ノートブックで，次に動かすセル
       }
       el('div', 'l3-t l3-after', null, scoreOut);
       refreshAfter();
@@ -1433,7 +1446,7 @@
       root: root, mode: mode, go: go, view: setView, score: doScore, state: getState, answer: answer, aiScore: AI_SCORE, flush: () => saver.flush(),
       isLive: () => live, stats: () => ({ draws: nDraw, fits: nFit }), playing: () => playing,
       select: i => { sel = i; draw(); refreshSide(); }, selected: () => sel, selectEvent: i => { selEv = i; drawTimeline(); refreshSide(); }, selectedEvent: () => selEv,
-      clip: gotoClip, step: setStep, stepNow: () => step, traj: setTraj, asPlaying: on => { asPlay = on; draw(); }, sounds: () => Object.assign({ on: SND.on }, SND.n), cur: cur, shown: () => shown, ready: () => shown >= 0,
+      clip: gotoClip, step: setStep, stepNow: () => step, traj: setTraj, tail: setTail, tailOn: () => tail, asPlaying: on => { asPlay = on; draw(); }, chips: () => CHIPS.slice(), sounds: () => Object.assign({ on: SND.on }, SND.n), cur: cur, shown: () => shown, ready: () => shown >= 0,
       toCss: (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + (x - zx) * zoom / W * r.width, r.top + (y - zy) * zoom / H * r.height]; },
       zoom: () => [zoom, zx, zy],
       tlCss: (f, lane) => { const r = tl.getBoundingClientRect(); return [r.left + fx_(f, r.width), r.top + (multi ? (step === 1 ? LANE.only : LANE[lane || 'mine']) : mode === 'track' ? GR.top + GR.h / 2 : 22)]; },

@@ -2,11 +2,14 @@
 """L3「スポーツ AI アノテーション：AI の分析結果をもっと正確にできる？」（先生が用意したコード）．
 
 - Mission 1 選手（ラグビー）：AI = YOLO11n（人を見つける）＋ 胴の色でチーム分け．生徒は，選手全員の枠とチームの色を直す（ID は使わない）．
-- Mission 2 ボール（バドミントン）：AI = TrackNet（シャトルを追う AI．L2 と同じもの）．生徒は，まちがったフレームでシャトルをクリックして，全部のフレームがつながった軌跡を完成させる．
+- Mission 2 ボール（Round 1 バドミントン，Round 2 テニス，Round 3 ピックルボール．ノートブックでは Round ごとにセルを順にならべる）：
+  AI = TrackNet（L2 と同じ．バドミントンで学習したもの．ピックルボールにもそのまま使う）と WASB（テニスで学習したもの）．
+  生徒は，まちがったフレームでボールをクリックし，見えないフレームは「見えない」にして，全部のフレームがつながった軌跡を完成させる．
+  保存する答え：WORK["m2_badminton"] などの "xy" = フレームごとの [x, y]，見えないフレームは -1．
 - Mission 3 動作（テニス，3 つの Round）：AI = WASB（ボールを追う AI）の軌跡に，かんたんなルール（向きが急に変わったところ）を使って出した Hit（打つ）と Bounce（地面につく）．
   得点者は Qwen3-VL-8B（映像を見て文章で答える AI）の答え．生徒は，時間と種類を直し，最後の落下地点と得点者をつけて，マンガの効果がついた映像を完成させる．
 - AI の結果はどれも本物（この素材で実際に動かした結果）で，まちがいも本物．
-- 正解データ（採点に使う）：AI アシスタント（Claude）が映像を 1 フレームずつ見て作ったもの．Mission 3 の Hit と Bounce は，研究用のデータセット（E2E-Spot）で人がつけた時間を，映像で確かめて直したもの．
+- 正解データ（採点に使う）：AI アシスタント（Claude）が映像を 1 フレームずつ（拡大して）見て作ったもの．Mission 3 の Hit と Bounce は，研究用のデータセット（E2E-Spot）で人がつけた時間を，映像で確かめて直したもの．
 - 生徒が直した結果は，編集画面（widgets/annotate.html）から Python に届き，Google ドライブの JSON に自動で保存する（マイドライブ/sports-analytics-intro/L3_annotation.json）．
   次にノートブックを開いて setup() を実行すると，その JSON を読みこみ，前回のつづきから直せる．
 - 点数は編集画面の「採点する」を押したときだけ新しくなる（計算は l3score.py．編集画面の JavaScript も同じ計算）．"""
@@ -26,6 +29,7 @@ ROOT = os.path.dirname(HERE)
 RUGBY = os.path.join(ROOT, "rugby")
 BADMINTON = os.path.join(ROOT, "badminton")
 TENNIS = os.path.join(ROOT, "tennis")
+PICKLE = os.path.join(ROOT, "pickleball")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import l3score as SC  # noqa: E402
@@ -37,17 +41,23 @@ SAVE_NAME = "L3_annotation.json"
 SAVE = {"path": None, "drive": False, "error": None}
 
 META_R, GT1, AI1 = {}, {}, {}                                  # Mission 1（ラグビー）
-META_B, GT2, AI2 = {}, {}, {}                                  # Mission 2（バドミントン）
+META_B, META_P = {}, {}                                        # Mission 2 のバドミントン，ピックルボール（テニスは META_T["m2"]）
+GT2, AI2 = {}, {}                                              # Mission 2：{Round の key: 正解 / AI の結果}
+M2 = [  # Mission 2 の Round（ノートブックでは，この順にセルがならぶ）．key = 保存の名前，ball = ボールのよび名，axis = グラフのたての向き（x = 左右，y = 上下）
+    dict(key="m2_badminton", title="Round 1　バドミントン", video="badminton/rally.mp4", ball="シャトル", axis="x"),
+    dict(key="m2_tennis", title="Round 2　テニス", video="tennis/m2.mp4", ball="ボール", axis="y"),
+    dict(key="m2_pickleball", title="Round 3　ピックルボール", video="pickleball/rally.mp4", ball="ボール", axis="y"),
+]
 META_T, GT3, AI3, FX3 = {}, {}, {}, {}                         # Mission 3（テニス）．FX3 = マンガの効果の場所（ボール，2 人の選手，カメラの動き）
-WORK = {}                         # 生徒が直した結果（m1，m2，m3）
+WORK = {}                         # 生徒が直した結果（m1，m2_badminton，m2_tennis，m2_pickleball，m3）
 
 GREEN, RED, GREY = "#1B7F4B", "#B3261E", "#5F6368"
 FONT = "font-family:Inter,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic UI','Yu Gothic',Meiryo,system-ui,sans-serif"
 PAPER = "background:#fff; color:#202124; border-radius:10px; padding:8px 16px; margin:6px 0; box-sizing:border-box"
 
 NAMES = {
-    "m1": ("Mission 1　選手", [("det", "選手を見つけた"), ("pos", "枠の位置"), ("team", "チームの色")]),
-    "m2": ("Mission 2　ボール", [("pos", "シャトルの位置"), ("shots", "つながった軌跡")]),
+    "m1": ("Mission 1　選手", [("det", "選手を見つけた"), ("team", "チームの色")]),
+    **{r["key"]: ("Mission 2　" + r["title"], [("pos", r["ball"] + "の位置"), ("shots", "つながった軌跡")]) for r in M2},
     "m3": ("Mission 3　動作", [("hit", "Hit（30 点）"), ("bounce", "Bounce（30 点）"), ("land", "最後の落下地点（20 点）"), ("win", "得点者（20 点）")]),
 }
 
@@ -174,8 +184,9 @@ def _merge_runtime(local):
     d = _read_json(local) if os.path.exists(local) else None
     if not d:
         return []
+    _migrate(d)
     msgs, left = [], {}
-    for k in ("m1", "m2", "m3"):
+    for k in NAMES:
         a, b = _edits(d, k), _edits(WORK, k)
         if a < 0 or d.get(k) == WORK.get(k):
             continue
@@ -210,6 +221,7 @@ def _where():
 def _receive(s):
     d = json.loads(s)
     WORK[d["key"]] = d["value"]
+    _migrate(WORK)                                      # 前の版の画面（Round がない Mission 2）から届いたとき
     ok = _save_work()
     t = time.strftime("%H:%M:%S")
     if ok and SAVE["drive"]:
@@ -221,7 +233,7 @@ def _receive(s):
     return {"ok": True, "safe": bool(ok and SAVE["drive"]), "msg": msg}     # safe = Google ドライブに入った（False なら，編集画面が「⬇ 保存」を出す）
 
 
-MEDIA_FILES = ("rugby/rugby.mp4", "badminton/rally.mp4", "tennis/r1.mp4", "tennis/r2.mp4", "tennis/r3.mp4")
+MEDIA_FILES = ("rugby/rugby.mp4", "badminton/rally.mp4", "tennis/m2.mp4", "pickleball/rally.mp4", "tennis/r1.mp4", "tennis/r2.mp4", "tennis/r3.mp4")
 CHUNK = 3 * 2 ** 18                                    # 768 KB ずつ（3 の倍数なので，base64 の区切りがきれい）
 
 
@@ -270,6 +282,7 @@ def _sync():
             WORK[d["key"]] = d["value"]
             got.append(os.path.basename(p))
     if got:
+        _migrate(WORK)
         _save_work()
         _say("info", "保存したファイルを読みこみました：" + "，".join(got))
     return got
@@ -282,8 +295,8 @@ def load_file():
 
 
 def reset(key=None):
-    """直した結果を消して，AI の結果にもどす（key = "m1" / "m2" / "m3"．書かなければ全部）"""
-    for k in (["m1", "m2", "m3"] if key is None else [key]):
+    """直した結果を消して，AI の結果にもどす（key = "m1" / "m2" / "m3"，Round だけなら "m2_tennis" など．書かなければ全部）"""
+    for k in (list(NAMES) if key is None else [k for k in NAMES if k == key or k.startswith(key + "_")]):
         WORK.pop(k, None)
     _save_work()
     _say("info", "AI の結果にもどしました．Mission のセルをもう一度実行しよう．")
@@ -306,12 +319,26 @@ def _rescore():
             del WORK[k]["scored"]
 
 
-OLD = {"m2": "ball", "m3": "events"}                   # 前の版（ラグビーの球，フェイント）の結果にある項目
+def _migrate(work):
+    """Round がなかった前の版の Mission 2（バドミントンだけ）の結果 {"m2": {"xy": [...]}} を，Round 1 の結果 "m2_badminton" にする．
+    見えない = None は -1 に．Round 1 の結果がもうあるときは，そのまま（前の版の結果は _set_aside_old が別のファイルに残す）"""
+    w = work.get("m2") if isinstance(work, dict) else None
+    if not (isinstance(w, dict) and isinstance(w.get("xy"), list)) or M2[0]["key"] in work:
+        return
+    one = lambda xy: [p if isinstance(p, list) and len(p) >= 2 else -1 for p in xy] if isinstance(xy, list) else xy      # noqa: E731
+    w["xy"] = one(w["xy"])
+    sc = w.get("scored")
+    if isinstance(sc, dict):
+        sc["state"] = one(sc.get("state"))
+    work[M2[0]["key"]] = work.pop("m2")
 
 
 def _set_aside_old():
-    """前の版の Mission 2・3 の結果は，いまの課題には使えない．消さずに別のファイルに移してから，はじめからにする"""
-    old = {k: WORK[k] for k, key in OLD.items() if isinstance(WORK.get(k), dict) and key in WORK[k]}
+    """前の版の結果で，いまの課題には使えないもの（Round がなかった Mission 2 の残り，ラグビーの球，フェイント）は，
+    消さずに別のファイルに移してから，はじめからにする"""
+    if "m2" in WORK and not isinstance(WORK["m2"], dict):     # こわれていて読めない前の版の Mission 2
+        del WORK["m2"]
+    old = {k: WORK[k] for k in ("m2", "m3") if isinstance(WORK.get(k), dict) and (k == "m2" or "events" in WORK[k])}
     if not old:
         return
     name = "L3_annotation_old_" + time.strftime("%Y%m%d_%H%M%S") + ".json"
@@ -334,10 +361,13 @@ def setup(base=None, drive=True, quiet=False):
     base：課程のリポジトリの URL（.../video-clips/annotation）．Colab では，編集画面は映像をそこから読む（ノートブックが重くならないように）．
     環境変数 L3_LOCAL があるとき（先生の手元）は，映像を編集画面に埋めこむ"""
     MEDIA["base"] = None if (not base or os.environ.get("L3_LOCAL")) else _raw(base)
-    for box, *path in ((META_R, RUGBY, "meta.json"), (GT1, RUGBY, "gt_m1.json"), (AI1, RUGBY, "ai_m1.json"),
-                       (META_B, BADMINTON, "meta.json"), (GT2, BADMINTON, "gt_m2.json"), (AI2, BADMINTON, "ai_m2.json"),
+    for box, *path in ((META_R, RUGBY, "meta.json"), (GT1, RUGBY, "gt_m1.json"), (AI1, RUGBY, "ai_m1.json"), (META_B, BADMINTON, "meta.json"), (META_P, PICKLE, "meta.json"),
                        (META_T, TENNIS, "meta.json"), (GT3, TENNIS, "gt_m3.json"), (AI3, TENNIS, "ai_m3.json"), (FX3, TENNIS, "fx_m3.json")):
         box.clear(); box.update(_load(os.path.join(*path)))
+    GT2.clear(); AI2.clear()
+    for q in M2:
+        d = os.path.join(ROOT, os.path.dirname(q["video"]))
+        GT2[q["key"]], AI2[q["key"]] = _load(os.path.join(d, "gt_m2.json")), _load(os.path.join(d, "ai_m2.json"))
     unsaved = {k: v for k, v in WORK.items() if k in NAMES} if SAVE["error"] and SAVE["path"] else {}      # ファイルに書けなかった結果は，メモリにしかない
     SAVE["error"] = None
     p = _connect_drive(mount=drive)
@@ -352,6 +382,7 @@ def setup(base=None, drive=True, quiet=False):
                 WORK.update(d)
                 got = cand
                 break
+    _migrate(WORK)
     for k, v in unsaved.items():
         if _edits({k: v}, k) > _edits(WORK, k):
             WORK[k] = v
@@ -415,10 +446,32 @@ def mission1_data():
                 save_key="m1", where=_where())
 
 
-def mission2_data():
+def _round(n):
+    """mission2(1) / mission2("m2_tennis") / mission2("tennis") → M2 の 1 つ"""
+    for i, q in enumerate(M2):
+        if n in (i + 1, str(i + 1), q["key"], q["key"][3:]):
+            return i, q
+    raise ValueError(f"Round は 1〜{len(M2)} です")
+
+
+def _m2meta(key):
+    return {"m2_badminton": META_B, "m2_tennis": META_T.get("m2") or {}, "m2_pickleball": META_P}[key]
+
+
+def _jump(gt):
+    """グラフで「ジャンプ」とみなす動き（1 フレームで何 px）：正解のボールのいちばん速い動きの 1.15 倍（80 px より小さくはしない）"""
+    c = [((g[0] + g[2]) / 2, (g[1] + g[3]) / 2) if isinstance(g, list) else None for g in gt["seg"]]
+    d = [((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 for a, b in zip(c, c[1:]) if a and b]
+    return max(80, round(1.15 * max(d))) if d else 140
+
+
+def mission2_data(n=1):
     _need_setup()
-    return dict(mode="track", title="Mission 2　シャトルを追って，軌跡を完成させよう", size=META_B["size"], fps=META_B["fps"],
-                n_frames=META_B["n_frames"], ai={"xy": AI2["xy"]}, gt=GT2, state=WORK.get("m2"), save_key="m2", where=_where())
+    i, q = _round(n)
+    m, k = _m2meta(q["key"]), q["key"]
+    return dict(mode="track", title=f"Mission 2　{q['title']}：{q['ball']}の軌跡を完成させよう", size=m["size"], fps=m["fps"], n_frames=m["n_frames"],
+                ball=q["ball"], axis=q["axis"], jump=_jump(GT2[k]), next=M2[i + 1]["title"] if i + 1 < len(M2) else "考えよう",
+                ai={"xy": AI2[k]["xy"]}, gt=GT2[k], state=WORK.get(k), save_key=k, where=_where())
 
 
 def mission3_data():
@@ -434,11 +487,11 @@ def mission1():
     _widget(dict(mission1_data(), media_names=names), _media(names))
 
 
-def mission2():
-    """Mission 2：シャトルの位置を 1 フレームずつ直して，軌跡を完成させる画面"""
+def mission2(n=1):
+    """Mission 2 の Round n（1 = バドミントン，2 = テニス，3 = ピックルボール）：ボールの位置を 1 フレームずつ直して，軌跡を完成させる画面"""
     _sync()
-    names = {"video": "badminton/rally.mp4"}
-    _widget(dict(mission2_data(), media_names=names), _media(names))
+    names = {"video": _round(n)[1]["video"]}
+    _widget(dict(mission2_data(n), media_names=names), _media(names))
 
 
 def mission3():
@@ -455,8 +508,8 @@ def ai_answer(key):
     _need_setup()
     if key == "m1":
         return {str(k): [[b[0], b[1], b[2], b[3], str(b[4]), b[5]] for b in AI1["frames"][k]] for k in META_R["keys_m1"]}
-    if key == "m2":
-        return [list(p) if p else None for p in AI2["xy"]]
+    if key in AI2:
+        return [list(p) if isinstance(p, list) else -1 for p in AI2[key]["xy"]]
     return {k: {"ev": [dict(e) for e in r["ev"]], "land": r["land"], "win": r["win"]} for k, r in AI3["rounds"].items()}
 
 
@@ -464,13 +517,13 @@ def score(key, ans):
     _need_setup()
     if key == "m1":
         return SC.score_m1(GT1, ans)
-    if key == "m2":
-        return SC.score_m2(GT2, ans)
+    if key in GT2:
+        return SC.score_m2(GT2[key], ans)
     return SC.score_m3(GT3["rounds"], ans)
 
 
 def _mean(sc, key):
-    """Mission の点数（Mission 3 は，採点した Round の平均）"""
+    """編集画面 1 つの点数（Mission 1 と Mission 2 の Round は項目の平均，Mission 3 は採点した Round の平均）"""
     return sc["total"] if key == "m3" else SC.mean(sc[k] for k, _ in NAMES[key][1])
 
 
@@ -478,72 +531,96 @@ def _lines(xy):
     """丸がないフレームで切った，線のかたまり"""
     out = [[]]
     for p in xy:
-        if p:
+        if isinstance(p, list):
             out[-1].append(p)
         elif out[-1]:
             out.append([])
     return [q for q in out if q]
 
 
-def _show_track(mine):
-    """Mission 2 の軌跡を，AI（直す前）と あなた（直した後）で並べて見せる"""
+def _show_track(key, mine):
+    """Mission 2 の Round の軌跡を，AI（直す前）と あなた（直した後）で並べて見せる"""
     import cv2
     import matplotlib.pyplot as plt
-    cap = cv2.VideoCapture(os.path.join(BADMINTON, "rally.mp4"))
+    q = _round(key)[1]
+    cap = cv2.VideoCapture(os.path.join(ROOT, q["video"]))
     ok, im = cap.read()
     cap.release()
     if not ok:
         return
+    size = _m2meta(key)["size"]
     fig, axs = plt.subplots(1, 2, figsize=(13, 3.95))
-    for ax, xy, name, col in ((axs[0], ai_answer("m2"), "AI（直す前）", "#FFD400"), (axs[1], mine, "あなた（直した後）", "#00E676")):
+    for ax, xy, name, col in ((axs[0], ai_answer(key), "AI（直す前）", "#FFD400"), (axs[1], mine, "あなた（直した後）", "#00E676")):
         ax.imshow((im[:, :, ::-1] * 0.5).astype("uint8"))
-        for q in _lines(xy):
-            ax.plot([p[0] for p in q], [p[1] for p in q], color=col, lw=1.8, solid_joinstyle="round")
-        ax.set_xlim(0, META_B["size"][0]); ax.set_ylim(META_B["size"][1], 0); ax.axis("off"); ax.set_title(name, fontsize=15)
+        for p in _lines(xy):
+            ax.plot([a[0] for a in p], [a[1] for a in p], color=col, lw=1.8, solid_joinstyle="round")
+        ax.set_xlim(0, size[0]); ax.set_ylim(size[1], 0); ax.axis("off"); ax.set_title(q["title"].split("　")[-1] + "：" + name, fontsize=15)
     fig.subplots_adjust(left=0, right=1, top=0.9, bottom=0, wspace=0.03)
     _show(f'<img src="{_png(fig)}" style="max-width:100%">')
 
 
 def _late(key, w, sc):
     """採点のあとに，答えが変わったか"""
-    now = {"m1": w.get("boxes"), "m2": w.get("xy"), "m3": {k: v for k, v in (w.get("rounds") or {}).items() if k in sc["state"]}}[key]
+    now = w.get("boxes") if key == "m1" else w.get("xy") if key in GT2 else {k: v for k, v in (w.get("rounds") or {}).items() if k in sc["state"]}
     return now != sc["state"]
 
 
+def _unit(key):
+    """1 つの編集画面（Mission 1，Mission 2 の Round，Mission 3）の点 → (AI, あなた（まだなら None），注意の文，編集画面と Python の点がちがうか)"""
+    title, metrics = NAMES[key]
+    w = WORK.get(key) or {}
+    sc = w.get("scored")
+    full, notes = ai_answer(key), []
+    if key == "m3" and sc and sc.get("state"):                  # 採点した Round だけをくらべる
+        done = [k for k in full if k in sc["state"]]
+        if len(done) < len(full):
+            notes.append(f"{title}：" + "，".join(f"Round {list(full).index(k) + 1}" for k in done) + " だけの点数です")
+        full = {k: full[k] for k in done}
+    ai = score(key, full)
+    mine = score(key, sc["state"]) if sc and sc.get("state") is not None else None
+    odd = bool(mine and sc.get("score") and any(abs(float(sc["score"].get(k, -1)) - mine[k]) > 0.05 for k, _ in metrics))      # 編集画面（JavaScript）の点と同じはず
+    if mine is not None and w.get("n_edits", 0) > sc.get("at", 0) and _late(key, w, sc):
+        notes.append(f"{title}：採点のあとに直したところは，入っていません")
+    return ai, mine, notes, odd
+
+
 def report():
-    """AI と あなた（最後に「採点する」を押したときの結果）をくらべる"""
+    """AI と あなた（最後に「採点する」を押したときの結果）をくらべる．Mission 2 は，採点した Round の平均"""
     _need_setup()
     _sync()
     rows, detail, bars, notes, odd = [], [], [], [], []
-    for key in ("m1", "m2", "m3"):
-        title, metrics = NAMES[key]
-        w = WORK.get(key) or {}
-        sc = w.get("scored")
-        full = ai_answer(key)
-        if key == "m3" and sc and sc.get("state"):                  # 採点した Round だけをくらべる
-            done = [k for k in full if k in sc["state"]]
-            if len(done) < len(full):
-                notes.append(f"{title}：" + "，".join(f"Round {list(full).index(k) + 1}" for k in done) + " だけの点数です")
-            full = {k: full[k] for k in done}
-        ai = score(key, full)
-        mine = score(key, sc["state"]) if sc and sc.get("state") is not None else None
-        if mine and sc.get("score"):
-            if any(abs(float(sc["score"].get(k, -1)) - mine[k]) > 0.05 for k, _ in metrics):          # 編集画面（JavaScript）の点と同じはず
-                odd.append(title)
-        a_m = _mean(ai, key)
-        if mine is None:
+    diff = lambda a, m: "" if m is None else f'{"+" if m - a > 0 else ""}{SC._r1(m - a):.1f}'      # noqa: E731
+
+    def row(title, a_m, m_m):
+        if m_m is None:
             rows.append([title, f"{a_m:.1f}", "—", "まだ採点していません"])
         else:
-            m_m = _mean(mine, key)
             d = SC._r1(m_m - a_m)
             col = GREEN if d > 0 else RED if d < 0 else GREY
             rows.append([title, f"{a_m:.1f}", f"<b>{m_m:.1f}</b>", f'<b style="color:{col}">{"+" if d > 0 else ""}{d:.1f}</b>'])
-            if w.get("n_edits", 0) > sc.get("at", 0) and _late(key, w, sc):
-                notes.append(f"{title}：採点のあとに直したところは，入っていません")
-        bars.append((title.replace("　", "\n"), a_m, None if mine is None else _mean(mine, key)))
+        bars.append((title.replace("　", "\n"), a_m, m_m))
+
+    for mission in ("m1", "m2", "m3"):
+        if mission == "m2":
+            title, us = "Mission 2　ボール", [(q["key"], _unit(q["key"])) for q in M2]
+            for k, u in us:
+                notes += u[2]
+                odd += [NAMES[k][0]] if u[3] else []
+            done = [(k, u) for k, u in us if u[1] is not None]
+            if done and len(done) < len(us):
+                notes.append(f"{title}：" + "，".join(NAMES[k][0].split("　")[1] for k, _ in done) + " だけの点数です")
+            row(title, SC.mean(_mean(u[0], k) for k, u in (done or us)), SC.mean(_mean(u[1], k) for k, u in done) if done else None)
+            for i, (k, u) in enumerate(us):
+                a, m = _mean(u[0], k), None if u[1] is None else _mean(u[1], k)
+                detail.append([title if i == 0 else "", NAMES[k][0].split("　", 1)[1], f"{a:.1f}", "—" if m is None else f"{m:.1f}", diff(a, m)])
+            continue
+        title, metrics = NAMES[mission]
+        ai, mine, nt, od = _unit(mission)
+        notes += nt
+        odd += [title] if od else []
+        row(title, _mean(ai, mission), None if mine is None else _mean(mine, mission))
         for k, name in metrics:
-            detail.append([title if k == metrics[0][0] else "", name, f"{ai[k]:.1f}", "—" if mine is None else f"{mine[k]:.1f}",
-                           "" if mine is None else f'{"+" if mine[k] - ai[k] > 0 else ""}{SC._r1(mine[k] - ai[k]):.1f}'])
+            detail.append([title if k == metrics[0][0] else "", name, f"{ai[k]:.1f}", "—" if mine is None else f"{mine[k]:.1f}", "" if mine is None else diff(ai[k], mine[k])])
     _show(_table(["", "AI（直す前）", "あなた（直した後）", "差"], rows,
                  "<br>".join(["100 点満点"] + notes + ([f"（{'，'.join(odd)}：編集画面と Python の計算がちがいます．先生に知らせてください）"] if odd else []))))
     try:
@@ -563,10 +640,11 @@ def report():
         _show(f'<img src="{_png(fig)}" style="max-width:100%">')
     except Exception:
         pass
-    w = (WORK.get("m2") or {}).get("scored")
-    if w and w.get("state"):
-        try:
-            _show_track(w["state"])
-        except Exception:
-            pass
+    for q in M2:                                        # Mission 2 の軌跡（採点した Round）
+        w = (WORK.get(q["key"]) or {}).get("scored")
+        if w and w.get("state"):
+            try:
+                _show_track(q["key"], w["state"])
+            except Exception:
+                pass
     _show(_table(["", "項目", "AI", "あなた", "差"], detail))
