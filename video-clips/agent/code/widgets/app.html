@@ -1,0 +1,110 @@
+<div class="l6" id="l6-__ID__">
+<style>
+.l6 { all: initial; display: block; box-sizing: border-box; background: #fff; color: #202124; color-scheme: light; border-radius: 10px; padding: 14px 18px 18px; margin: 6px 0;
+  font-family: Inter, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', Meiryo, system-ui, sans-serif; font-size: 16px; line-height: 1.6; max-width: 1180px; container-type: inline-size; }
+.l6.l6-xl { max-width: 1440px; }
+.l6 *, .l6 *::before, .l6 *::after { box-sizing: border-box; font-family: inherit; }
+.l6 b { font-weight: 700; }
+.l6-title { font-size: 21px; font-weight: 700; margin: 0 0 8px; }
+.l6-row { display: flex !important; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 6px 0; }
+.l6-grow { flex: 1 1 auto; }
+.l6-score { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.l6-na { color: #1A73E8; } .l6-nb { color: #C5221F; }
+.l6-note { font-size: 15px; color: #5F6368; }
+.l6-status { font-size: 15px; color: #5F6368; }
+.l6-status[data-kind="ok"] { color: #1B7F4B; } .l6-status[data-kind="ng"] { color: #B3261E; }
+.l6-stage { max-width: 1000px; }
+.l6-cv { display: block; width: 100%; aspect-ratio: 16 / 9; background: #EEF1F4; border: 1px solid #DADCE0; border-radius: 8px; outline: none; cursor: crosshair; touch-action: none; }
+.l6-cv:focus { border-color: #1A73E8; }
+.l6-cv.l6-watch { cursor: default; }
+.l6 button { all: unset; box-sizing: border-box; display: inline-block; font-size: 16px; line-height: 1.4; padding: 8px 16px; border: 1.5px solid #80868B; border-radius: 8px; background: #fff; color: #202124; cursor: pointer; text-align: center; user-select: none; }
+.l6 button:hover { background: #F1F3F4; }
+.l6 button:focus-visible { outline: 2px solid #1A73E8; outline-offset: 2px; }
+.l6 button[disabled] { color: #9AA0A6; border-color: #DADCE0; cursor: default; background: #F8F9FA; }
+.l6 button.l6-main { background: #1A73E8; border-color: #1A73E8; color: #fff; font-weight: 700; }
+.l6 button.l6-main:hover { background: #1765CC; }
+.l6 button.l6-main[disabled] { background: #A8C7FA; border-color: #A8C7FA; color: #fff; }
+.l6 button.l6-on { background: #FEF7E0; border-color: #B8860B; color: #5F4700; font-weight: 700; }
+.l6 button.l6-small { font-size: 15px; padding: 4px 10px; }
+.l6-bar { display: inline-block !important; width: 200px; height: 14px; border: 1px solid #80868B; border-radius: 3px; background: #fff; vertical-align: middle; overflow: hidden; }
+.l6-bar > i { display: block; height: 100%; background: #1B7F4B; width: 0; }
+.l6-pad { display: grid !important; grid-template-columns: max-content repeat(3, 104px); justify-content: start; gap: 6px 8px; align-items: center; margin: 8px 0; }
+.l6-pad span { font-size: 15px; color: #5F6368; padding-right: 6px; }
+.l6-pad button { padding: 6px 0; font-size: 15px; }
+.l6 table.l6-t { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 16px; margin: 6px 0; }
+.l6-t th { text-align: left; padding: 6px 16px 6px 0; color: #5F6368; font-weight: 600; white-space: nowrap; font-size: 15px; }
+.l6-t td { text-align: left; padding: 6px 16px 6px 0; border-top: 1px solid #E0E0E0; vertical-align: middle; }
+.l6 table.l6-t tbody tr:nth-child(n), .l6 table.l6-t tbody tr:nth-child(n):hover { background: transparent; }
+.l6-t td.l6-num, .l6-t th.l6-num { text-align: right; font-variant-numeric: tabular-nums; }
+.l6-t tr.l6-me td { background: #E8F0FE; font-weight: 700; }
+.l6-t tr.l6-me4 td { background: #F3E8FD; font-weight: 700; }
+.l6-card { border: 1px solid #DADCE0; border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+.l6-big { font-size: 30px; font-weight: 700; line-height: 1.2; }
+.l6-good { color: #1B7F4B; } .l6-bad { color: #B3261E; } .l6-odd { color: #945200; }
+.l6-cols { display: flex !important; flex-wrap: wrap; gap: 14px 26px; align-items: flex-start; }
+.l6-col { flex: 1 1 380px; min-width: 300px; }
+.l6-sl { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; margin: 5px 0; }
+.l6-sl-name { flex: 1 1 auto; word-break: keep-all; overflow-wrap: anywhere; }
+.l6-sl-ctl { display: flex !important; align-items: center; gap: 6px; flex: 0 1 300px; min-width: 230px; margin-left: auto; }
+.l6-sl-ctl input[type=range] { flex: 1 1 auto; min-width: 90px; width: 100%; accent-color: #1A73E8; margin: 0; }
+.l6-sl-end { flex: 0 0 auto; font-size: 15px; color: #5F6368; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.l6-sl-end.l6-good { color: #1B7F4B; } .l6-sl-end.l6-bad { color: #B3261E; }
+.l6-sl-end.l6-good, .l6-sl-end.l6-bad { min-width: 2.1em; }
+.l6-sl output { display: inline-block; flex: 0 0 3.2em; padding: 0; font-size: 17px; line-height: 1.6; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.l6-keys { display: flex !important; flex-wrap: wrap; gap: 2px 20px; margin: 4px 0 2px; max-width: 560px; }
+.l6-key { white-space: nowrap; }
+.l6-key i { display: inline-block; width: 30px; height: 0; vertical-align: middle; margin-right: 6px; }
+.l6-curve { display: block; width: 100%; max-width: 560px; aspect-ratio: 560 / 300; border: 1px solid #DADCE0; border-radius: 8px; background: #fff; }
+.l6 input[type=text] { all: unset; box-sizing: border-box; display: inline-block; font-size: 16px; padding: 7px 10px; border: 1.5px solid #80868B; border-radius: 8px; background: #fff; color: #202124; width: 220px; }
+.l6 input[type=text]:focus { border-color: #1A73E8; }
+.l6 select { font-size: 16px; padding: 6px 8px; border: 1.5px solid #80868B; border-radius: 8px; background: #fff; color: #202124; }
+.l6-goal { font-size: 16px; margin: 2px 0; }
+.l6-goal b.l6-ck { display: inline-block; width: 1.4em; }
+.l6-h { font-size: 17px; font-weight: 700; margin: 14px 0 4px; }
+.l6-kv { display: grid !important; grid-template-columns: auto auto; gap: 2px 18px; justify-content: start; font-size: 16px; }
+.l6-kv b { font-variant-numeric: tabular-nums; }
+.l6-hide { display: none !important; }
+/* コートの下の帯（打つ方向と強さ） */
+.l6-aim { display: grid !important; grid-template-columns: repeat(3, 1fr); margin-top: 4px; border: 1px solid #DADCE0; border-radius: 8px; overflow: hidden; }
+.l6-aim span { text-align: center; padding: 5px 0; font-size: 16px; color: #5F6368; background: #F8F9FA; white-space: nowrap; }
+.l6-aim span + span { border-left: 1px dashed #BDC1C6; }
+.l6-aim span.l6-act { background: #FEF7E0; color: #5F4700; font-weight: 700; }
+.l6-aim span.l6-set { background: #E6F4EA; color: #1B7F4B; font-weight: 700; }
+.l6-last { font-size: 16px; margin: 6px 0; min-height: 1.6em; }
+/* Mission 1：広い画面では，コートの右に記録の表 */
+.l6-play { display: flex !important; flex-wrap: wrap; gap: 10px 22px; align-items: flex-start; }
+.l6-play-a { flex: 1 1 560px; min-width: 0; max-width: 1000px; }
+.l6-play-b { flex: 0 1 440px; min-width: 300px; }
+.l6-play-b .l6-t th, .l6-play-b .l6-t td { padding-right: 12px; white-space: nowrap; }
+.l6-t th.l6-grp { text-align: center; color: #202124; border-bottom: 1px solid #DADCE0; }
+.l6-t td.l6-nw { white-space: nowrap; }
+.l6-c4 .l6-t th, .l6-c4 .l6-t td { padding-right: 10px; }
+.l6-t td.l6-wide { min-width: 11em; }
+.l6-t tr.l6-shown td { background: #F1F6FE; }
+@container (min-width: 1022px) { .l6-last { display: none; } }
+/* せまい画面：「作った AI」の表を，1 つの AI = 1 つのかたまりにする */
+@container (max-width: 900px) {
+  .l6 table.l6-runs thead { display: none; }
+  .l6 table.l6-runs tbody { display: block; }
+  .l6 table.l6-runs tr { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: baseline; padding: 8px 0; border-top: 1px solid #DADCE0; }
+  .l6 table.l6-runs td { display: block; border: 0; padding: 0; text-align: left; background: transparent; }
+  .l6 table.l6-runs tr.l6-shown { background: #F1F6FE; }
+  .l6 table.l6-runs td[data-th]::before { content: attr(data-th) ' '; color: #5F6368; font-size: 15px; font-weight: 400; }
+  .l6 table.l6-runs td[data-th="AI"]::before, .l6 table.l6-runs td[data-th=""]::before { content: none; }
+  .l6 table.l6-runs td[data-th="AI"] { font-weight: 700; }
+  .l6 table.l6-runs td.l6-wide { flex: 1 1 70%; min-width: 0; }
+}
+</style>
+<div class="l6-app"></div>
+</div>
+<script>/*__MODEL__*/</script>
+<script>/*__COURT__*/</script>
+<script>/*__BRIDGE__*/</script>
+<script>/*__APP__*/</script>
+<script>
+(function () {
+  const el = document.getElementById('l6-__ID__');
+  try { window.L6.mount(el, __DATA__); }
+  catch (e) { el.querySelector('.l6-app').textContent = '画面を作れませんでした：' + e; throw e; }
+})();
+</script>

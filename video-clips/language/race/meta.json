@@ -1,0 +1,20 @@
+{
+ "label": "ゴール前のガッツポーズ",
+ "title": "Oregon runner prematurely celebrates win, gets passed at finish line",
+ "channel": "FOX Sports",
+ "url": "https://www.youtube.com/watch?v=vWa9iYYPYF4",
+ "seconds": [
+  [
+   7.7,
+   16.3
+  ]
+ ],
+ "approx": false,
+ "how": "720p の画面から，下のニュースの字幕が入らない範囲（1200×675）を切りぬいた．リプレイ 2 つ（正面，横）がつながっている",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 29.97,
+ "n_frames": 258
+}

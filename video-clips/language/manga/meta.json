@@ -1,0 +1,39 @@
+{
+ "label": "L3 のマンガ動画",
+ "title": "US Open 2015 Men's Final: Roger Federer vs Novak Djokovic",
+ "channel": "",
+ "url": "https://www.youtube.com/watch?v=634UMLDrVzc",
+ "seconds": [
+  [
+   127.2,
+   137.0
+  ]
+ ],
+ "approx": false,
+ "how": "L3 の Mission 3（Round 1 テニス）の画面で，正解データの印から作ったマンガ動画（もとの映像は tennis と同じ）",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30.0,
+ "n_frames": 294,
+ "chat": {
+  "messages": [
+   {
+    "who": "friend",
+    "text": "昨日のテニスの試合，どうだった？"
+   },
+   {
+    "who": "me",
+    "video": true,
+    "text": "Hit！ Bounce！ Hit！ Bounce！ Hit！ Bounce！ Hit！ Bounce！ Hit！ …Out！"
+   },
+   {
+    "who": "friend",
+    "text": "いや，そうじゃなくて……笑　結局，誰が勝ったの？",
+    "wait": 1800
+   }
+  ],
+  "after": "L3 の AI は，「いつ，何が起きたか」を見つけました．でも，友達が知りたいのは，「だれが勝ったか」のような，試合の中身です．今日は，映像を「ことば」にする AI を使ってみよう．"
+ }
+}

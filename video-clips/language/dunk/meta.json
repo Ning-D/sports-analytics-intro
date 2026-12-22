@@ -1,0 +1,39 @@
+{
+ "label": "ダンクシュート",
+ "title": "【最高峰】渡邊雄太が\"超ド級\"のワンハンドダンクをブチ込み、観客を煽る！！ #バスケ #Bリーグ",
+ "channel": "B.LEAGUE - Japan Professional Basketball League",
+ "url": "https://www.youtube.com/watch?v=BbGmaafld6A",
+ "seconds": [
+  [
+   9.9,
+   12.6
+  ]
+ ],
+ "approx": false,
+ "how": "1080p の画面から，1280×720 を切りぬいた（得点と時計の表示が入らない範囲）",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30.0,
+ "n_frames": 81,
+ "sprite": {
+  "w": 480,
+  "h": 270,
+  "cols": 10,
+  "step": 2,
+  "n": 41
+ },
+ "event": {
+  "dunk": [
+   15,
+   24
+  ]
+ },
+ "event_seconds": {
+  "dunk": [
+   1.0,
+   1.6
+  ]
+ }
+}

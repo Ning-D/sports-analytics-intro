@@ -1,0 +1,20 @@
+{
+ "label": "テニス",
+ "title": "US Open 2015 Men's Final: Roger Federer vs Novak Djokovic",
+ "channel": "",
+ "url": "https://www.youtube.com/watch?v=634UMLDrVzc",
+ "seconds": [
+  [
+   127.2,
+   136.3
+  ]
+ ],
+ "approx": false,
+ "how": "L3 の Mission 3（Round 1 のラリー 2）と同じ映像",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30.0,
+ "n_frames": 272
+}

@@ -1,0 +1,20 @@
+{
+ "label": "塔から落ちるボール",
+ "title": "CATCHING 100 TENNIS BALLS from 45m TOWER!",
+ "channel": "How Ridiculous",
+ "url": "https://www.youtube.com/watch?v=SI4GieI_pSk",
+ "seconds": [
+  [
+   358.8,
+   368.8
+  ]
+ ],
+ "approx": true,
+ "how": "1080p を 1280×720 に縮小",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 25.0,
+ "n_frames": 250
+}

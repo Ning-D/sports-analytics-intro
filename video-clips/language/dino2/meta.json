@@ -1,0 +1,20 @@
+{
+ "label": "恐竜の卓球",
+ "title": "恐竜が桶で？スリッパで？卓球できるの〜？？？",
+ "channel": "REX JAPAN レックス君の日常",
+ "url": "https://www.youtube.com/watch?v=CW_zJh5t5pw",
+ "seconds": [
+  [
+   113.3,
+   119.3
+  ]
+ ],
+ "approx": false,
+ "how": "1080p を 1280×720 に縮小",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30.0,
+ "n_frames": 180
+}

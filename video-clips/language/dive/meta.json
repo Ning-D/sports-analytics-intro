@@ -1,0 +1,27 @@
+{
+ "label": "飛び込み",
+ "title": "All points are over 100: the best dives of the season | Men's 10m Platform | Diving World Cup 2026",
+ "channel": "World Aquatics",
+ "url": "https://www.youtube.com/watch?v=QS8aCaPDG4A",
+ "seconds": [
+  [
+   37.4,
+   40.9
+  ]
+ ],
+ "approx": true,
+ "how": "L3 の Mission 3（Round 3）と同じ映像",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 29.97,
+ "n_frames": 104,
+ "sprite": {
+  "w": 480,
+  "h": 270,
+  "cols": 10,
+  "step": 2,
+  "n": 52
+ }
+}

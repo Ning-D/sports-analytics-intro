@@ -1,0 +1,108 @@
+<div id="l4-__ID__" class="l4-w">
+<style>
+#l4-__ID__ { box-sizing: border-box; font-family: Inter, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; font-size: 16px; line-height: 1.55; color: #1f2328; background: #FAF9F5; border: 1px solid #DDD9CE; border-radius: 8px; padding: 14px 16px 10px; max-width: 1260px; margin: 6px 0 12px; text-align: left; color-scheme: light; -webkit-font-smoothing: antialiased; outline: none; }
+#l4-__ID__ *, #l4-__ID__ *::before, #l4-__ID__ *::after { box-sizing: border-box; }
+#l4-__ID__ .l4-q { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
+#l4-__ID__ .l4-main { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: flex-start; }
+#l4-__ID__ .l4-col { flex: 5 1 460px; min-width: 0; max-width: 760px; }
+#l4-__ID__ .l4-side { flex: 4 1 360px; min-width: 300px; display: flex; flex-direction: column; gap: 10px; }
+#l4-__ID__.l4-narrow .l4-col, #l4-__ID__.l4-narrow .l4-side { flex-basis: 100%; max-width: none; min-width: 0; }
+#l4-__ID__ video.l4-v { display: block; width: 100%; height: auto; background: #101214; border-radius: 6px; }
+#l4-__ID__ canvas.l4-cv { display: block; width: 100%; height: auto; background: #101214; border-radius: 6px; }
+#l4-__ID__ .l4-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
+#l4-__ID__ .l4-row:empty { display: none; }
+#l4-__ID__ button.l4-b { font: inherit; font-size: 15px; line-height: 1.35; padding: 7px 12px; margin: 0; border: 1px solid #B9B5AA; border-radius: 6px; background: #fff; color: #1f2328; cursor: pointer; text-shadow: none; box-shadow: none; height: auto; text-align: left; }
+#l4-__ID__ button.l4-b:hover:not(:disabled) { background: #F0EEE8; }
+#l4-__ID__ button.l4-b:disabled { color: #77736A; border-color: #DDD9CE; background: #F4F2EC; cursor: default; }
+#l4-__ID__ button.l4-b.l4-on, #l4-__ID__ button.l4-b.l4-on:hover:not(:disabled) { background: #1f2328; border-color: #1f2328; color: #fff; }
+#l4-__ID__ button.l4-b.l4-go, #l4-__ID__ button.l4-b.l4-go:hover:not(:disabled) { background: #17663a; border-color: #17663a; color: #fff; font-weight: 600; padding: 9px 18px; font-size: 16px; }
+#l4-__ID__ button.l4-b.l4-go:disabled { background: #9DB8A8; border-color: #9DB8A8; color: #fff; }
+#l4-__ID__ button.l4-b.l4-act, #l4-__ID__ button.l4-b.l4-act:hover:not(:disabled) { background: #E8F0FE; border-color: #1a73e8; color: #174EA6; font-weight: 600; }
+#l4-__ID__ button.l4-b.l4-done::after { content: " ✓"; color: #17663a; font-weight: 700; }
+#l4-__ID__ button.l4-b.l4-on.l4-done::after { color: #9FE0B8; }
+#l4-__ID__ .l4-card { background: #fff; border: 1px solid #E2DED3; border-radius: 8px; padding: 10px 12px; }
+#l4-__ID__ .l4-h { font-size: 15px; font-weight: 700; margin: 0 0 6px; }
+#l4-__ID__ .l4-t { font-size: 15px; color: #3c4043; margin: 0 0 6px; }
+#l4-__ID__ .l4-t:last-child { margin-bottom: 0; }
+#l4-__ID__ .l4-k { font-size: 15px; color: #5f6368; margin: 8px 0 4px; }
+#l4-__ID__ .l4-st { font-size: 15px; min-height: 22px; margin-top: 10px; color: #5f6368; }
+#l4-__ID__ .l4-wait { font-size: 15px; color: #174EA6; min-height: 24px; margin-top: 6px; }
+#l4-__ID__ .l4-wait.l4-err { color: #b3261e; font-weight: 600; }
+#l4-__ID__ .l4-note { font-size: 15px; color: #5f6368; margin-top: 6px; }
+#l4-__ID__ .l4-ok { color: #17663a; font-weight: 700; }
+#l4-__ID__ .l4-ng { color: #b3261e; font-weight: 700; }
+#l4-__ID__ .l4-big { font-size: 18px; font-weight: 700; }
+#l4-__ID__ .l4-seen { margin-top: 8px; }
+#l4-__ID__ .l4-seen img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+#l4-__ID__ .l4-seen .l4-k { margin-top: 0; }
+/* チャット */
+#l4-__ID__ .l4-chat { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; background: #E4EBF2; border-radius: 8px; min-height: 120px; }
+#l4-__ID__ .l4-chat.l4-scroll { max-height: 520px; overflow-y: auto; }
+#l4-__ID__ .l4-msg { display: flex; gap: 8px; align-items: flex-start; max-width: 92%; }
+#l4-__ID__ .l4-msg.l4-me { align-self: flex-end; flex-direction: row-reverse; }
+#l4-__ID__ .l4-av { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; line-height: 1; flex: none; }
+#l4-__ID__ .l4-who { font-size: 15px; color: #4d5560; margin: 0 4px 2px; }
+#l4-__ID__ .l4-me .l4-who { text-align: right; }
+#l4-__ID__ .l4-bub { background: #fff; border-radius: 4px 16px 16px 16px; padding: 9px 13px; font-size: 16px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 44px; }
+#l4-__ID__ .l4-me .l4-bub { background: #A6E58F; border-radius: 16px 4px 16px 16px; }
+#l4-__ID__ .l4-bub video { display: block; width: 100%; max-width: 520px; border-radius: 8px; margin-bottom: 6px; background: #101214; }
+#l4-__ID__ .l4-bub.l4-typing::after { content: "▍"; color: #8b929b; }
+#l4-__ID__ .l4-under { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0 2px; }
+#l4-__ID__ .l4-under button.l4-b { padding: 4px 10px; }
+#l4-__ID__ .l4-under .l4-k { margin: 0 4px 0 0; }
+#l4-__ID__ button.l4-b.l4-jok.l4-on { background: #17663a; border-color: #17663a; }
+#l4-__ID__ button.l4-b.l4-jng.l4-on { background: #b3261e; border-color: #b3261e; }
+#l4-__ID__ button.l4-b.l4-junk.l4-on { background: #5f6368; border-color: #5f6368; }
+#l4-__ID__ input.l4-in, #l4-__ID__ textarea.l4-in { font: inherit; font-size: 16px; line-height: 1.5; padding: 7px 10px; border: 1px solid #B9B5AA; border-radius: 6px; background: #fff; color: #1f2328; width: 100%; min-width: 0; }
+#l4-__ID__ textarea.l4-in { resize: vertical; }
+#l4-__ID__ .l4-grow { flex: 1 1 200px; min-width: 0; }
+#l4-__ID__ .l4-gap { flex: 1 1 8px; }
+/* 表 */
+#l4-__ID__ table.l4-tab { border-collapse: collapse; font-size: 15px; line-height: 1.5; background: #fff; border-radius: 6px; width: 100%; }
+#l4-__ID__ table.l4-tab th, #l4-__ID__ table.l4-tab td { text-align: left; padding: 6px 10px; border-top: 1px solid #E6E3DA; vertical-align: top; }
+#l4-__ID__ table.l4-tab th { color: #5f6368; font-weight: 600; border-top: 0; white-space: nowrap; }
+#l4-__ID__ table.l4-tab td.l4-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#l4-__ID__ .l4-score { display: flex; gap: 18px; align-items: baseline; font-size: 16px; }
+#l4-__ID__ .l4-score b { font-size: 26px; font-variant-numeric: tabular-nums; }
+/* クイズ */
+#l4-__ID__ .l4-dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+#l4-__ID__ .l4-dot { min-width: 38px; height: 34px; padding: 0 8px; border: 1px solid #B9B5AA; border-radius: 6px; background: #fff; font: inherit; font-size: 15px; color: #1f2328; cursor: pointer; }
+#l4-__ID__ .l4-dot.l4-cur { border: 2px solid #1f2328; font-weight: 700; }
+#l4-__ID__ .l4-dot.l4-win { background: #E6F4EA; }
+#l4-__ID__ .l4-dot.l4-lose { background: #FCE8E6; }
+#l4-__ID__ .l4-dot:disabled { color: #9a968c; background: #F4F2EC; cursor: default; }
+#l4-__ID__ .l4-opts { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 8px; }
+#l4-__ID__ .l4-opts button.l4-b { font-size: 16px; padding: 9px 12px; }
+#l4-__ID__ .l4-opts button.l4-b.l4-right { border-color: #17663a; background: #E6F4EA; color: #0d4a28; font-weight: 600; }
+#l4-__ID__ .l4-opts button.l4-b.l4-wrong { border-color: #b3261e; background: #FCE8E6; color: #7a1712; }
+#l4-__ID__ .l4-tagrow { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; margin-top: 4px; }
+/* 編集（Mission 3） */
+#l4-__ID__ canvas.l4-tl { display: block; width: 100%; height: 46px; margin-top: 8px; border-radius: 4px; cursor: pointer; touch-action: none; }
+#l4-__ID__ .l4-tools button.l4-b { font-size: 16px; padding: 8px 12px; }
+#l4-__ID__ select.l4-sel { font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid #B9B5AA; border-radius: 6px; background: #fff; color: #1f2328; }
+#l4-__ID__ input[type=range].l4-range { width: 180px; accent-color: #1a73e8; }
+/* 証拠（Mission 4） */
+#l4-__ID__ .l4-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+#l4-__ID__.l4-narrow .l4-grid { grid-template-columns: repeat(4, 1fr); }
+#l4-__ID__ .l4-cell { position: relative; padding: 0; border: 3px solid transparent; border-radius: 6px; background: #101214; cursor: pointer; overflow: hidden; line-height: 0; }
+#l4-__ID__ .l4-cell canvas { display: block; width: 100%; height: auto; }
+#l4-__ID__ .l4-cell .l4-no { position: absolute; left: 0; top: 0; font-size: 15px; line-height: 1.3; padding: 0 6px; background: rgba(16,18,20,.78); color: #fff; border-radius: 0 0 6px 0; }
+#l4-__ID__ .l4-cell.l4-sel { border-color: #1a73e8; }
+#l4-__ID__ .l4-cell.l4-sel .l4-no { background: #1a73e8; font-weight: 700; }
+#l4-__ID__ .l4-cell:hover { border-color: #8ab4f8; }
+#l4-__ID__ .l4-cell.l4-sel:hover { border-color: #1a73e8; }
+/* 実況（Final） */
+#l4-__ID__ .l4-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+#l4-__ID__ .l4-thumb { padding: 0; border: 3px solid transparent; border-radius: 6px; background: #fff; cursor: pointer; overflow: hidden; font: inherit; font-size: 15px; color: #1f2328; text-align: center; }
+#l4-__ID__ .l4-thumb img { display: block; width: 100%; height: auto; }
+#l4-__ID__ .l4-thumb span { display: block; padding: 2px 4px 4px; line-height: 1.3; }
+#l4-__ID__ .l4-thumb.l4-on { border-color: #1a73e8; font-weight: 600; }
+</style>
+<div class="l4-q"></div>
+<div class="l4-body"></div>
+<div class="l4-st"></div>
+</div>
+<script>/*__BRIDGE__*/</script>
+<script>/*__COMMON__*/</script>
+<script>/*__MODE__*/</script>
+<script>window.L4.start('__ID__', __DATA__, __MEDIA__);</script>

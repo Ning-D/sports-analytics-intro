@@ -1,0 +1,20 @@
+{
+ "label": "シュートと審判",
+ "title": "Referee accidentally blocks goal-bound shot in Mexican football match",
+ "channel": "Guardian Football",
+ "url": "https://www.youtube.com/watch?v=qruhGfyKENc",
+ "seconds": [
+  [
+   31.6,
+   38.2
+  ]
+ ],
+ "approx": false,
+ "how": "動画の中のスロー再生の部分．1080p を 1280×720 に縮小",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 25.0,
+ "n_frames": 165
+}

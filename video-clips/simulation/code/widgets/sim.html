@@ -1,0 +1,103 @@
+<div id="l5-__ID__" class="l5w" tabindex="0"></div>
+<style>
+#l5-__ID__ { font-family: Inter,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic UI','Yu Gothic',Meiryo,system-ui,sans-serif; font-size: 16px; line-height: 1.6;
+  color: #202124; background: #fff; border-radius: 10px; padding: 14px 18px 16px; margin: 6px 0; max-width: 1080px; box-sizing: border-box; outline: none; -webkit-text-size-adjust: 100%; container-type: inline-size; }
+#l5-__ID__ * { box-sizing: border-box; }
+#l5-__ID__ .l5-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; }
+#l5-__ID__ .l5-title { font-size: 20px; font-weight: 700; }
+#l5-__ID__ .l5-status { font-size: 15px; color: #5F6368; }
+#l5-__ID__ .l5-canvas { display: block; width: 100%; height: auto; border-radius: 8px; background: #3F8A4C; touch-action: none; }
+#l5-__ID__ .l5-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 18px; min-height: 29px; margin: 2px 0 4px; font-size: 18px; font-weight: 700; }
+#l5-__ID__ .l5-cap span + span { font-size: 16px; font-weight: 400; color: #3C4043; }
+#l5-__ID__ .l5-timer { display: flex; align-items: center; gap: 10px; margin: 8px 0 2px; }
+#l5-__ID__ .l5-timer > span { flex: none; font-size: 15px; color: #5F6368; white-space: nowrap; }
+#l5-__ID__ .l5-bar { flex: 1; height: 12px; background: #E8EAED; border-radius: 3px; overflow: hidden; }
+#l5-__ID__ .l5-bar-in { height: 100%; width: 100%; background: #1A73E8; transform-origin: left center; }
+#l5-__ID__ .l5-bar-in.l5-late { background: #D93025; }
+#l5-__ID__ .l5-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 6px; }
+#l5-__ID__ button { font: inherit; color: inherit; }
+#l5-__ID__ .l5-choice { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px; border: 2px solid #5F6368; border-radius: 8px; background: #fff; font-size: 19px; font-weight: 700; cursor: pointer; text-align: left; }
+#l5-__ID__ .l5-choice:hover:not(:disabled) { background: #E8F0FE; border-color: #1A73E8; }
+#l5-__ID__ .l5-choice:disabled { color: #80868B; border-color: #DADCE0; cursor: default; }
+#l5-__ID__ .l5-choice.l5-picked { border-color: #1A73E8; background: #E8F0FE; color: #202124; }
+#l5-__ID__ .l5-key { flex: none; display: inline-block; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 6px; background: #202124; color: #fff; font-size: 19px; }
+#l5-__ID__ .l5-choice:disabled .l5-key { background: #70757A; }
+#l5-__ID__ .l5-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 8px 0; }
+#l5-__ID__ .l5-msg { font-size: 18px; font-weight: 600; min-height: 29px; }
+#l5-__ID__ .l5-note { font-size: 15px; color: #5F6368; }
+#l5-__ID__ .l5-warn { font-size: 16px; font-weight: 700; color: #B3261E; margin: 2px 0 6px; }
+#l5-__ID__ .l5-t-g, #l5-__ID__ .l5-t-m { display: inline-block; margin-right: 10px; font-weight: 700; color: #1B7F4B; white-space: nowrap; }
+#l5-__ID__ .l5-t-m { color: #5F6368; }
+#l5-__ID__ .l5-main { padding: 10px 22px; border: 0; border-radius: 8px; background: #1A73E8; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
+#l5-__ID__ .l5-main:hover { background: #1558B0; }
+#l5-__ID__ .l5-main:disabled { background: #9AA0A6; cursor: default; }
+#l5-__ID__ .l5-sub { padding: 8px 16px; border: 1.5px solid #1A73E8; border-radius: 8px; background: #fff; color: #1A73E8; font-size: 16px; font-weight: 600; cursor: pointer; }
+#l5-__ID__ .l5-sub:disabled { border-color: #DADCE0; color: #80868B; cursor: default; }
+#l5-__ID__ .l5-hide { display: none !important; }
+#l5-__ID__ .l5-mark { display: inline-block; min-width: 44px; font-size: 34px; line-height: 1; font-weight: 700; vertical-align: middle; }
+#l5-__ID__ .l5-good { color: #1B7F4B; }
+#l5-__ID__ .l5-bad { color: #B3261E; }
+#l5-__ID__ .l5-verdict { font-size: 19px; font-weight: 700; padding: 8px 14px; border-radius: 8px; margin: 8px 0; }
+#l5-__ID__ .l5-verdict.l5-ok { background: #E6F4EA; color: #1B7F4B; }
+#l5-__ID__ .l5-verdict.l5-ng { background: #FCE8E6; color: #B3261E; }
+#l5-__ID__ .l5-verdict.l5-info { background: #F1F3F4; color: #202124; }
+#l5-__ID__ table { border-collapse: collapse; font-size: 16px; margin: 6px 0; }
+#l5-__ID__ th { text-align: left; padding: 6px 16px 6px 0; color: #5F6368; font-weight: 600; white-space: nowrap; }
+#l5-__ID__ td { text-align: left; padding: 6px 16px 6px 0; border-top: 1px solid #E0E0E0; white-space: nowrap; }
+#l5-__ID__ .l5-scroll { overflow-x: auto; max-width: 100%; }
+#l5-__ID__ .l5-world { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 4px; }
+#l5-__ID__ .l5-group { display: flex; align-items: center; gap: 6px; }
+#l5-__ID__ .l5-group > span { font-weight: 600; margin-right: 2px; }
+#l5-__ID__ .l5-opt { min-width: 52px; padding: 6px 10px; border: 1.5px solid #5F6368; border-radius: 6px; background: #fff; font-size: 16px; cursor: pointer; }
+#l5-__ID__ .l5-opt[aria-pressed="true"] { background: #202124; color: #fff; border-color: #202124; }
+#l5-__ID__ .l5-opt:disabled { cursor: default; }
+#l5-__ID__ .l5-opt:disabled:not([aria-pressed="true"]) { color: #5F6368; border-color: #BDC1C6; }
+#l5-__ID__ .l5-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 6px; }
+#l5-__ID__ .l5-card { border: 1px solid #DADCE0; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#l5-__ID__ .l5-card .l5-choice { min-height: 50px; font-size: 18px; }
+#l5-__ID__ .l5-card .l5-sub { white-space: nowrap; font-size: 15px; padding: 8px 4px; }
+#l5-__ID__ .l5-card.l5-win { border: 2px solid #1B7F4B; background: #F3FAF5; }
+#l5-__ID__ .l5-dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; }
+#l5-__ID__ .l5-dots i { display: block; aspect-ratio: 1; border-radius: 50%; background: #E8EAED; }
+#l5-__ID__ .l5-dots i.l5-g { background: #1B7F4B; }
+#l5-__ID__ .l5-dots i.l5-m { background: #9AA0A6; }
+#l5-__ID__ .l5-count { font-size: 17px; font-weight: 700; }
+#l5-__ID__ .l5-video { position: relative; flex: 1 1 560px; max-width: 760px; min-width: 0; }
+#l5-__ID__ .l5-video video { display: block; width: 100%; border-radius: 8px; background: #000; }
+#l5-__ID__ .l5-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 30px; border: 0; border-radius: 8px; background: #1A73E8; color: #fff; font-size: 22px; font-weight: 700; cursor: pointer; }
+#l5-__ID__ .l5-open { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-start; }
+#l5-__ID__ .l5-bubbles { flex: 1 1 240px; display: flex; flex-direction: column; gap: 12px; min-width: 220px; padding-top: 6px; }
+#l5-__ID__ .l5-bubble { position: relative; align-self: flex-start; background: #F1F3F4; border-radius: 14px 14px 14px 2px; padding: 10px 16px; font-size: 19px; font-weight: 600; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s; }
+#l5-__ID__ .l5-bubble.l5-on { opacity: 1; transform: none; }
+#l5-__ID__ .l5-who { display: block; font-size: 15px; font-weight: 400; color: #5F6368; }
+#l5-__ID__ .l5-big { font-size: 20px; font-weight: 700; margin: 12px 0 6px; }
+@media (max-width: 720px) {
+  #l5-__ID__ { padding: 10px 10px 12px; }
+  #l5-__ID__ .l5-choices, #l5-__ID__ .l5-cards { grid-template-columns: repeat(2, 1fr); }
+  #l5-__ID__ .l5-choice { font-size: 17px; }
+}
+/* ノートブックの中では，窓より画面の方がせまい．画面そのものの幅で，2 列にする */
+@container (max-width: 880px) { #l5-__ID__ .l5-cards { grid-template-columns: repeat(2, 1fr); } }
+@container (max-width: 640px) { #l5-__ID__ .l5-choices { grid-template-columns: repeat(2, 1fr); } #l5-__ID__ .l5-choice { font-size: 17px; } }
+/* せまい画面では，表の字とすきまを少し小さくして，横にはみ出さないようにする */
+@container (max-width: 720px) { #l5-__ID__ table { font-size: 15px; } #l5-__ID__ th, #l5-__ID__ td { padding-right: 9px; } }
+</style>
+<script>
+/*__BRIDGE__*/
+</script>
+<script>
+/*__CORE__*/
+</script>
+<script>
+/*__DRAW__*/
+</script>
+<script>
+/*__UI__*/
+</script>
+<script>
+(function () {
+  const DATA = __DATA__;
+  const MEDIA = __MEDIA__;
+  window.L5.start('__ID__', DATA, MEDIA);
+})();
+</script>

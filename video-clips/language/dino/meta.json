@@ -1,0 +1,20 @@
+{
+ "label": "恐竜のレース",
+ "title": "鳥取・大山でティラノサウルスレース　日本海新聞",
+ "channel": "Nihonkai Shimbun channel",
+ "url": "https://www.youtube.com/watch?v=Z8LXpfY7pVc",
+ "seconds": [
+  [
+   85.5,
+   97.5
+  ]
+ ],
+ "approx": false,
+ "how": "1080p を 1280×720 に縮小",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 29.97,
+ "n_frames": 360
+}

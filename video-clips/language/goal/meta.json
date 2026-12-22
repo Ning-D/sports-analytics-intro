@@ -1,0 +1,39 @@
+{
+ "label": "サッカーのシュート",
+ "title": "【ハイライト】日本代表vsイングランド代表｜2026 3.31 ウェンブリー・スタジアム（イングランド）｜SAMURAI BLUE｜KIRIN WORLD CHALLENGE 2026",
+ "channel": "JFATV",
+ "url": "https://www.youtube.com/watch?v=CfRznZf6RU8",
+ "seconds": [
+  [
+   34.6,
+   38.4
+  ]
+ ],
+ "approx": true,
+ "how": "1080p の画面から，得点の表示が入らない範囲（1653×930）を切りぬいて，1280×720 に縮小",
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 29.97,
+ "n_frames": 113,
+ "sprite": {
+  "w": 640,
+  "h": 360,
+  "cols": 10,
+  "step": 2,
+  "n": 57
+ },
+ "event": {
+  "goal": [
+   50,
+   56
+  ]
+ },
+ "event_seconds": {
+  "goal": [
+   3.34,
+   3.75
+  ]
+ }
+}

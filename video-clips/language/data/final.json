@@ -1,0 +1,26 @@
+[
+ {
+  "clip": "dino",
+  "label": "恐竜のレース"
+ },
+ {
+  "clip": "kids",
+  "label": "プロ 1 人 対 小学生 100 人"
+ },
+ {
+  "clip": "pingpong",
+  "label": "ボールがたくさんの卓球"
+ },
+ {
+  "clip": "balls",
+  "label": "塔から落ちるボール"
+ },
+ {
+  "clip": "dunk",
+  "label": "ダンクシュート"
+ },
+ {
+  "clip": "tennis",
+  "label": "テニス"
+ }
+]
